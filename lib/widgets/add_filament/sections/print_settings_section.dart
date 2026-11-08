@@ -27,6 +27,7 @@ class PrintSettingsSection extends StatefulWidget {
 
   final int? nozzleTemp;
   final int? bedTemp;
+
   final ValueChanged<double?> onDiameterChanged;
   final ValueChanged<int?> onNozzleTempChanged;
   final ValueChanged<int?> onBedTempChanged;
@@ -36,6 +37,80 @@ class PrintSettingsSection extends StatefulWidget {
 }
 
 class _PrintSettingsSectionState extends State<PrintSettingsSection> {
+  late final TextEditingController _densityController;
+  late final FocusNode _densityFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _densityController = TextEditingController(
+      text: _formatDensity(widget.density),
+    );
+
+    _densityFocusNode = FocusNode();
+  }
+
+  String _formatDensity(double? value) {
+    if (value == null || !value.isFinite || value <= 0) {
+      return '';
+    }
+
+    return value.toString();
+  }
+
+  @override
+  void didUpdateWidget(covariant PrintSettingsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.density == widget.density) {
+      return;
+    }
+
+    // Während einer manuellen Eingabe niemals den Controller
+    // überschreiben. Dadurch bleiben Fokus, Cursorposition
+    // und unvollständige Eingaben erhalten.
+    if (_densityFocusNode.hasFocus) {
+      return;
+    }
+
+    final newText = _formatDensity(widget.density);
+
+    if (_densityController.text == newText) {
+      return;
+    }
+
+    _densityController.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: newText.length),
+    );
+  }
+
+  void _onDensityChanged(String text) {
+    final normalized = text.trim().replaceAll(',', '.');
+
+    if (normalized.isEmpty) {
+      widget.onDensityChanged?.call(null);
+      return;
+    }
+
+    final value = double.tryParse(normalized);
+
+    if (value == null || !value.isFinite || value <= 0) {
+      widget.onDensityChanged?.call(null);
+      return;
+    }
+
+    widget.onDensityChanged?.call(value);
+  }
+
+  @override
+  void dispose() {
+    _densityController.dispose();
+    _densityFocusNode.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -54,15 +129,18 @@ class _PrintSettingsSectionState extends State<PrintSettingsSection> {
                 hint: Text(l10n.diameter),
                 items: widget.diameters
                     .map(
-                      (d) => DropdownMenuItem(value: d, child: Text('$d mm')),
+                      (d) => DropdownMenuItem<double>(
+                        value: d,
+                        child: Text('$d mm'),
+                      ),
                     )
                     .toList(),
                 onChanged: widget.onDiameterChanged,
               );
 
               final densityField = TextFormField(
-                key: ValueKey(widget.density),
-                initialValue: widget.density?.toString() ?? '',
+                controller: _densityController,
+                focusNode: _densityFocusNode,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -70,15 +148,7 @@ class _PrintSettingsSectionState extends State<PrintSettingsSection> {
                   labelText: l10n.materialDensity,
                   hintText: l10n.optional,
                 ),
-                onChanged: (text) {
-                  final value = double.tryParse(
-                    text.trim().replaceAll(',', '.'),
-                  );
-
-                  widget.onDensityChanged?.call(
-                    value != null && value > 0 ? value : null,
-                  );
-                },
+                onChanged: _onDensityChanged,
               );
 
               if (isCompact) {
