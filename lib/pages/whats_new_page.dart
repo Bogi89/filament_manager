@@ -8,31 +8,38 @@ class WhatsNewPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return HelpPageTemplate(
-      title: AppLocalizations.of(context)!.whatsNew,
-      introduction: AppLocalizations.of(context)!.whatsNewIntroduction,
+      title: l10n.whatsNew,
+      introduction: l10n.whatsNewIntroduction,
       children: [
         HelpSectionCard(
           icon: Icons.new_releases_outlined,
-          title: AppLocalizations.of(context)!.whatsNewVersion120,
-          content: AppLocalizations.of(context)!.whatsNewVersion120Content,
+          title: l10n.whatsNewVersion121,
+          content: l10n.whatsNewVersion121Content,
         ),
         HelpSectionCard(
           icon: Icons.new_releases_outlined,
-          title: AppLocalizations.of(context)!.whatsNewVersion111,
-          content: AppLocalizations.of(context)!.whatsNewVersion111Content,
+          title: l10n.whatsNewVersion120,
+          content: l10n.whatsNewVersion120Content,
         ),
         HelpSectionCard(
           icon: Icons.new_releases_outlined,
-          title: AppLocalizations.of(context)!.whatsNewVersion110,
-          content: AppLocalizations.of(context)!.whatsNewVersion110Content,
+          title: l10n.whatsNewVersion111,
+          content: l10n.whatsNewVersion111Content,
         ),
         HelpSectionCard(
           icon: Icons.new_releases_outlined,
-          title: AppLocalizations.of(context)!.whatsNewVersion100,
-          content: AppLocalizations.of(context)!.whatsNewVersion100Content,
+          title: l10n.whatsNewVersion110,
+          content: l10n.whatsNewVersion110Content,
         ),
-        HelpTipCard(text: AppLocalizations.of(context)!.whatsNewTip),
+        HelpSectionCard(
+          icon: Icons.new_releases_outlined,
+          title: l10n.whatsNewVersion100,
+          content: l10n.whatsNewVersion100Content,
+        ),
+        HelpTipCard(text: l10n.whatsNewTip),
       ],
     );
   }

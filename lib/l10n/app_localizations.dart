@@ -4012,6 +4012,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total purchase price'**
   String get overallSpoolPurchasePrice;
+
+  /// No description provided for @whatsNewVersion121.
+  ///
+  /// In en, this message translates to:
+  /// **'Version 1.2.1'**
+  String get whatsNewVersion121;
+
+  /// No description provided for @whatsNewVersion121Content.
+  ///
+  /// In en, this message translates to:
+  /// **'• Improved app usage tracking for technical diagnostics\n• Optimizations when starting in guest mode\n• Stability improvements and minor bug fixes'**
+  String get whatsNewVersion121Content;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

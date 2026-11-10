@@ -725,5 +725,7 @@
   "chooseSpoolFirst": "Bitte zuerst eine Spule auswählen.",
   "checkAllSpoolDetails": "Bitte die Angaben aller Spulen prüfen.",
   "overallRemainingSpoolWeight": "Gesamtes Restgewicht",
-  "overallSpoolPurchasePrice": "Gesamter Kaufpreis"
+  "overallSpoolPurchasePrice": "Gesamter Kaufpreis",
+  "whatsNewVersion121": "Version 1.2.1",
+  "whatsNewVersion121Content": "• Verbesserte Erfassung der App-Nutzung zur technischen Fehleranalyse\n• Optimierungen beim Start im Gastmodus\n• Stabilitätsverbesserungen und kleinere Fehlerbehebungen"
 }

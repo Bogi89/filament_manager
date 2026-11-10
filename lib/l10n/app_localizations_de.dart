@@ -1986,4 +1986,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get overallSpoolPurchasePrice => 'Gesamter Kaufpreis';
+
+  @override
+  String get whatsNewVersion121 => 'Version 1.2.1';
+
+  @override
+  String get whatsNewVersion121Content => '• Verbesserte Erfassung der App-Nutzung zur technischen Fehleranalyse\n• Optimierungen beim Start im Gastmodus\n• Stabilitätsverbesserungen und kleinere Fehlerbehebungen';
 }

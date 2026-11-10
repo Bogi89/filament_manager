@@ -725,5 +725,7 @@
   "chooseSpoolFirst": "Please select a spool first.",
   "checkAllSpoolDetails": "Please check the details of all spools.",
   "overallRemainingSpoolWeight": "Total remaining weight",
-  "overallSpoolPurchasePrice": "Total purchase price"
+  "overallSpoolPurchasePrice": "Total purchase price",
+  "whatsNewVersion121": "Version 1.2.1",
+  "whatsNewVersion121Content": "• Improved app usage tracking for technical diagnostics\n• Optimizations when starting in guest mode\n• Stability improvements and minor bug fixes"
 }
