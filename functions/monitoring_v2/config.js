@@ -4,15 +4,13 @@
 /**
  * FilaLog Monitoring 2.0
  *
- * Zentrale, unveränderliche Konfiguration.
- *
- * Die produktive Erfassung bleibt deaktiviert,
- * bis sämtliche Funktionen und Tests abgeschlossen sind.
+ * Zentrale Konfiguration für die produktive Erfassung.
+ * Alle Monitoring-Zeitpunkte werden in UTC gespeichert.
  */
 
 const MONITORING_VERSION = 2;
 
-const MONITORING_MODE = "disabled";
+const MONITORING_MODE = "production";
 
 const MONITORING_REGION = "europe-west1";
 
@@ -20,7 +18,8 @@ const MONITORING_TIMEZONE = "UTC";
 
 const MONITORING_GENERATION = "v2-production-001";
 
-const MONITORING_START_AT = null;
+const MONITORING_START_AT =
+    new Date("2026-11-09T13:11:18Z");
 
 const HISTORICAL_START_AT =
     new Date("2026-09-25T01:30:00+02:00");
@@ -48,9 +47,9 @@ const COLLECTIONS = Object.freeze({
 });
 
 /**
- * Prüft, ob die produktive Monitoring-Erfassung aktiviert ist.
+ * Prüft, ob Monitoring produktiv aktiviert ist.
  *
- * @return {boolean} True, wenn Monitoring aktiviert ist.
+ * @return {boolean} Aktivierungsstatus.
  */
 function isMonitoringEnabled() {
   return MONITORING_MODE === "production" &&
@@ -59,10 +58,10 @@ function isMonitoringEnabled() {
 }
 
 /**
- * Prüft, ob eine Firebase-UID Administratorrechte besitzt.
+ * Prüft Administratorberechtigungen.
  *
  * @param {string} uid Firebase-Benutzer-ID.
- * @return {boolean} True, wenn die UID berechtigt ist.
+ * @return {boolean} Berechtigungsstatus.
  */
 function isAdmin(uid) {
   return typeof uid === "string" &&
@@ -70,10 +69,10 @@ function isAdmin(uid) {
 }
 
 /**
- * Prüft, ob eine Plattform für Monitoring zugelassen ist.
+ * Prüft eine unterstützte Plattform.
  *
- * @param {string} platform Name der Plattform.
- * @return {boolean} True, wenn die Plattform erlaubt ist.
+ * @param {string} platform Plattformname.
+ * @return {boolean} Unterstützungsstatus.
  */
 function isAllowedPlatform(platform) {
   return typeof platform === "string" &&

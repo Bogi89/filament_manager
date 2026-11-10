@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
+import '../services/monitoring_v2_service.dart';
 import 'dashboard_page.dart';
 import 'filament_page.dart';
 import 'cost_page.dart';
@@ -19,13 +22,52 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
+class _MainNavigationState extends State<MainNavigation>
+    with WidgetsBindingObserver {
+  static const List<String> _screenNames = <String>[
+    'dashboard',
+    'filaments',
+    'calculator',
+    'history',
+    'statistics',
+    'settings',
+  ];
+
+  final MonitoringV2Service _monitoringV2 = MonitoringV2Service();
   int _selectedIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // This navigation instance represents one opening of the app shell.
+    // Do not emit these events from build(), which can run many times.
+    unawaited(_monitoringV2.trackEvent('app_started'));
+    unawaited(_monitoringV2.trackScreen(_screenNames[_selectedIndex]));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_monitoringV2.trackEvent('app_resumed'));
+    }
+  }
+
   void _onItemTapped(int index) {
+    if (index < 0 || index >= _screenNames.length ||
+        index == _selectedIndex) {
+      return;
+    }
     setState(() {
       _selectedIndex = index;
     });
+    unawaited(_monitoringV2.trackScreen(_screenNames[index]));
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override
@@ -34,13 +76,7 @@ class _MainNavigationState extends State<MainNavigation> {
     final l10n = AppLocalizations.of(context)!;
 
     final pages = [
-      DashboardPage(
-        onNavigate: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-      ),
+      DashboardPage(onNavigate: _onItemTapped),
       const FilamentPage(),
       CostPage(
         filaments: appState.filaments,
@@ -61,9 +97,7 @@ class _MainNavigationState extends State<MainNavigation> {
       backgroundColor: Theme.of(context).brightness == Brightness.dark
           ? Colors.black
           : const Color(0xFFE9EEF5),
-      body: ResponsiveContent(
-        child: pages[_selectedIndex],
-      ),
+      body: ResponsiveContent(child: pages[_selectedIndex]),
       bottomNavigationBar: Builder(
         builder: (context) {
           final isDark = Theme.of(context).brightness == Brightness.dark;

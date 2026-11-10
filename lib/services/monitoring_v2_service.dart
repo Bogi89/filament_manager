@@ -1,18 +1,23 @@
+import 'dart:async';
 import 'dart:math';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-/// Client for the FilaLog Monitoring 2.0 callable endpoint.
+import 'guest_analytics_service.dart';
+
+/// Firebase Monitoring 2.0 client.
 ///
-/// Tracking is intentionally disabled until the Monitoring 2.0 rollout
-/// is explicitly approved. No event is sent while [enabled] is false.
+/// Sends events for registered users and previously registered guests.
+/// Guest registration is ensured before sending guest events.
+///
+/// Monitoring failures never interrupt normal app operations.
 class MonitoringV2Service {
   MonitoringV2Service({
     FirebaseAuth? auth,
     FirebaseFunctions? functions,
-    bool enabled = false,
+    bool enabled = true,
   }) : _auth = auth ?? FirebaseAuth.instance,
        _functions =
            functions ?? FirebaseFunctions.instanceFor(region: 'europe-west1'),
@@ -21,6 +26,10 @@ class MonitoringV2Service {
   final FirebaseAuth _auth;
   final FirebaseFunctions _functions;
   final bool _enabled;
+
+  /// Prevents simultaneous guest events from performing duplicate
+  /// registration requests.
+  static Future<bool>? _guestRegistrationFuture;
 
   static const Set<String> allowedEvents = <String>{
     'app_started',
@@ -60,18 +69,14 @@ class MonitoringV2Service {
     'settings',
   };
 
-  /// Returns true only when the server confirms that it stored the event.
-  /// A false result never prevents the app's primary operation.
+  /// Sends an event and returns true only if Firebase confirms storage.
   Future<bool> trackEvent(
     String eventName, {
     String? screenName,
     String? eventId,
+    String? guestId,
   }) async {
-    if (!_enabled || _auth.currentUser == null) {
-      return false;
-    }
-
-    if (!allowedEvents.contains(eventName)) {
+    if (!_enabled || !allowedEvents.contains(eventName)) {
       return false;
     }
 
@@ -84,26 +89,79 @@ class MonitoringV2Service {
     }
 
     final String id = eventId ?? _createEventId();
+
     if (!RegExp(r'^[a-zA-Z0-9_-]{16,128}$').hasMatch(id)) {
       return false;
     }
 
-    final Map<String, dynamic> payload = <String, dynamic>{
-      'eventId': id,
-      'eventName': eventName,
-      'platform': _platformName(),
-      if (eventName == 'screen_viewed') 'screenName': screenName,
-    };
-
     try {
+      final bool authenticated = _auth.currentUser != null;
+
+      final String? effectiveGuestId =
+          guestId ??
+          (!authenticated
+              ? await GuestAnalyticsService.existingGuestId()
+              : null);
+
+      if (!authenticated && effectiveGuestId == null) {
+        debugPrint('Monitoring V2: guest ID unavailable');
+        return false;
+      }
+
+      if (authenticated &&
+          effectiveGuestId != null &&
+          eventName != 'registration_completed') {
+        return false;
+      }
+
+      if (effectiveGuestId != null &&
+          !RegExp(r'^[a-f0-9]{32}$').hasMatch(effectiveGuestId)) {
+        return false;
+      }
+
+      if (!authenticated) {
+        final bool registered = await _ensureGuestRegistration();
+
+        if (!registered) {
+          debugPrint('Monitoring V2: guest registration failed');
+          return false;
+        }
+      }
+
+      // Authentication may change while guest registration is running.
+      if ((_auth.currentUser != null) != authenticated) {
+        debugPrint('Monitoring V2: authentication changed');
+        return false;
+      }
+
+      final Map<String, dynamic> payload = <String, dynamic>{
+        'eventId': id,
+        'eventName': eventName,
+        'platform': _platformName(),
+        'guestId': ?effectiveGuestId,
+        if (eventName == 'screen_viewed') 'screenName': screenName,
+      };
+
       final HttpsCallable callable = _functions.httpsCallable(
         'monitoringV2TrackEvent',
       );
+
       final HttpsCallableResult<dynamic> response = await callable.call(
         payload,
       );
+
       final dynamic data = response.data;
-      return data is Map && data['recorded'] == true;
+
+      if (data is Map && data['recorded'] == true) {
+        return true;
+      }
+
+      debugPrint(
+        'Monitoring V2: event not recorded '
+        '(${data is Map ? data['reason'] ?? 'unknown' : 'invalid response'})',
+      );
+
+      return false;
     } on FirebaseFunctionsException catch (error) {
       debugPrint('Monitoring V2: ${error.code}');
       return false;
@@ -117,19 +175,74 @@ class MonitoringV2Service {
     return trackEvent('screen_viewed', screenName: screenName);
   }
 
+  /// Ensures that a guest exists in the legacy guestAnalytics collection.
+  ///
+  /// A shared future prevents concurrent app_started and screen_viewed
+  /// events from registering the same guest simultaneously.
+  Future<bool> _ensureGuestRegistration() {
+    final Future<bool>? pending = _guestRegistrationFuture;
+
+    if (pending != null) {
+      return pending;
+    }
+
+    final Future<bool> registration = _registerGuest();
+    _guestRegistrationFuture = registration;
+
+    unawaited(
+      registration.whenComplete(() {
+        if (identical(_guestRegistrationFuture, registration)) {
+          _guestRegistrationFuture = null;
+        }
+      }),
+    );
+
+    return registration;
+  }
+
+  Future<bool> _registerGuest() async {
+    try {
+      final String? guestId = await GuestAnalyticsService.existingGuestId();
+
+      if (guestId == null) {
+        return false;
+      }
+
+      if (_auth.currentUser != null) {
+        return false;
+      }
+
+      final HttpsCallableResult<dynamic> response = await _functions
+          .httpsCallable('ensureGuestRegistered')
+          .call({'guestId': guestId, 'platform': _platformName()});
+
+      final dynamic data = response.data;
+
+      return data is Map && data['recorded'] == true;
+    } on FirebaseFunctionsException catch (error) {
+      debugPrint('Monitoring V2: guest registration error (${error.code})');
+      return false;
+    } catch (error) {
+      debugPrint('Monitoring V2: guest registration failed ($error)');
+      return false;
+    }
+  }
+
   static String _createEventId() {
     final Random random = Random.secure();
+
     final List<int> bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    final String hex = bytes
+
+    return bytes
         .map((int value) => value.toRadixString(16).padLeft(2, '0'))
         .join();
-    return hex;
   }
 
   static String _platformName() {
     if (kIsWeb) {
       return 'web';
     }
+
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return 'android';

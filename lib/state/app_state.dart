@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -208,9 +208,7 @@ class AppState extends ChangeNotifier {
 
         // Gastbestand nach erfolgreicher Filamentübernahme zurücksetzen.
         if (localFilaments.isNotEmpty) {
-          unawaited(
-            GuestAnalyticsService.trackGuestFilamentStatus(hasFilaments: false),
-          );
+          unawaited(GuestAnalyticsService.completeGuestAccountTransfer());
         }
 
         return;
@@ -253,9 +251,7 @@ class AppState extends ChangeNotifier {
 
       // Gastbestand nach erfolgreicher Filamentübernahme zurücksetzen.
       if (localFilaments.isNotEmpty) {
-        unawaited(
-          GuestAnalyticsService.trackGuestFilamentStatus(hasFilaments: false),
-        );
+        unawaited(GuestAnalyticsService.completeGuestAccountTransfer());
       }
 
       filaments = mergedFilaments;
@@ -472,9 +468,10 @@ class AppState extends ChangeNotifier {
       return;
     }
 
-    if (uidAtStart == null ||
-        FirebaseAuth.instance.currentUser?.uid != uidAtStart ||
-        _isDisposed) {
+    // Allow guest events after a successful local save as well.
+    // Never attribute an event to a different signed-in session.
+    if (_isDisposed ||
+        FirebaseAuth.instance.currentUser?.uid != uidAtStart) {
       return;
     }
 
@@ -567,7 +564,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _trackJobEvent(String eventName) async {
-    if (_isDisposed || FirebaseAuth.instance.currentUser == null) return;
+    if (_isDisposed) return;
     try {
       await _monitoringV2.trackEvent(eventName);
     } catch (error, stackTrace) {
@@ -596,11 +593,11 @@ class AppState extends ChangeNotifier {
       }
       return;
     }
-    if (uidAtStart == null ||
-        _isDisposed ||
+    if (_isDisposed ||
         FirebaseAuth.instance.currentUser?.uid != uidAtStart) {
       return;
     }
+
     await _trackJobEvent(successEvent);
   }
 
