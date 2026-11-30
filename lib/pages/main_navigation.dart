@@ -97,7 +97,52 @@ class _MainNavigationState extends State<MainNavigation>
       backgroundColor: Theme.of(context).brightness == Brightness.dark
           ? Colors.black
           : const Color(0xFFE9EEF5),
-      body: ResponsiveContent(child: pages[_selectedIndex]),
+      body: Column(
+        children: [
+          if (appState.cloudLoadFailed)
+            Material(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.sync_problem,
+                        color: Theme.of(context).colorScheme.onErrorContainer,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          Localizations.localeOf(context).languageCode == 'de'
+                              ? 'Synchronisierung gesperrt. Lokal gesicherte '
+                                  'Daten können angezeigt werden, sind aber '
+                                  'nicht mit der Cloud abgeglichen. '
+                                  'Bitte keine Daten löschen oder die App '
+                                  'zurücksetzen.'
+                              : 'Sync is blocked. Locally saved data may be '
+                                  'shown but are not reconciled with the '
+                                  'cloud. Do not delete data or reset the app.',
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme.onErrorContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          Expanded(
+            child: ResponsiveContent(child: pages[_selectedIndex]),
+          ),
+        ],
+      ),
       bottomNavigationBar: Builder(
         builder: (context) {
           final isDark = Theme.of(context).brightness == Brightness.dark;

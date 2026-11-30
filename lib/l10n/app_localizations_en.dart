@@ -1275,6 +1275,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutSubtitle => 'Sign out of the current account.';
 
   @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountSubtitle => 'Permanently delete your account and stored data.';
+
+  @override
+  String get deleteAccountTitle => 'Permanently delete account?';
+
+  @override
+  String get deleteAccountWarning => 'Your FilaLog account, filaments, print jobs and associated account data will be permanently deleted. This action cannot be undone.';
+
+  @override
+  String get deleteAccountSubscriptionWarning => 'Important: Deleting your account does not automatically cancel an existing subscription. Cancel your subscription separately through Google Play or Paddle to prevent future renewals. You can still delete your account.';
+
+  @override
+  String get deleteAccountGooglePlay => 'Manage Google Play subscriptions';
+
+  @override
+  String get deleteAccountPaddle => 'Manage Paddle subscription';
+
+  @override
+  String get deleteAccountConfirm => 'Permanently delete account';
+
+  @override
+  String get deleteAccountInProgress => 'Deleting account…';
+
+  @override
+  String get deleteAccountReauthentication => 'For security reasons, you need to sign in again before your account can be deleted.';
+
+  @override
+  String get deleteAccountFailed => 'Account deletion could not be completed. Please try again or contact support.';
+
+  @override
+  String get deleteAccountCancelled => 'Account deletion cancelled';
+
+  @override
+  String get deleteAccountPending => 'Your account deletion is being processed. Please do not try to sign in again.';
+
+  @override
+  String get deleteAccountSuccess => 'Your account has been deleted.';
+
+  @override
+  String get deleteAccountNoSubscriptionCancellation => 'I understand that I must cancel any existing subscription separately.';
+
+  @override
+  String get deleteAccountDataLossAcknowledgement => 'I understand that my account data will be permanently deleted.';
+
+  @override
   String signOutFailed(String error) {
     return 'Sign out failed: $error';
   }

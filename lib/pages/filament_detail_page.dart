@@ -298,6 +298,13 @@ class _FilamentDetailPageState extends State<FilamentDetailPage> {
   void save() {
     final appState = context.read<AppState>();
 
+    // Never mutate the shared Filament instance before the state layer
+    // has authorized editing. Otherwise a rejected update can still
+    // change the visible in-memory inventory without persistence.
+    if (appState.inventoryEditingBlocked) {
+      return;
+    }
+
     final f = widget.filament;
 
     /// Basisdaten speichern
@@ -1019,7 +1026,9 @@ class _FilamentDetailPageState extends State<FilamentDetailPage> {
                               },
                             );
 
-                            if (result != null) {
+                            if (result != null &&
+                                mounted &&
+                                !this.context.read<AppState>().inventoryEditingBlocked) {
                               setState(() {
                                 spool.weight = result['weight'] as double;
                                 spool.price = result['price'] as double;
@@ -1041,6 +1050,7 @@ class _FilamentDetailPageState extends State<FilamentDetailPage> {
                           ),
 
                           onPressed: () async {
+                            final appState = this.context.read<AppState>();
                             final spools = _editingSpools;
 
                             /// 🧵 Wenn letzte Spule
@@ -1082,8 +1092,6 @@ class _FilamentDetailPageState extends State<FilamentDetailPage> {
                                 },
                               );
 
-                              final appState = context.read<AppState>();
-
                               if (confirm != true) return;
 
                               if (!mounted) return;
@@ -1092,7 +1100,7 @@ class _FilamentDetailPageState extends State<FilamentDetailPage> {
 
                               if (!mounted) return;
 
-                              Navigator.of(context).pop();
+                              Navigator.of(this.context).pop();
                             }
                             /// 🧵 Normales Löschen
                             else {

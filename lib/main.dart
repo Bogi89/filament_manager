@@ -22,12 +22,14 @@ import 'theme/app_theme.dart';
 import 'auth/services/auth_loading_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'services/firebase_app_check_setup.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await FirebaseAppCheckSetup.initialize();
 
   await Hive.initFlutter();
 

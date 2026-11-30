@@ -314,6 +314,7 @@ class _FilamentCardState extends State<FilamentCard> {
             icon: const Icon(Icons.check, size: 24),
             color: Colors.green,
             onPressed: () {
+              if (context.read<AppState>().inventoryEditingBlocked) return;
               final newWeight = double.tryParse(weightController.text);
 
               if (newWeight != null) {

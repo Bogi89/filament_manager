@@ -1,38 +1,78 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isAccountOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    function accountIsNotDeleting(userId) {
+      return !exists(
+        /databases/$(database)/documents/accountDeletionLocks/$(userId)
+      );
+    }
+
+    function hasValidInventoryFields() {
+      return request.resource.data.keys().hasAll([
+          'filaments',
+          'jobs',
+          'inventoryRevision'
+        ])
+        && request.resource.data.filaments is list
+        && request.resource.data.jobs is list
+        && request.resource.data.inventoryRevision is int;
+    }
+
+    function previousInventoryRevision() {
+      return ('inventoryRevision' in resource.data)
+        ? resource.data.inventoryRevision
+        : 0;
+    }
+
+    function validInventoryUpdate() {
+      return hasValidInventoryFields()
+        && previousInventoryRevision() is int
+        && previousInventoryRevision() >= 0
+        && request.resource.data.inventoryRevision
+          == previousInventoryRevision() + 1;
+    }
+
     match /users/{userId}/appData/main {
+      allow read: if isAccountOwner(userId)
+        && accountIsNotDeleting(userId);
 
-      allow read:
-          if request.auth != null
-          && request.auth.uid == userId;
+      allow create: if isAccountOwner(userId)
+        && accountIsNotDeleting(userId)
+        && request.resource.data.keys().hasOnly([
+          'filaments',
+          'jobs',
+          'inventoryRevision'
+        ])
+        && hasValidInventoryFields()
+        && request.resource.data.inventoryRevision == 1;
 
-      allow create:
-          if request.auth != null
-          && request.auth.uid == userId
-          && request.resource.data.keys().hasOnly([
+      allow update: if isAccountOwner(userId)
+        && accountIsNotDeleting(userId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
             'filaments',
-            'jobs'
-          ]);
-
-      allow update:
-          if request.auth != null
-          && request.auth.uid == userId
-          && request.resource.data
-              .diff(resource.data)
-              .affectedKeys()
-              .hasOnly([
-                'filaments',
-                'jobs'
-              ]);
+            'jobs',
+            'inventoryRevision'
+          ])
+        && validInventoryUpdate();
 
       allow delete: if false;
     }
 
+    match /accountDeletionLocks/{userId} {
+      allow read, write: if false;
+    }
+
     match /guestAnalytics/{guestId} {
-  allow read, write: if false;
-}
+      allow read, write: if false;
+    }
   }
 }

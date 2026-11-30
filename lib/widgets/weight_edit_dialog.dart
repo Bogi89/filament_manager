@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../state/app_state.dart';
 import '../models/filament.dart';
 import '../l10n/app_localizations.dart';
 
@@ -32,6 +34,7 @@ Future<void> showWeightEditDialog({
         IconButton(
           icon: const Icon(Icons.check, color: Colors.green),
           onPressed: () {
+            if (context.read<AppState>().inventoryEditingBlocked) return;
             filament.remainingWeight =
                 double.tryParse(controller.text) ??
                     filament.remainingWeight;

@@ -1,4 +1,4 @@
-﻿const {initializeApp} = require("firebase-admin/app");
+const {initializeApp} = require("firebase-admin/app");
 const {getAuth} = require("firebase-admin/auth");
 
 const {
@@ -34,6 +34,17 @@ const {google} = require("googleapis");
 initializeApp();
 
 const db = getFirestore();
+
+const {createServerEventRecorder} =
+    require("./monitoring_v2/server_events");
+const recordServerEvent = createServerEventRecorder(db);
+
+// Legacy-Monitoring bleibt dauerhaft deaktiviert, auch wenn V2 spaeter
+// nach Datenschutzfreigabe aktiviert wird. Kein gemeinsamer Schalter.
+const isLegacyMonitoringEnabled = () => false;
+const {
+  assertAccountNotDeletingInTransaction,
+} = require("./account_deletion_lock");
 
 const GOOGLE_PLAY_PACKAGE_NAME = "de.filalog.app";
 const GOOGLE_PLAY_PRODUCT_ID = "filalog_premium";
@@ -94,10 +105,6 @@ const PADDLE_LIVE_YEARLY_PRICE_ID =
 
 const PADDLE_LIVE_PRODUCT_ID =
     "pro_01m25fww5e3177g7p94jxv4qrt";
-
-const PADDLE_YEARLY_AMOUNT = "1999";
-
-const PADDLE_CURRENCY_CODE = "EUR";
 
 const PAYPAL_API_BASE_URL =
     "https://api-m.paypal.com";
@@ -164,6 +171,11 @@ exports.trackGuestStart = onCall(
       region: "europe-west1",
     },
     async (request) => {
+      // Monitoring deaktiviert: keine Nutzerdaten schreiben.
+      if (!isLegacyMonitoringEnabled()) {
+        return {recorded: false, disabled: true};
+      }
+
       const guestId = request.data && request.data.guestId;
       const platform = request.data && request.data.platform;
 
@@ -240,6 +252,11 @@ exports.ensureGuestRegistered = onCall(
       region: "europe-west1",
     },
     async (request) => {
+      // Monitoring deaktiviert: keine Nutzerdaten schreiben.
+      if (!isLegacyMonitoringEnabled()) {
+        return {recorded: false, disabled: true};
+      }
+
       const guestId = request.data && request.data.guestId;
       const platform = request.data && request.data.platform;
 
@@ -315,6 +332,11 @@ exports.trackGuestActivity = onCall(
       region: "europe-west1",
     },
     async (request) => {
+      // Monitoring deaktiviert: keine Nutzerdaten schreiben.
+      if (!isLegacyMonitoringEnabled()) {
+        return {recorded: false, disabled: true};
+      }
+
       const guestId = request.data && request.data.guestId;
       const platform = request.data && request.data.platform;
 
@@ -389,6 +411,11 @@ exports.trackGuestFilamentStatus = onCall(
       region: "europe-west1",
     },
     async (request) => {
+      // Monitoring deaktiviert: keine Nutzerdaten schreiben.
+      if (!isLegacyMonitoringEnabled()) {
+        return {recorded: false, disabled: true};
+      }
+
       const guestId = request.data && request.data.guestId;
       const hasFilaments = request.data && request.data.hasFilaments;
 
@@ -449,6 +476,11 @@ exports.trackRegisteredUserActivity = onCall(
       region: "europe-west1",
     },
     async (request) => {
+      // Monitoring deaktiviert: keine Nutzerdaten schreiben.
+      if (!isLegacyMonitoringEnabled()) {
+        return {recorded: false, disabled: true};
+      }
+
       if (!request.auth) {
         throw new HttpsError(
             "unauthenticated",
@@ -464,13 +496,13 @@ exports.trackRegisteredUserActivity = onCall(
           .collection("monitoring")
           .doc("activity");
 
-      await activityReference.set(
-          {
-            lastActiveAt: FieldValue.serverTimestamp(),
-            appStartCount: FieldValue.increment(1),
-          },
-          {merge: true},
-      );
+      await db.runTransaction(async (transaction) => {
+        await assertAccountNotDeletingInTransaction(transaction, uid, db);
+        transaction.set(activityReference, {
+          lastActiveAt: FieldValue.serverTimestamp(),
+          appStartCount: FieldValue.increment(1),
+        }, {merge: true});
+      });
 
       return {
         recorded: true,
@@ -646,6 +678,7 @@ exports.verifyGooglePlaySubscription = onCall(
             getUserAccessReference(uid);
 
         await db.runTransaction(async (transaction) => {
+          await assertAccountNotDeletingInTransaction(transaction, uid, db);
           const existingSubscription =
                   await transaction.get(
                       googlePlaySubscriptionReference,
@@ -1061,6 +1094,16 @@ exports.googlePlayRtdn = onMessagePublished(
 
       await db.runTransaction(
           async (transaction) => {
+            await assertAccountNotDeletingInTransaction(transaction, uid, db);
+            const mappingInTransaction = await transaction.get(
+                googlePlaySubscriptionReference,
+            );
+            if (!mappingInTransaction.exists ||
+                mappingInTransaction.data().uid !== uid) {
+              throw new Error(
+                  "Google Play RTDN subscription ownership conflict",
+              );
+            }
             const accessSnapshot =
             await transaction.get(
                 userAccessReference,
@@ -1128,18 +1171,28 @@ exports.googlePlayRtdn = onMessagePublished(
               FieldValue.serverTimestamp(),
             };
 
-            if (
-              currentProvider === "google_play" ||
-            currentProvider === null
+            const paddlePeriodEnd = accessData &&
+              typeof accessData.paddleCurrentPeriodEnd === "string" ?
+                Date.parse(accessData.paddleCurrentPeriodEnd) : NaN;
+            const paddleEntitled = accessData &&
+              accessData.paddleEnvironment === "live" &&
+              accessData.paddleSubscriptionStatus === "active" &&
+              Number.isFinite(paddlePeriodEnd) &&
+              paddlePeriodEnd > Date.now();
+
+            // Google Play and Paddle are independent entitlements.
+            // A Play cancellation must never revoke a valid Paddle period.
+            googlePlayData.premiumActive = premiumActive || paddleEntitled;
+            if (premiumActive) {
+              googlePlayData.premiumProvider = "google_play";
+              googlePlayData.premiumPlan = planType;
+            } else if (paddleEntitled) {
+              googlePlayData.premiumProvider = "paddle";
+              googlePlayData.premiumPlan = "yearly";
+            } else if (
+              currentProvider === "google_play" || currentProvider === null
             ) {
-              googlePlayData.premiumActive =
-              premiumActive;
-
-              googlePlayData.premiumProvider =
-              "google_play";
-
-              googlePlayData.premiumPlan =
-              planType;
+              googlePlayData.premiumProvider = "google_play";
             }
 
             transaction.set(
@@ -1229,6 +1282,7 @@ exports.initializeUserTrial = onCall(
 
       await db.runTransaction(
           async (transaction) => {
+            await assertAccountNotDeletingInTransaction(transaction, uid, db);
             const snapshot =
               await transaction.get(reference);
 
@@ -1274,1281 +1328,17 @@ exports.initializeUserTrial = onCall(
  * Diese Funktion ist vorerst ausschließlich für die
  * serverseitige Entwicklung vorgesehen.
  */
-const MONITORING_START_AT = new Date("2026-09-25T01:30:00+02:00");
-
+// The legacy overview is intentionally disabled. The admin UI uses
+// monitoringV2GetOverview, which returns aggregate data only.
 exports.getMonitoringOverview = onCall(
-    {
-      region: "europe-west1",
-    },
-    async (request) => {
-      if (!request.auth) {
-        throw new HttpsError(
-            "unauthenticated",
-            "Authentication required.",
-        );
-      }
-
-      const monitoringAdminUids = new Set([
-        "6ifAvEdTTQUv3Ej16940ir3sRip1",
-      ]);
-
-      if (!monitoringAdminUids.has(request.auth.uid)) {
-        throw new HttpsError(
-            "permission-denied",
-            "Monitoring access denied.",
-        );
-      }
-
-      const authResult =
-        await getAuth().listUsers(1000);
-
-      const appDataSnapshot =
-      await db
-          .collectionGroup("appData")
-          .get();
-
-      const guestSnapshot =
-          await db
-              .collection("guestAnalytics")
-              .get();
-
-      const registeredActivitySnapshot =
-              await db
-                  .collectionGroup("monitoring")
-                  .get();
-
-      const purchaseSnapshot =
-              await db
-                  .collection("purchaseAnalytics")
-                  .where("purchasedAt", ">=", MONITORING_START_AT)
-                  .get();
-
-      let totalRegistrations = 0;
-      let registrationsToday = 0;
-      let registrations7Days = 0;
-      let registrations30Days = 0;
-
-      let registeredUsersWithFilaments = 0;
-      let activeRegisteredToday = 0;
-      let activeRegistered7Days = 0;
-      let activeRegistered30Days = 0;
-
-      let trialUsers = 0;
-      let premiumUsers = 0;
-      let manualPremiumUsers = 0;
-      let paidPremiumUsers = 0;
-      let newPaidPremiumUsers = 0;
-      let paddleLiveUsers = 0;
-      let paddleSandboxUsers = 0;
-      let paddleActiveUsers = 0;
-      let paddleCanceledUsers = 0;
-      let paddlePausedUsers = 0;
-      let paddleScheduledCancelUsers = 0;
-
-      let googlePlayUsers = 0;
-      let googlePlayMonthlyUsers = 0;
-      let googlePlayYearlyUsers = 0;
-
-      let googlePlayPurchases = 0;
-      let googlePlayRevenueCents = 0;
-
-      let googlePlayPurchasesToday = 0;
-      let googlePlayPurchases7Days = 0;
-      let googlePlayPurchases30Days = 0;
-
-      let googlePlayRevenueTodayCents = 0;
-      let googlePlayRevenue7DaysCents = 0;
-      let googlePlayRevenue30DaysCents = 0;
-
-      let paddlePurchases = 0;
-      let paddleRevenueCents = 0;
-
-      let paddlePurchasesToday = 0;
-      let paddlePurchases7Days = 0;
-      let paddlePurchases30Days = 0;
-
-      let paddleRevenueTodayCents = 0;
-      let paddleRevenue7DaysCents = 0;
-      let paddleRevenue30DaysCents = 0;
-
-
-      let guestStarts = 0;
-      let uniqueGuests = 0;
-      let guestsWithFilaments = 0;
-      let guestsToday = 0;
-      let guests7Days = 0;
-      let guests30Days = 0;
-
-      let guestAppStarts = 0;
-
-      let activeGuestsToday = 0;
-      let activeGuests7Days = 0;
-      let activeGuests30Days = 0;
-
-      let androidGuests = 0;
-      let webGuests = 0;
-      let otherPlatformGuests = 0;
-
-      const now = Date.now();
-
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-
-      const sevenDaysAgo =
-    now - (7 * 24 * 60 * 60 * 1000);
-
-      const thirtyDaysAgo =
-    now - (30 * 24 * 60 * 60 * 1000);
-
-      const recentRegistrations = [];
-      const registeredUserUids = new Set();
-
-      for (const user of authResult.users) {
-        const creationTime =
-      user.metadata &&
-      typeof user.metadata.creationTime === "string" ?
-        Date.parse(user.metadata.creationTime) :
-        NaN;
-
-        if (!Number.isFinite(creationTime)) {
-          continue;
-        }
-
-        registeredUserUids.add(user.uid);
-
-        if (creationTime < MONITORING_START_AT.getTime()) {
-          continue;
-        }
-
-        totalRegistrations += 1;
-
-        recentRegistrations.push({
-          uid: user.uid,
-          createdAt: new Date(creationTime).toISOString(),
-        });
-
-        if (creationTime >= startOfToday.getTime()) {
-          registrationsToday += 1;
-        }
-
-        if (creationTime >= sevenDaysAgo) {
-          registrations7Days += 1;
-        }
-
-        if (creationTime >= thirtyDaysAgo) {
-          registrations30Days += 1;
-        }
-      }
-
-      recentRegistrations.sort(
-          (a, b) =>
-            Date.parse(b.createdAt) -
-          Date.parse(a.createdAt),
+    {region: "europe-west1"},
+    async () => {
+      throw new HttpsError(
+          "failed-precondition",
+          "Legacy monitoring overview is disabled.",
       );
-
-      const latestRegistrations =
-        recentRegistrations.slice(0, 10);
-
-      for (const document of appDataSnapshot.docs) {
-        if (document.id !== "main") {
-          continue;
-        }
-
-        const data = document.data();
-
-        const filaments = data.filaments;
-        const userUid = document.ref.parent.parent ?
-  document.ref.parent.parent.id : null;
-
-        if (
-          userUid &&
-          registeredUserUids.has(userUid) &&
-          Array.isArray(filaments) &&
-          filaments.length > 0
-        ) {
-          registeredUsersWithFilaments += 1;
-        }
-
-        const trialStart =
-    typeof data.trialStart === "string" ?
-      Date.parse(data.trialStart) :
-      NaN;
-
-        if (
-          Number.isFinite(trialStart) &&
-  trialStart >= MONITORING_START_AT.getTime()
-        ) {
-          trialUsers += 1;
-        }
-
-        if (data.premiumActive === true) {
-          premiumUsers += 1;
-
-          const hasActivePaddleSubscription =
-            data.premiumProvider === "paddle" &&
-            data.paddleEnvironment === "live" &&
-            data.paddleSubscriptionStatus === "active";
-
-          const hasActiveGooglePlaySubscription =
-            data.premiumProvider === "google_play" &&
-            GOOGLE_PLAY_ENTITLED_STATES.has(
-                data.googlePlaySubscriptionState,
-            );
-
-          if (
-            hasActivePaddleSubscription ||
-            hasActiveGooglePlaySubscription
-          ) {
-            paidPremiumUsers += 1;
-          } else {
-            manualPremiumUsers += 1;
-          }
-        }
-
-        if (
-          data.premiumProvider === "paddle" &&
-          data.paddleEnvironment === "live"
-        ) {
-          paddleLiveUsers += 1;
-
-          if (data.paddleSubscriptionStatus === "active") {
-            paddleActiveUsers += 1;
-          }
-
-          if (data.paddleSubscriptionStatus === "canceled") {
-            paddleCanceledUsers += 1;
-          }
-
-          if (data.paddleSubscriptionStatus === "paused") {
-            paddlePausedUsers += 1;
-          }
-
-          if (data.paddleScheduledAction === "cancel") {
-            paddleScheduledCancelUsers += 1;
-          }
-        }
-
-        if (
-          data.premiumProvider === "paddle" &&
-          data.paddleEnvironment === "sandbox"
-        ) {
-          paddleSandboxUsers += 1;
-        }
-
-        if (data.premiumProvider === "google_play") {
-          googlePlayUsers += 1;
-
-          if (data.premiumPlan === "monthly") {
-            googlePlayMonthlyUsers += 1;
-          }
-
-          if (data.premiumPlan === "yearly") {
-            googlePlayYearlyUsers += 1;
-          }
-        }
-      }
-
-      for (const document of guestSnapshot.docs) {
-        const data = document.data();
-
-        const firstStartedAt =
-          data.firstStartedAt &&
-          typeof data.firstStartedAt.toMillis === "function" ?
-            data.firstStartedAt.toMillis() :
-            null;
-
-        if (
-          firstStartedAt === null ||
-          firstStartedAt < MONITORING_START_AT.getTime()
-        ) {
-          continue;
-        }
-
-
-        uniqueGuests += 1;
-
-        // Gäste zählen, die aktuell Filamente gespeichert haben.
-        // Bereits übertragene Gastbestände nicht mitzählen.
-        if (
-          data.hasFilaments === true &&
-          data.accountTransferCompleted !== true
-        ) {
-          guestsWithFilaments += 1;
-        }
-
-        if (
-          typeof data.startCount === "number" &&
-          Number.isFinite(data.startCount)
-        ) {
-          guestStarts += data.startCount;
-        }
-
-
-        if (
-          typeof data.appStartCount === "number" &&
-          Number.isFinite(data.appStartCount)
-        ) {
-          guestAppStarts += data.appStartCount;
-        }
-
-        if (data.platform === "android") {
-          androidGuests += 1;
-        } else if (data.platform === "web") {
-          webGuests += 1;
-        } else {
-          otherPlatformGuests += 1;
-        }
-
-        if (firstStartedAt >= startOfToday.getTime()) {
-          guestsToday += 1;
-        }
-
-        if (firstStartedAt >= sevenDaysAgo) {
-          guests7Days += 1;
-        }
-
-        if (firstStartedAt >= thirtyDaysAgo) {
-          guests30Days += 1;
-        }
-
-        const lastActiveAt =
-          data.lastActiveAt &&
-          typeof data.lastActiveAt.toMillis === "function" ?
-            data.lastActiveAt.toMillis() :
-            null;
-
-        if (lastActiveAt !== null) {
-          if (lastActiveAt >= startOfToday.getTime()) {
-            activeGuestsToday += 1;
-          }
-
-          if (lastActiveAt >= sevenDaysAgo) {
-            activeGuests7Days += 1;
-          }
-
-          if (lastActiveAt >= thirtyDaysAgo) {
-            activeGuests30Days += 1;
-          }
-        }
-      }
-
-      for (const document of registeredActivitySnapshot.docs) {
-        if (document.id !== "activity") {
-          continue;
-        }
-
-        const monitoringCollection = document.ref.parent;
-        const userReference = monitoringCollection.parent;
-
-        if (
-          !userReference ||
-          userReference.parent.id !== "users" ||
-          !registeredUserUids.has(userReference.id)
-        ) {
-          continue;
-        }
-
-        const data = document.data();
-
-        const lastActiveAt =
-          data.lastActiveAt &&
-          typeof data.lastActiveAt.toMillis === "function" ?
-            data.lastActiveAt.toMillis() :
-            null;
-
-        if (lastActiveAt === null) {
-          continue;
-        }
-
-        if (lastActiveAt >= startOfToday.getTime()) {
-          activeRegisteredToday += 1;
-        }
-
-        if (lastActiveAt >= sevenDaysAgo) {
-          activeRegistered7Days += 1;
-        }
-
-        if (lastActiveAt >= thirtyDaysAgo) {
-          activeRegistered30Days += 1;
-        }
-      }
-
-      const recentPurchases = [];
-      const newPaidPremiumUids = new Set();
-
-      for (const document of purchaseSnapshot.docs) {
-        const data = document.data();
-
-        const isPaddlePurchase =
-            data.provider === "paddle" &&
-            data.environment === "live" &&
-            data.currency === PADDLE_CURRENCY_CODE;
-
-        const isGooglePlayPurchase =
-            data.provider === "google_play" &&
-            data.currency === GOOGLE_PLAY_CURRENCY_CODE;
-
-        if (
-          (!isPaddlePurchase && !isGooglePlayPurchase) ||
-          typeof data.amount !== "number" ||
-          !Number.isFinite(data.amount)
-        ) {
-          continue;
-        }
-
-        if (
-          typeof data.uid === "string" &&
-          data.uid.length > 0
-        ) {
-          newPaidPremiumUids.add(data.uid);
-        }
-
-        if (isPaddlePurchase) {
-          paddlePurchases += 1;
-          paddleRevenueCents += data.amount;
-        }
-
-        if (isGooglePlayPurchase) {
-          googlePlayPurchases += 1;
-          googlePlayRevenueCents += data.amount;
-        }
-
-        const purchasedAt =
-      data.purchasedAt &&
-      typeof data.purchasedAt.toMillis === "function" ?
-        data.purchasedAt.toMillis() :
-        null;
-
-        if (purchasedAt === null) {
-          continue;
-        }
-
-        recentPurchases.push({
-          uid:
-            typeof data.uid === "string" ?
-              data.uid :
-              null,
-          provider: data.provider,
-          plan:
-            typeof data.plan === "string" ?
-              data.plan :
-              null,
-          amount: data.amount,
-          currency: data.currency,
-          purchasedAt:
-            new Date(purchasedAt).toISOString(),
-        });
-
-        if (purchasedAt >= startOfToday.getTime()) {
-          if (isPaddlePurchase) {
-            paddlePurchasesToday += 1;
-            paddleRevenueTodayCents += data.amount;
-          }
-
-          if (isGooglePlayPurchase) {
-            googlePlayPurchasesToday += 1;
-            googlePlayRevenueTodayCents += data.amount;
-          }
-        }
-
-        if (purchasedAt >= sevenDaysAgo) {
-          if (isPaddlePurchase) {
-            paddlePurchases7Days += 1;
-            paddleRevenue7DaysCents += data.amount;
-          }
-
-          if (isGooglePlayPurchase) {
-            googlePlayPurchases7Days += 1;
-            googlePlayRevenue7DaysCents += data.amount;
-          }
-        }
-
-        if (purchasedAt >= thirtyDaysAgo) {
-          if (isPaddlePurchase) {
-            paddlePurchases30Days += 1;
-            paddleRevenue30DaysCents += data.amount;
-          }
-
-          if (isGooglePlayPurchase) {
-            googlePlayPurchases30Days += 1;
-            googlePlayRevenue30DaysCents += data.amount;
-          }
-        }
-      }
-
-      newPaidPremiumUsers = newPaidPremiumUids.size;
-
-      recentPurchases.sort(
-          (a, b) =>
-            Date.parse(b.purchasedAt) -
-          Date.parse(a.purchasedAt),
-      );
-
-      const latestPurchases =
-        recentPurchases.slice(0, 10);
-
-      const registrationToPaidConversion =
-        totalRegistrations > 0 ?
-          (newPaidPremiumUsers / totalRegistrations) * 100 :
-          0;
-
-      const trialToPaidConversion =
-    trialUsers > 0 ?
-      (newPaidPremiumUsers / trialUsers) * 100 :
-      0;
-
-      return {
-        generatedAt:
-        new Date().toISOString(),
-
-        registrations: {
-          total:
-  authResult.users.length,
-          today:
-            registrationsToday,
-          last7Days:
-            registrations7Days,
-          last30Days:
-            registrations30Days,
-          withFilaments:
-            registeredUsersWithFilaments,
-          activeToday:
-            activeRegisteredToday,
-          active7Days:
-            activeRegistered7Days,
-          active30Days:
-            activeRegistered30Days,
-          recent:
-            latestRegistrations,
-        },
-
-        trials:
-        trialUsers,
-
-
-        guests: {
-          unique:
-            uniqueGuests,
-          withFilaments:
-            guestsWithFilaments,
-          starts:
-            guestStarts,
-          today:
-            guestsToday,
-
-          last7Days:
-            guests7Days,
-          last30Days:
-            guests30Days,
-
-          appStarts:
-            guestAppStarts,
-
-          activeToday:
-            activeGuestsToday,
-          active7Days:
-            activeGuests7Days,
-          active30Days:
-            activeGuests30Days,
-
-          platforms: {
-            android:
-              androidGuests,
-            web:
-              webGuests,
-            other:
-              otherPlatformGuests,
-          },
-        },
-
-        premium: {
-          active:
-            premiumUsers,
-          manual:
-            manualPremiumUsers,
-          paid:
-            paidPremiumUsers,
-
-          conversion: {
-            registrationToPaidPercent:
-              registrationToPaidConversion,
-            trialToPaidPercent:
-              trialToPaidConversion,
-          },
-
-          paddle: {
-            live:
-              paddleLiveUsers,
-            sandbox:
-              paddleSandboxUsers,
-            active:
-              paddleActiveUsers,
-            canceled:
-              paddleCanceledUsers,
-            paused:
-              paddlePausedUsers,
-            scheduledCancel:
-              paddleScheduledCancelUsers,
-            purchases:
-              paddlePurchases,
-            revenueCents:
-              paddleRevenueCents,
-
-            today: {
-              purchases:
-                paddlePurchasesToday,
-              revenueCents:
-                paddleRevenueTodayCents,
-            },
-
-            last7Days: {
-              purchases:
-                paddlePurchases7Days,
-              revenueCents:
-                paddleRevenue7DaysCents,
-            },
-
-            last30Days: {
-              purchases:
-                paddlePurchases30Days,
-              revenueCents:
-                paddleRevenue30DaysCents,
-            },
-
-            recentPurchases:
-              latestPurchases,
-          },
-
-          googlePlay: {
-            total:
-              googlePlayUsers,
-            monthly:
-              googlePlayMonthlyUsers,
-            yearly:
-              googlePlayYearlyUsers,
-            purchases:
-              googlePlayPurchases,
-            revenueCents:
-              googlePlayRevenueCents,
-
-            today: {
-              purchases:
-                googlePlayPurchasesToday,
-              revenueCents:
-                googlePlayRevenueTodayCents,
-            },
-
-            last7Days: {
-              purchases:
-                googlePlayPurchases7Days,
-              revenueCents:
-                googlePlayRevenue7DaysCents,
-            },
-
-            last30Days: {
-              purchases:
-                googlePlayPurchases30Days,
-              revenueCents:
-                googlePlayRevenue30DaysCents,
-            },
-          },
-        },
-      };
     },
 );
-
-/**
- * Aktiviert FilaLog Premium nach einem gültigen Paddle-Jahreskauf.
- *
- * @param {string} uid Firebase User-ID.
- * @param {object} event Verifiziertes Paddle transaction.completed Event.
- * @param {string} environment Paddle-Umgebung.
- * @return {Promise<void>}
- */
-async function activatePaddleYearlyPremium(
-    uid,
-    event,
-    environment,
-) {
-  if (
-    typeof uid !== "string" ||
-    uid.length === 0 ||
-    !event ||
-    !event.data ||
-    (
-      environment !== "live" &&
-      environment !== "sandbox"
-    )
-  ) {
-    throw new Error(
-        "Invalid Paddle premium activation data",
-    );
-  }
-
-  const data = event.data;
-
-  const customerId =
-      typeof data.customerId === "string" ?
-        data.customerId :
-        null;
-
-  const subscriptionId =
-      typeof data.subscriptionId === "string" ?
-        data.subscriptionId :
-        null;
-
-  const transactionId =
-      typeof data.id === "string" ?
-        data.id :
-        null;
-
-  if (
-    !customerId ||
-    !subscriptionId ||
-    !transactionId
-  ) {
-    throw new Error(
-        "Missing Paddle identifiers for premium activation",
-    );
-  }
-
-  const reference =
-      getUserAccessReference(uid);
-
-  await reference.set(
-      {
-        premiumActive: true,
-        premiumProvider: "paddle",
-        premiumPlan: "yearly",
-        paddleEnvironment: environment,
-
-        paddleCustomerId:
-            customerId,
-
-        paddleSubscriptionId:
-            subscriptionId,
-
-        paddleTransactionId:
-            transactionId,
-
-        paddleSubscriptionStatus:
-            "active",
-
-        paddleUpdatedAt:
-            FieldValue.serverTimestamp(),
-      },
-      {
-        merge: true,
-      },
-  );
-
-  logger.info(
-      "FilaLog Paddle premium activated",
-      {
-        uid,
-        subscriptionId,
-        transactionId,
-      },
-  );
-}
-
-/**
- * Speichert den aktiven Paddle-Abozeitraum eines Benutzers.
- *
-  * @param {string} uid Firebase User-ID.
- * @param {object} event Verifiziertes Paddle subscription.activated Event.
- * @param {string} environment Paddle-Umgebung.
- * @return {Promise<void>}
- */
-async function updatePaddleActiveSubscription(
-    uid,
-    event,
-    environment,
-) {
-  if (
-    typeof uid !== "string" ||
-    uid.length === 0 ||
-    !event ||
-    !event.data ||
-    (
-      environment !== "live" &&
-      environment !== "sandbox"
-    )
-  ) {
-    throw new Error(
-        "Invalid Paddle subscription data",
-    );
-  }
-
-  const data = event.data;
-
-  const subscriptionId =
-      typeof data.id === "string" ?
-        data.id :
-        null;
-
-  const customerId =
-      typeof data.customerId === "string" ?
-        data.customerId :
-        null;
-
-  const billingPeriod =
-      data.currentBillingPeriod &&
-      typeof data.currentBillingPeriod === "object" ?
-        data.currentBillingPeriod :
-        null;
-
-  const periodStartsAt =
-      billingPeriod &&
-      typeof billingPeriod.startsAt === "string" ?
-        billingPeriod.startsAt :
-        null;
-
-  const periodEndsAt =
-      billingPeriod &&
-      typeof billingPeriod.endsAt === "string" ?
-        billingPeriod.endsAt :
-        null;
-
-  const nextBilledAt =
-      typeof data.nextBilledAt === "string" ?
-        data.nextBilledAt :
-        null;
-
-  const occurredAt =
-      typeof event.occurredAt === "string" ?
-        event.occurredAt :
-        null;
-
-  if (
-    !subscriptionId ||
-    !customerId ||
-    !periodStartsAt ||
-    !periodEndsAt
-  ) {
-    throw new Error(
-        "Missing Paddle subscription period data",
-    );
-  }
-
-  const reference =
-  getUserAccessReference(uid);
-
-  await db.runTransaction(
-      async (transaction) => {
-        const snapshot =
-        await transaction.get(reference);
-
-        const existingData =
-        snapshot.exists ?
-          snapshot.data() :
-          null;
-
-        const existingEnvironment =
-          existingData &&
-          typeof existingData.paddleEnvironment === "string" ?
-            existingData.paddleEnvironment :
-            null;
-
-        if (
-          existingEnvironment === "live" &&
-          environment === "sandbox"
-        ) {
-          logger.info(
-              "Sandbox Paddle lifecycle event ignored for live subscription",
-              {
-                uid,
-                subscriptionId,
-                eventType: event.eventType,
-              },
-          );
-
-          return;
-        }
-
-        const sameEnvironment =
-          existingEnvironment === environment;
-
-        const previousOccurredAt =
-          sameEnvironment &&
-          existingData &&
-          typeof existingData
-              .paddleLastEventOccurredAt === "string" ?
-            existingData
-                .paddleLastEventOccurredAt :
-            null;
-
-        if (
-          previousOccurredAt &&
-      occurredAt &&
-      Date.parse(previousOccurredAt) >
-        Date.parse(occurredAt)
-        ) {
-          logger.info(
-              "Older Paddle subscription event ignored",
-              {
-                uid,
-                subscriptionId,
-                previousOccurredAt,
-                occurredAt,
-              },
-          );
-
-          return;
-        }
-
-        transaction.set(
-            reference,
-            {
-              premiumActive: true,
-              premiumProvider: "paddle",
-              premiumPlan: "yearly",
-              paddleEnvironment: environment,
-
-              paddleCustomerId:
-              customerId,
-
-              paddleSubscriptionId:
-              subscriptionId,
-
-              paddleSubscriptionStatus:
-              "active",
-
-              paddleCurrentPeriodStart:
-              periodStartsAt,
-
-              paddleCurrentPeriodEnd:
-              periodEndsAt,
-
-              paddleNextBilledAt:
-              nextBilledAt,
-
-              paddleLastWebhookEvent:
-              event.eventType,
-
-              paddleLastWebhookEventId:
-              event.eventId,
-
-              paddleLastEventOccurredAt:
-              occurredAt,
-
-              paddleUpdatedAt:
-              FieldValue.serverTimestamp(),
-            },
-            {
-              merge: true,
-            },
-        );
-      },
-  );
-
-  logger.info(
-      "FilaLog Paddle subscription activated",
-      {
-        uid,
-        subscriptionId,
-        periodEndsAt,
-      },
-  );
-}
-
-/**
- * Speichert den neuesten Paddle Subscription-Lifecycle-Stand.
- *
- * Ältere Webhook-Events dürfen einen bereits neueren
- * Subscription-Stand nicht überschreiben.
- *
-  * @param {string} uid Firebase User-ID.
- * @param {object} event Verifiziertes Paddle Subscription-Event.
- * @param {string} environment Paddle-Umgebung.
- * @return {Promise<void>}
- */
-async function updatePaddleSubscriptionLifecycle(
-    uid,
-    event,
-    environment,
-) {
-  if (
-    typeof uid !== "string" ||
-    uid.length === 0 ||
-    !event ||
-    !event.data ||
-    (
-      environment !== "live" &&
-      environment !== "sandbox"
-    )
-  ) {
-    throw new Error(
-        "Invalid Paddle subscription lifecycle data",
-    );
-  }
-
-  const data = event.data;
-
-  const subscriptionId =
-    typeof data.id === "string" ?
-      data.id :
-      null;
-
-  const status =
-    typeof data.status === "string" ?
-      data.status :
-      null;
-
-  const rawScheduledChange =
-      data.scheduledChange &&
-      typeof data.scheduledChange === "object" ?
-        data.scheduledChange :
-        null;
-
-  const scheduledChange =
-      rawScheduledChange ?
-        {
-          action:
-              typeof rawScheduledChange.action === "string" ?
-                rawScheduledChange.action :
-                null,
-          effectiveAt:
-              typeof rawScheduledChange.effectiveAt === "string" ?
-                rawScheduledChange.effectiveAt :
-                null,
-          resumeAt:
-              typeof rawScheduledChange.resumeAt === "string" ?
-                rawScheduledChange.resumeAt :
-                null,
-        } :
-        null;
-
-  const currentBillingPeriod =
-        data.currentBillingPeriod &&
-        typeof data.currentBillingPeriod === "object" ?
-          data.currentBillingPeriod :
-          null;
-
-  const periodStartsAt =
-        currentBillingPeriod &&
-        typeof currentBillingPeriod.startsAt === "string" ?
-          currentBillingPeriod.startsAt :
-          null;
-
-  const periodEndsAt =
-        currentBillingPeriod &&
-        typeof currentBillingPeriod.endsAt === "string" ?
-          currentBillingPeriod.endsAt :
-          null;
-
-  const nextBilledAt =
-        typeof data.nextBilledAt === "string" ?
-          data.nextBilledAt :
-          null;
-
-  const occurredAt =
-    typeof event.occurredAt === "string" ?
-      event.occurredAt :
-      null;
-
-  const scheduledAction =
-      scheduledChange &&
-      typeof scheduledChange.action === "string" ?
-        scheduledChange.action :
-        null;
-
-  if (
-    !subscriptionId ||
-  !status ||
-  !occurredAt
-  ) {
-    throw new Error(
-        "Missing Paddle subscription lifecycle data",
-    );
-  }
-
-  const reference =
-    getUserAccessReference(uid);
-
-  await db.runTransaction(
-      async (transaction) => {
-        const snapshot =
-          await transaction.get(reference);
-
-        const existingData =
-          snapshot.exists ?
-            snapshot.data() :
-            null;
-
-        const existingEnvironment =
-          existingData &&
-          typeof existingData.paddleEnvironment === "string" ?
-            existingData.paddleEnvironment :
-            null;
-
-        if (
-          existingEnvironment === "live" &&
-          environment === "sandbox"
-        ) {
-          logger.info(
-              "Sandbox Paddle lifecycle event ignored for live subscription",
-              {
-                uid,
-                subscriptionId,
-                eventType: event.eventType,
-              },
-          );
-
-          return;
-        }
-
-        const sameEnvironment =
-          existingEnvironment === environment;
-
-        const previousOccurredAt =
-          sameEnvironment &&
-          existingData &&
-          typeof existingData
-              .paddleLastEventOccurredAt === "string" ?
-            existingData
-                .paddleLastEventOccurredAt :
-            null;
-
-        const previousEventType =
-            sameEnvironment &&
-            existingData &&
-            typeof existingData
-                .paddleLastWebhookEvent === "string" ?
-              existingData
-                  .paddleLastWebhookEvent :
-              null;
-
-        if (
-          previousOccurredAt &&
-            Date.parse(previousOccurredAt) ===
-              Date.parse(occurredAt) &&
-            previousEventType ===
-              "subscription.canceled" &&
-            event.eventType ===
-              "subscription.updated"
-        ) {
-          logger.info(
-              "Equal-time Paddle update ignored after canceled",
-              {
-                uid,
-                subscriptionId,
-                previousEventType,
-                eventType: event.eventType,
-                occurredAt,
-              },
-          );
-
-          return;
-        }
-
-        if (
-          previousOccurredAt &&
-        Date.parse(previousOccurredAt) >
-          Date.parse(occurredAt)
-        ) {
-          logger.info(
-              "Older Paddle lifecycle event ignored",
-              {
-                uid,
-                subscriptionId,
-                eventType: event.eventType,
-                previousOccurredAt,
-                occurredAt,
-              },
-          );
-
-          return;
-        }
-
-        if (
-          event.eventType === "subscription.canceled"
-        ) {
-          transaction.set(
-              reference,
-              {
-                premiumActive: false,
-              },
-              {
-                merge: true,
-              },
-          );
-        }
-
-        if (
-          event.eventType === "subscription.resumed"
-        ) {
-          transaction.set(
-              reference,
-              {
-                premiumActive: true,
-              },
-              {
-                merge: true,
-              },
-          );
-        }
-
-        if (
-          event.eventType === "subscription.paused"
-        ) {
-          transaction.set(
-              reference,
-              {
-                premiumActive: false,
-              },
-              {
-                merge: true,
-              },
-          );
-        }
-
-        transaction.set(
-            reference,
-            {
-              paddleEnvironment:
-              environment,
-
-              paddleSubscriptionId:
-                subscriptionId,
-
-              paddleSubscriptionStatus:
-                status,
-
-              paddleCurrentPeriodStart:
-                periodStartsAt,
-
-              paddleCurrentPeriodEnd:
-                periodEndsAt,
-
-              paddleNextBilledAt:
-                nextBilledAt,
-
-              paddleScheduledChange:
-                scheduledChange,
-
-              paddleScheduledAction:
-                scheduledAction,
-
-              paddleLastWebhookEvent:
-                event.eventType,
-
-              paddleLastWebhookEventId:
-                event.eventId,
-
-              paddleLastEventOccurredAt:
-                occurredAt,
-
-              paddleUpdatedAt:
-                FieldValue.serverTimestamp(),
-            },
-            {
-              merge: true,
-            },
-        );
-      },
-  );
-}
 
 /**
  * Holt ein OAuth-Access-Token von der PayPal-Live-API.
@@ -3064,12 +1854,15 @@ async function processSubscriptionEvent(
           "PAYMENT_FAILED";
   }
 
-  await reference.set(
-      updateData,
-      {
-        merge: true,
-      },
-  );
+  await db.runTransaction(async (transaction) => {
+    await assertAccountNotDeletingInTransaction(transaction, uid, db);
+    transaction.set(reference,
+        updateData,
+        {
+          merge: true,
+        },
+    );
+  });
 
   logger.info(
       "FilaLog premium status updated",
@@ -3259,26 +2052,29 @@ exports.createPayPalSubscription = onCall(
           );
         }
 
-        await getUserAccessReference(uid).set(
-            {
-              paypalSubscriptionId:
+        await db.runTransaction(async (transaction) => {
+          await assertAccountNotDeletingInTransaction(transaction, uid, db);
+          transaction.set(getUserAccessReference(uid),
+              {
+                paypalSubscriptionId:
                   subscription.id,
-              paypalPlanId:
+                paypalPlanId:
                   planId,
-              paypalPlanType:
+                paypalPlanType:
                   planType,
-              paypalSubscriptionStatus:
+                paypalSubscriptionStatus:
                   subscription.status ||
                   "APPROVAL_PENDING",
-              paypalPaymentFailed:
+                paypalPaymentFailed:
                   false,
-              paypalUpdatedAt:
+                paypalUpdatedAt:
                   FieldValue.serverTimestamp(),
-            },
-            {
-              merge: true,
-            },
-        );
+              },
+              {
+                merge: true,
+              },
+          );
+        });
 
         logger.info(
             "PayPal subscription created",
@@ -3527,10 +2323,13 @@ exports.createPaddleCheckoutReference = onCall(
           .collection("paddleCheckoutReferences")
           .doc();
 
-      await reference.set({
-        uid,
-        used: false,
-        createdAt: FieldValue.serverTimestamp(),
+      await db.runTransaction(async (transaction) => {
+        await assertAccountNotDeletingInTransaction(transaction, uid, db);
+        transaction.set(reference, {
+          uid,
+          used: false,
+          createdAt: FieldValue.serverTimestamp(),
+        });
       });
 
       logger.info(
@@ -3547,454 +2346,20 @@ exports.createPaddleCheckoutReference = onCall(
     },
 );
 
-/**
- * Prüft, ob ein Paddle transaction.completed Event exakt
- * zum erlaubten FilaLog Web-Jahresabo gehört.
- *
- * @param {object} event Paddle Webhook-Event.
- * @param {string} environment Paddle-Umgebung.
- * @return {boolean} True bei gültigem FilaLog Jahresabo.
- */
-function isValidPaddleYearlyTransaction(
-    event,
-    environment,
-) {
-  if (
-    !event ||
-  !event.data ||
-  event.eventType !== "transaction.completed"
-  ) {
-    return false;
-  }
-
-  const data = event.data;
-
-  if (data.status !== "completed") {
-    return false;
-  }
-
-  if (data.currencyCode !== PADDLE_CURRENCY_CODE) {
-    return false;
-  }
-
-  const items =
-    Array.isArray(data.items) ?
-      data.items :
-      [];
-
-  if (items.length !== 1) {
-    return false;
-  }
-
-  const item = items[0];
-
-  if (
-    !item ||
-  item.quantity !== 1 ||
-  !item.price
-  ) {
-    return false;
-  }
-
-  const price = item.price;
-
-  const expectedPriceId =
-    environment === "live" ?
-      PADDLE_LIVE_YEARLY_PRICE_ID :
-      PADDLE_SANDBOX_YEARLY_PRICE_ID;
-
-  const expectedProductId =
-    environment === "live" ?
-      PADDLE_LIVE_PRODUCT_ID :
-      PADDLE_SANDBOX_PRODUCT_ID;
-
-  if (
-    price.id !== expectedPriceId ||
-  price.productId !== expectedProductId
-  ) {
-    return false;
-  }
-
-  if (
-    !price.unitPrice ||
-  price.unitPrice.amount !== PADDLE_YEARLY_AMOUNT ||
-  price.unitPrice.currencyCode !== PADDLE_CURRENCY_CODE
-  ) {
-    return false;
-  }
-
-  if (
-    !price.billingCycle ||
-  price.billingCycle.interval !== "year" ||
-  price.billingCycle.frequency !== 1
-  ) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Löst eine Paddle Checkout-Referenz serverseitig in die zugehörige
- * Firebase-UID auf.
- *
- * @param {string} checkoutReference Sichere Checkout-Referenz.
- * @return {Promise<string|null>} Firebase-UID oder null.
- */
-async function resolvePaddleCheckoutReference(
-    checkoutReference,
-) {
-  if (
-    typeof checkoutReference !== "string" ||
-    checkoutReference.length === 0
-  ) {
-    return null;
-  }
-
-  const reference = db
-      .collection("paddleCheckoutReferences")
-      .doc(checkoutReference);
-
-  const snapshot = await reference.get();
-
-  if (!snapshot.exists) {
-    return null;
-  }
-
-  const data = snapshot.data();
-
-  if (
-    !data ||
-    typeof data.uid !== "string" ||
-    data.uid.length === 0
-  ) {
-    return null;
-  }
-
-  return data.uid;
-}
-
-/**
- * Verbraucht eine Paddle Checkout-Referenz atomar.
- *
- * Eine Referenz darf nur einmal für einen erfolgreichen
- * transaction.completed Vorgang verwendet werden.
- *
- * @param {string} checkoutReference Sichere Checkout-Referenz.
- * @param {string} eventId Paddle Event-ID.
- * @param {string} transactionId Paddle Transaction-ID.
- * @param {string} subscriptionId Paddle Subscription-ID.
- * @return {Promise<string|null>} Firebase-UID oder null.
- */
-async function consumePaddleCheckoutReference(
-    checkoutReference,
-    eventId,
-    transactionId,
-    subscriptionId,
-) {
-  if (
-    typeof checkoutReference !== "string" ||
-    checkoutReference.length === 0 ||
-    typeof eventId !== "string" ||
-    eventId.length === 0 ||
-    typeof transactionId !== "string" ||
-    transactionId.length === 0 ||
-    typeof subscriptionId !== "string" ||
-    subscriptionId.length === 0
-  ) {
-    return null;
-  }
-
-  const reference = db
-      .collection("paddleCheckoutReferences")
-      .doc(checkoutReference);
-
-  return db.runTransaction(
-      async (transaction) => {
-        const snapshot =
-            await transaction.get(reference);
-
-        if (!snapshot.exists) {
-          return null;
-        }
-
-        const data = snapshot.data();
-
-        if (
-          !data ||
-          typeof data.uid !== "string" ||
-          data.uid.length === 0 ||
-          data.used === true
-        ) {
-          return null;
-        }
-
-        transaction.update(
-            reference,
-            {
-              used: true,
-              usedAt:
-                  FieldValue.serverTimestamp(),
-              paddleEventId: eventId,
-              paddleTransactionId:
-                  transactionId,
-              paddleSubscriptionId:
-                  subscriptionId,
-            },
-        );
-
-        return data.uid;
-      },
-  );
-}
-
-/**
- * Speichert einen erfolgreich verifizierten Paddle-Kauf
- * für die interne FilaLog-Kauf- und Umsatzstatistik.
- *
- * Die Paddle Transaction-ID wird als Dokument-ID verwendet,
- * damit derselbe Kauf nicht mehrfach gezählt werden kann.
- *
- * @param {string} uid Firebase User-ID.
- * @param {object} event Verifiziertes Paddle transaction.completed Event.
- * @param {string} environment Paddle-Umgebung.
- * @return {Promise<void>}
- */
-async function recordPaddlePurchase(
-    uid,
-    event,
-    environment,
-) {
-  if (
-    typeof uid !== "string" ||
-  uid.length === 0 ||
-  !event ||
-  !event.data ||
-  (
-    environment !== "live" &&
-    environment !== "sandbox"
-  )
-  ) {
-    throw new Error(
-        "Invalid Paddle purchase analytics data",
-    );
-  }
-
-  const data = event.data;
-
-  const transactionId =
-  typeof data.id === "string" ?
-    data.id :
-    null;
-
-  const subscriptionId =
-  typeof data.subscriptionId === "string" ?
-    data.subscriptionId :
-    null;
-
-  if (
-    !transactionId ||
-  !subscriptionId
-  ) {
-    throw new Error(
-        "Missing Paddle purchase identifiers",
-    );
-  }
-
-  const reference = db
-      .collection("purchaseAnalytics")
-      .doc(`paddle_${transactionId}`);
-
-  await reference.set(
-      {
-        uid,
-        provider: "paddle",
-        environment,
-        plan: "yearly",
-        amount: Number(PADDLE_YEARLY_AMOUNT),
-        currency: PADDLE_CURRENCY_CODE,
-        transactionId,
-        subscriptionId,
-        purchasedAt:
-        FieldValue.serverTimestamp(),
-      },
-      {
-        merge: true,
-      },
-  );
-}
-
-/**
- * Speichert die dauerhafte Zuordnung eines Paddle-Abos
- * zu einem FilaLog-Benutzer.
- *
- * @param {string} subscriptionId Paddle Subscription-ID.
- * @param {string} uid Firebase User-ID.
- * @param {string} customerId Paddle Customer-ID.
- * @return {Promise<void>}
- */
-async function savePaddleSubscriptionMapping(
-    subscriptionId,
-    uid,
-    customerId,
-) {
-  if (
-    typeof subscriptionId !== "string" ||
-  subscriptionId.length === 0 ||
-  typeof uid !== "string" ||
-  uid.length === 0 ||
-  typeof customerId !== "string" ||
-  customerId.length === 0
-  ) {
-    throw new Error(
-        "Invalid Paddle subscription mapping data",
-    );
-  }
-
-  const reference = db
-      .collection("paddleSubscriptions")
-      .doc(subscriptionId);
-
-  await reference.set(
-      {
-        uid,
-        customerId,
-        subscriptionId,
-        updatedAt:
-          FieldValue.serverTimestamp(),
-      },
-      {
-        merge: true,
-      },
-  );
-}
-
-/**
- * Ermittelt die Firebase-UID anhand einer Paddle Subscription-ID.
- *
- * @param {string} subscriptionId Paddle Subscription-ID.
- * @return {Promise<string|null>} Firebase-UID oder null.
- */
-async function resolvePaddleSubscriptionUid(
-    subscriptionId,
-) {
-  if (
-    typeof subscriptionId !== "string" ||
-  subscriptionId.length === 0
-  ) {
-    return null;
-  }
-
-  const reference = db
-      .collection("paddleSubscriptions")
-      .doc(subscriptionId);
-
-  const snapshot = await reference.get();
-
-  if (!snapshot.exists) {
-    return null;
-  }
-
-  const data = snapshot.data();
-
-  if (
-    !data ||
-  typeof data.uid !== "string" ||
-  data.uid.length === 0
-  ) {
-    return null;
-  }
-
-  return data.uid;
-}
-
-/**
- * Reserviert ein Paddle Webhook-Event zur einmaligen Verarbeitung.
- *
- * @param {string} eventId Paddle Event-ID.
- * @param {string} eventType Paddle Event-Typ.
- * @param {string} environment Paddle-Umgebung.
- * @return {Promise<boolean>} True bei neuer Reservierung.
- */
-async function reservePaddleWebhookEvent(
-    eventId,
-    eventType,
-    environment,
-) {
-  const reference = db
-      .collection("paddleWebhookEvents")
-      .doc(`${environment}_${eventId}`);
-
-  try {
-    await reference.create({
-      eventId,
-      eventType,
-      environment,
-      processingStatus: "PROCESSING",
-      createdAt:
-        FieldValue.serverTimestamp(),
-    });
-
-    return true;
-  } catch (error) {
-    if (
-      error &&
-    (
-      error.code === 6 ||
-      error.code === "already-exists"
-    )
-    ) {
-      return false;
-    }
-
-    throw error;
-  }
-}
-
-/**
-* Markiert ein erfolgreich verarbeitetes Paddle Webhook-Event.
-*
-* @param {string} eventId Paddle Event-ID.
-* @param {string} environment Paddle-Umgebung.
-* @return {Promise<void>}
-*/
-async function completePaddleWebhookEvent(
-    eventId,
-    environment,
-) {
-  await db
-      .collection("paddleWebhookEvents")
-      .doc(`${environment}_${eventId}`)
-      .set(
-          {
-            processingStatus: "COMPLETED",
-            completedAt:
-              FieldValue.serverTimestamp(),
-          },
-          {
-            merge: true,
-          },
-      );
-}
-
-/**
-* Entfernt eine fehlgeschlagene Paddle Webhook-Reservierung.
-*
-* Dadurch darf Paddle das Event später erneut zustellen.
-*
-* @param {string} eventId Paddle Event-ID.
-* @param {string} environment Paddle-Umgebung.
-* @return {Promise<void>}
-*/
-async function releasePaddleWebhookEvent(
-    eventId,
-    environment,
-) {
-  await db
-      .collection("paddleWebhookEvents")
-      .doc(`${environment}_${eventId}`)
-      .delete();
-}
+const {createPaddleWebhookProcessor} = require("./paddle_webhook_processor");
+const paddleWebhookProcessor = createPaddleWebhookProcessor({
+  db, recordServerEvent, logger,
+  prices: {
+    live: {
+      priceId: PADDLE_LIVE_YEARLY_PRICE_ID,
+      productId: PADDLE_LIVE_PRODUCT_ID,
+    },
+    sandbox: {
+      priceId: PADDLE_SANDBOX_YEARLY_PRICE_ID,
+      productId: PADDLE_SANDBOX_PRODUCT_ID,
+    },
+  },
+});
 
 /**
  * Empfängt und verifiziert Paddle Sandbox- und Live-Webhooks.
@@ -4122,322 +2487,22 @@ exports.paddleWebhook = onRequest(
         return;
       }
 
-      let eventReserved = false;
-
       try {
-        eventReserved =
-    await reservePaddleWebhookEvent(
-        eventId,
-        eventType,
-        paddleEnvironment,
-    );
-
-        if (!eventReserved) {
-          logger.info(
-              "Duplicate Paddle webhook ignored",
-              {
-                eventId,
-                eventType,
-              },
-          );
-
-          response.status(200).json({
-            received: true,
-            duplicate: true,
-          });
+        const result = await paddleWebhookProcessor.handle(
+            event, paddleEnvironment,
+        );
+        if (result.status === "busy") {
+          // Do not acknowledge an in-flight event as completed.
+          response.status(503).json({error: "Webhook currently processing"});
           return;
         }
-
-        if (
-          eventType === "transaction.completed" &&
-          !isValidPaddleYearlyTransaction(
-              event,
-              paddleEnvironment,
-          )
-        ) {
-          logger.warn(
-              "Invalid Paddle yearly transaction ignored",
-              {
-                eventId,
-                eventType,
-              },
-          );
-
-          await completePaddleWebhookEvent(
-              eventId,
-              paddleEnvironment,
-          );
-
-          response.status(200).json({
-            received: true,
-            ignored: true,
-            reason: "invalid_transaction",
-          });
-          return;
-        }
-
-        const customData =
-            event.data &&
-            event.data.customData &&
-            typeof event.data.customData === "object" ?
-              event.data.customData :
-              null;
-
-        const checkoutReference =
-            customData &&
-            typeof customData.checkoutReference === "string" ?
-              customData.checkoutReference :
-              null;
-
-        let uid = null;
-
-        if (
-          eventType === "transaction.completed"
-        ) {
-          const transactionId =
-              event.data &&
-              typeof event.data.id === "string" ?
-                event.data.id :
-                null;
-
-          const subscriptionId =
-              event.data &&
-              typeof event.data.subscriptionId === "string" ?
-                event.data.subscriptionId :
-                null;
-
-          if (checkoutReference) {
-            uid =
-                await consumePaddleCheckoutReference(
-                    checkoutReference,
-                    eventId,
-                    transactionId,
-                    subscriptionId,
-                );
-          }
-        } else if (checkoutReference) {
-          uid =
-              await resolvePaddleCheckoutReference(
-                  checkoutReference,
-              );
-        }
-
-        if (
-          uid === null &&
-          eventType === "transaction.completed" &&
-          event.data &&
-          typeof event.data.subscriptionId === "string"
-        ) {
-          uid =
-              await resolvePaddleSubscriptionUid(
-                  event.data.subscriptionId,
-              );
-        }
-
-        if (
-          uid === null &&
-          eventType.startsWith("subscription.") &&
-          event.data &&
-          typeof event.data.id === "string"
-        ) {
-          uid =
-              await resolvePaddleSubscriptionUid(
-                  event.data.id,
-              );
-        }
-
-        if (
-          uid !== null &&
-          paddleEnvironment === "sandbox"
-        ) {
-          const accessSnapshot =
-            await getUserAccessReference(uid).get();
-
-          const accessData =
-            accessSnapshot.exists ?
-              accessSnapshot.data() :
-              null;
-
-          if (
-            accessData &&
-            accessData.paddleEnvironment === "live"
-          ) {
-            logger.info(
-                "Sandbox Paddle event ignored for live subscription",
-                {
-                  uid,
-                  eventId,
-                  eventType,
-                },
-            );
-
-            await completePaddleWebhookEvent(
-                eventId,
-                paddleEnvironment,
-            );
-
-            response.status(200).json({
-              received: true,
-              ignored: true,
-              reason: "live_subscription_exists",
-            });
-
-            return;
-          }
-        }
-
-        if (
-          eventType === "transaction.completed" &&
-          uid !== null
-        ) {
-          await activatePaddleYearlyPremium(
-              uid,
-              event,
-              paddleEnvironment,
-          );
-
-          await recordPaddlePurchase(
-              uid,
-              event,
-              paddleEnvironment,
-          );
-          const paddleCustomerId =
-          event.data &&
-          typeof event.data.customerId === "string" ?
-            event.data.customerId :
-            null;
-
-          const paddleSubscriptionId =
-          event.data &&
-          typeof event.data.subscriptionId === "string" ?
-            event.data.subscriptionId :
-            null;
-
-          if (
-            paddleCustomerId &&
-        paddleSubscriptionId
-          ) {
-            await savePaddleSubscriptionMapping(
-                paddleSubscriptionId,
-                uid,
-                paddleCustomerId,
-            );
-          }
-        }
-
-        if (
-          eventType === "subscription.activated" &&
-          uid !== null
-        ) {
-          await updatePaddleActiveSubscription(
-              uid,
-              event,
-              paddleEnvironment,
-          );
-        }
-
-        if (
-          eventType.startsWith("subscription.") &&
-          eventType !== "subscription.activated" &&
-          uid !== null
-        ) {
-          await updatePaddleSubscriptionLifecycle(
-              uid,
-              event,
-              paddleEnvironment,
-          );
-        }
-
-        logger.info(
-            "Verified Paddle webhook received",
-            {
-              eventId,
-              eventType,
-              checkoutReference,
-              uidResolved: uid !== null,
-            },
-        );
-
-        if (
-          eventType === "subscription.activated"
-        ) {
-          const subscriptionData =
-              event.data || {};
-
-          logger.info(
-              "Paddle subscription activated data",
-              {
-                status:
-                    subscriptionData.status || null,
-                customerId:
-                    subscriptionData.customerId || null,
-                subscriptionId:
-                    subscriptionData.id || null,
-                currentBillingPeriod:
-                    subscriptionData.currentBillingPeriod || null,
-                nextBilledAt:
-                    subscriptionData.nextBilledAt || null,
-                scheduledChange:
-                    subscriptionData.scheduledChange || null,
-                occurredAt:
-                    event.occurredAt || null,
-              },
-          );
-        }
-
-        await completePaddleWebhookEvent(
-            eventId,
-            paddleEnvironment,
-        );
-
-        logger.info(
-            "Verified Paddle webhook processed",
-            {
-              eventId,
-              eventType,
-            },
-        );
-
-        response.status(200).json({
-          received: true,
-          verified: true,
-        });
+        response.status(200).json({received: true, ...result});
       } catch (error) {
-        if (eventReserved) {
-          try {
-            await releasePaddleWebhookEvent(
-                eventId,
-                paddleEnvironment,
-            );
-          } catch (releaseError) {
-            logger.error(
-                "Could not release failed Paddle webhook event",
-                {
-                  eventId,
-                  message:
-                      releaseError instanceof Error ?
-                        releaseError.message :
-                        "Unknown error",
-                },
-            );
-          }
-        }
-
-        logger.error(
-            "Paddle webhook processing failed",
-            {
-              eventId,
-              eventType,
-              message:
-                  error instanceof Error ?
-                    error.message :
-                    "Unknown error",
-            },
-        );
-
-        response.status(500).json({
-          error: "Webhook processing failed",
+        logger.error("Paddle webhook processing failed", {
+          eventId, eventType,
+          message: error instanceof Error ? error.message : "Unknown error",
         });
+        response.status(500).json({error: "Webhook processing failed"});
       }
     },
 );
@@ -4447,3 +2512,13 @@ const {createMonitoringFunctions} = require("./monitoring_v2/handlers");
 const monitoringV2Functions = createMonitoringFunctions();
 exports.monitoringV2TrackEvent = monitoringV2Functions.monitoringV2TrackEvent;
 exports.monitoringV2GetOverview = monitoringV2Functions.monitoringV2GetOverview;
+
+// Kontoloeschung: Callable Function (vorerst nicht deployen, bis alle
+// Admin-SDK-Schreibpfade und Firestore-Regeln abgesichert sind).
+exports.deleteAccount = require("./account_deletion").deleteAccount;
+
+exports.resumeAccountDeletions =
+    require("./account_deletion").resumeAccountDeletions;
+
+exports.getAccountDeletionStatus =
+    require("./account_deletion").getAccountDeletionStatus;

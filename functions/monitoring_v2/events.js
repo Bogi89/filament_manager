@@ -43,7 +43,6 @@ const ALLOWED_EVENTS = Object.freeze(Object.values(EVENT_NAMES));
 const ALLOWED_EVENT_SET = new Set(ALLOWED_EVENTS);
 const ALLOWED_SCREEN_SET = new Set(SCREEN_NAMES);
 const ALLOWED_PLATFORM_SET = new Set(PLATFORM_NAMES);
-const GUEST_ID_PATTERN = /^[a-f0-9]{32}$/;
 const EVENT_ID_PATTERN = /^[a-zA-Z0-9_-]{16,128}$/;
 
 /**
@@ -90,7 +89,15 @@ function validateEvent(input) {
     throw new TypeError("Invalid event payload.");
   }
 
-  const {eventId, eventName, screenName, platform, guestId} = input;
+  const {eventId, eventName, screenName, platform} = input;
+  const permitted = new Set(["eventId", "eventName", "platform", "screenName"]);
+  if (Object.keys(input).some((key) => !permitted.has(key))) {
+    throw new TypeError("Unexpected monitoring field.");
+  }
+  if (eventName !== EVENT_NAMES.SCREEN_VIEWED &&
+      Object.hasOwn(input, "screenName")) {
+    throw new TypeError("Screen name is not permitted for this event.");
+  }
 
   if (!isValidEventId(eventId)) {
     throw new TypeError("Invalid event ID.");
@@ -109,12 +116,7 @@ function validateEvent(input) {
     throw new TypeError("Unsupported screen name.");
   }
 
-  if (guestId !== undefined &&
-      (typeof guestId !== "string" || !GUEST_ID_PATTERN.test(guestId))) {
-    throw new TypeError("Invalid guest ID.");
-  }
   const result = {eventId, eventName, platform};
-  if (guestId !== undefined) result.guestId = guestId;
   if (eventName === EVENT_NAMES.SCREEN_VIEWED) {
     result.screenName = screenName;
   }

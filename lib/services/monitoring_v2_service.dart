@@ -1,23 +1,22 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-import 'guest_analytics_service.dart';
 
-/// Firebase Monitoring 2.0 client.
+/// Datensparsamer Monitoring-V2-Client.
 ///
-/// Sends events for registered users and previously registered guests.
-/// Guest registration is ensured before sending guest events.
-///
-/// Monitoring failures never interrupt normal app operations.
+/// Erfasst keine dauerhaften Gastkennungen oder individuellen Nutzungsprofile.
+/// Registrierungen, E-Mail-Verifizierung und Käufe dürfen ausschließlich
+/// anhand vertrauenswürdiger serverseitiger Daten ausgewertet werden.
+/// Standardmäßig deaktiviert; Aktivierung erst nach Datenschutzfreigabe.
+/// Monitoring-Fehler unterbrechen die App nicht.
 class MonitoringV2Service {
   MonitoringV2Service({
     FirebaseAuth? auth,
     FirebaseFunctions? functions,
-    bool enabled = true,
+    bool enabled = false,
   }) : _auth = auth ?? FirebaseAuth.instance,
        _functions =
            functions ?? FirebaseFunctions.instanceFor(region: 'europe-west1'),
@@ -27,10 +26,6 @@ class MonitoringV2Service {
   final FirebaseFunctions _functions;
   final bool _enabled;
 
-  /// Prevents simultaneous guest events from performing duplicate
-  /// registration requests.
-  static Future<bool>? _guestRegistrationFuture;
-
   static const Set<String> allowedEvents = <String>{
     'app_started',
     'app_resumed',
@@ -38,8 +33,6 @@ class MonitoringV2Service {
     'screen_viewed',
     'registration_opened',
     'registration_attempted',
-    'registration_completed',
-    'email_verified',
     'login_opened',
     'login_completed',
     'filament_added',
@@ -53,11 +46,17 @@ class MonitoringV2Service {
     'print_job_save_failed',
     'print_job_updated',
     'print_job_deleted',
-    'trial_started',
-    'trial_expired',
     'premium_page_opened',
     'premium_purchase_started',
-    'premium_purchase_completed',
+  };
+
+  static const Set<String> _guestEvents = <String>{
+    'guest_started', 'app_started', 'app_resumed', 'screen_viewed',
+    'registration_opened', 'registration_attempted', 'filament_added',
+    'filament_updated', 'filament_deleted', 'spool_added', 'spool_deleted',
+    'calculation_completed', 'print_job_save_attempted', 'print_job_saved',
+    'print_job_save_failed', 'print_job_updated', 'print_job_deleted',
+    'premium_page_opened',
   };
 
   static const Set<String> allowedScreens = <String>{
@@ -74,7 +73,6 @@ class MonitoringV2Service {
     String eventName, {
     String? screenName,
     String? eventId,
-    String? guestId,
   }) async {
     if (!_enabled || !allowedEvents.contains(eventName)) {
       return false;
@@ -97,40 +95,8 @@ class MonitoringV2Service {
     try {
       final bool authenticated = _auth.currentUser != null;
 
-      final String? effectiveGuestId =
-          guestId ??
-          (!authenticated
-              ? await GuestAnalyticsService.existingGuestId()
-              : null);
-
-      if (!authenticated && effectiveGuestId == null) {
-        debugPrint('Monitoring V2: guest ID unavailable');
-        return false;
-      }
-
-      if (authenticated &&
-          effectiveGuestId != null &&
-          eventName != 'registration_completed') {
-        return false;
-      }
-
-      if (effectiveGuestId != null &&
-          !RegExp(r'^[a-f0-9]{32}$').hasMatch(effectiveGuestId)) {
-        return false;
-      }
-
-      if (!authenticated) {
-        final bool registered = await _ensureGuestRegistration();
-
-        if (!registered) {
-          debugPrint('Monitoring V2: guest registration failed');
-          return false;
-        }
-      }
-
-      // Authentication may change while guest registration is running.
-      if ((_auth.currentUser != null) != authenticated) {
-        debugPrint('Monitoring V2: authentication changed');
+      // No persistent guest identifier or legacy guest registration.
+      if (!authenticated && !_guestEvents.contains(eventName)) {
         return false;
       }
 
@@ -138,7 +104,6 @@ class MonitoringV2Service {
         'eventId': id,
         'eventName': eventName,
         'platform': _platformName(),
-        'guestId': ?effectiveGuestId,
         if (eventName == 'screen_viewed') 'screenName': screenName,
       };
 
@@ -165,67 +130,14 @@ class MonitoringV2Service {
     } on FirebaseFunctionsException catch (error) {
       debugPrint('Monitoring V2: ${error.code}');
       return false;
-    } catch (error) {
-      debugPrint('Monitoring V2: event delivery failed ($error)');
+    } catch (_) {
+      debugPrint('Monitoring V2: event delivery failed.');
       return false;
     }
   }
 
   Future<bool> trackScreen(String screenName) {
     return trackEvent('screen_viewed', screenName: screenName);
-  }
-
-  /// Ensures that a guest exists in the legacy guestAnalytics collection.
-  ///
-  /// A shared future prevents concurrent app_started and screen_viewed
-  /// events from registering the same guest simultaneously.
-  Future<bool> _ensureGuestRegistration() {
-    final Future<bool>? pending = _guestRegistrationFuture;
-
-    if (pending != null) {
-      return pending;
-    }
-
-    final Future<bool> registration = _registerGuest();
-    _guestRegistrationFuture = registration;
-
-    unawaited(
-      registration.whenComplete(() {
-        if (identical(_guestRegistrationFuture, registration)) {
-          _guestRegistrationFuture = null;
-        }
-      }),
-    );
-
-    return registration;
-  }
-
-  Future<bool> _registerGuest() async {
-    try {
-      final String? guestId = await GuestAnalyticsService.existingGuestId();
-
-      if (guestId == null) {
-        return false;
-      }
-
-      if (_auth.currentUser != null) {
-        return false;
-      }
-
-      final HttpsCallableResult<dynamic> response = await _functions
-          .httpsCallable('ensureGuestRegistered')
-          .call({'guestId': guestId, 'platform': _platformName()});
-
-      final dynamic data = response.data;
-
-      return data is Map && data['recorded'] == true;
-    } on FirebaseFunctionsException catch (error) {
-      debugPrint('Monitoring V2: guest registration error (${error.code})');
-      return false;
-    } catch (error) {
-      debugPrint('Monitoring V2: guest registration failed ($error)');
-      return false;
-    }
   }
 
   static String _createEventId() {

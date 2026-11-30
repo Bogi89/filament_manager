@@ -1275,6 +1275,54 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signOutSubtitle => 'Vom aktuellen Konto abmelden.';
 
   @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountSubtitle => 'Benutzerkonto und gespeicherte Daten dauerhaft löschen.';
+
+  @override
+  String get deleteAccountTitle => 'Konto dauerhaft löschen?';
+
+  @override
+  String get deleteAccountWarning => 'Dein FilaLog-Konto, deine Filamente, Druckaufträge und zugehörigen Kontodaten werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteAccountSubscriptionWarning => 'Wichtig: Die Kontolöschung kündigt ein bestehendes Abonnement nicht automatisch. Kündige dein Abonnement separat über Google Play oder Paddle, damit keine weiteren Verlängerungen erfolgen. Du kannst dein Konto trotzdem löschen.';
+
+  @override
+  String get deleteAccountGooglePlay => 'Google-Play-Abonnements verwalten';
+
+  @override
+  String get deleteAccountPaddle => 'Paddle-Abonnement verwalten';
+
+  @override
+  String get deleteAccountConfirm => 'Konto endgültig löschen';
+
+  @override
+  String get deleteAccountInProgress => 'Konto wird gelöscht …';
+
+  @override
+  String get deleteAccountReauthentication => 'Aus Sicherheitsgründen musst du dich erneut anmelden, bevor dein Konto gelöscht werden kann.';
+
+  @override
+  String get deleteAccountFailed => 'Die Kontolöschung konnte nicht abgeschlossen werden. Bitte versuche es erneut oder kontaktiere den Support.';
+
+  @override
+  String get deleteAccountCancelled => 'Kontolöschung abgebrochen';
+
+  @override
+  String get deleteAccountPending => 'Die Kontolöschung wird verarbeitet. Bitte versuche nicht, dich erneut anzumelden.';
+
+  @override
+  String get deleteAccountSuccess => 'Dein Konto wurde gelöscht.';
+
+  @override
+  String get deleteAccountNoSubscriptionCancellation => 'Ich habe verstanden, dass ich ein bestehendes Abonnement separat kündigen muss.';
+
+  @override
+  String get deleteAccountDataLossAcknowledgement => 'Ich habe verstanden, dass meine Kontodaten dauerhaft gelöscht werden.';
+
+  @override
   String signOutFailed(String error) {
     return 'Abmelden fehlgeschlagen: $error';
   }

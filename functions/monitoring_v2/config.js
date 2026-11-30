@@ -1,22 +1,22 @@
-
 "use strict";
 
 /**
  * FilaLog Monitoring 2.0
  *
- * Zentrale Konfiguration für die produktive Erfassung.
- * Alle Monitoring-Zeitpunkte werden in UTC gespeichert.
+ * Zentrale Konfiguration fuer Legacy-Monitoring und Monitoring V2.
+ * Monitoring ist bis zur Datenschutzpruefung deaktiviert.
+ * Alle historischen Monitoring-Zeitpunkte sind in UTC definiert.
  */
 
 const MONITORING_VERSION = 2;
 
-const MONITORING_MODE = "production";
+const MONITORING_MODE = "disabled";
 
 const MONITORING_REGION = "europe-west1";
 
 const MONITORING_TIMEZONE = "UTC";
 
-const MONITORING_GENERATION = "v2-production-001";
+const MONITORING_GENERATION = "v2-aggregate-001";
 
 const MONITORING_START_AT =
     new Date("2026-11-09T13:11:18Z");
@@ -47,7 +47,7 @@ const COLLECTIONS = Object.freeze({
 });
 
 /**
- * Prüft, ob Monitoring produktiv aktiviert ist.
+ * Prueft, ob freiwilliges Monitoring aktiviert ist.
  *
  * @return {boolean} Aktivierungsstatus.
  */
@@ -58,7 +58,7 @@ function isMonitoringEnabled() {
 }
 
 /**
- * Prüft Administratorberechtigungen.
+ * Prueft Administratorberechtigungen.
  *
  * @param {string} uid Firebase-Benutzer-ID.
  * @return {boolean} Berechtigungsstatus.
@@ -69,10 +69,10 @@ function isAdmin(uid) {
 }
 
 /**
- * Prüft eine unterstützte Plattform.
+ * Prueft eine unterstuetzte Plattform.
  *
  * @param {string} platform Plattformname.
- * @return {boolean} Unterstützungsstatus.
+ * @return {boolean} Unterstuetzungsstatus.
  */
 function isAllowedPlatform(platform) {
   return typeof platform === "string" &&

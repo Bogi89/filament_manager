@@ -2603,6 +2603,102 @@ abstract class AppLocalizations {
   /// **'Sign out of the current account.'**
   String get signOutSubtitle;
 
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your account and stored data.'**
+  String get deleteAccountSubtitle;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your FilaLog account, filaments, print jobs and associated account data will be permanently deleted. This action cannot be undone.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountSubscriptionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Important: Deleting your account does not automatically cancel an existing subscription. Cancel your subscription separately through Google Play or Paddle to prevent future renewals. You can still delete your account.'**
+  String get deleteAccountSubscriptionWarning;
+
+  /// No description provided for @deleteAccountGooglePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Google Play subscriptions'**
+  String get deleteAccountGooglePlay;
+
+  /// No description provided for @deleteAccountPaddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Paddle subscription'**
+  String get deleteAccountPaddle;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete account'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting account…'**
+  String get deleteAccountInProgress;
+
+  /// No description provided for @deleteAccountReauthentication.
+  ///
+  /// In en, this message translates to:
+  /// **'For security reasons, you need to sign in again before your account can be deleted.'**
+  String get deleteAccountReauthentication;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion could not be completed. Please try again or contact support.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion cancelled'**
+  String get deleteAccountCancelled;
+
+  /// No description provided for @deleteAccountPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account deletion is being processed. Please do not try to sign in again.'**
+  String get deleteAccountPending;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @deleteAccountNoSubscriptionCancellation.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that I must cancel any existing subscription separately.'**
+  String get deleteAccountNoSubscriptionCancellation;
+
+  /// No description provided for @deleteAccountDataLossAcknowledgement.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that my account data will be permanently deleted.'**
+  String get deleteAccountDataLossAcknowledgement;
+
   /// No description provided for @signOutFailed.
   ///
   /// In en, this message translates to:

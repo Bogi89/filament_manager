@@ -1,11 +1,9 @@
-import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../pages/main_navigation.dart';
-import '../../services/monitoring_v2_service.dart';
 import '../services/guest_service.dart';
 
 class VerifyEmailPage extends StatefulWidget {
@@ -16,20 +14,8 @@ class VerifyEmailPage extends StatefulWidget {
 }
 
 class _VerifyEmailPageState extends State<VerifyEmailPage> {
-  final MonitoringV2Service _monitoringV2 = MonitoringV2Service();
-
   bool _isChecking = false;
   bool _isResending = false;
-  bool _verificationEventRecorded = false;
-
-  Future<void> _trackVerifiedEmail() async {
-    try {
-      await _monitoringV2.trackEvent('email_verified');
-    } catch (error, stackTrace) {
-      debugPrint('[VerifyEmailPage] Monitoring fehlgeschlagen: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    }
-  }
 
   Future<void> _checkEmailVerification() async {
     if (_isChecking) {
@@ -70,11 +56,6 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
 
       if (!mounted) {
         return;
-      }
-
-      if (!_verificationEventRecorded) {
-        _verificationEventRecorded = true;
-        unawaited(_trackVerifiedEmail());
       }
 
       Navigator.of(context).pushAndRemoveUntil(

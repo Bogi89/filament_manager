@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../pages/main_navigation.dart';
 import '../../services/access_service.dart';
-import '../../services/guest_analytics_service.dart';
 import 'splash_page.dart';
 import 'trial_expired_page.dart';
 import 'verify_email_page.dart';
@@ -63,21 +62,6 @@ class _AuthGateState extends State<AuthGate> {
     await FirebaseAuth.instance.authStateChanges().first;
 
     await _loadState();
-
-    // Ausstehende Gastbestandsmeldungen erneut übertragen.
-    // Der App-Start wartet nicht auf die Statistik.
-    unawaited(GuestAnalyticsService.retryPendingFilamentStatus());
-
-    if (_firebaseUser == null &&
-        (_accessStatus == AccessStatus.guestTrialActive ||
-            _accessStatus == AccessStatus.guestTrialExpired)) {
-      unawaited(() async {
-        await GuestAnalyticsService.ensureGuestRegistered();
-        await GuestAnalyticsService.trackGuestActivity();
-      }());
-    } else if (_firebaseUser != null && _firebaseUser!.emailVerified) {
-      unawaited(GuestAnalyticsService.trackRegisteredUserActivity());
-    }
 
     final remaining = _minimumSplashDuration - stopwatch.elapsed;
 

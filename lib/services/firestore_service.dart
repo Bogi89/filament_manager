@@ -164,20 +164,68 @@ class FirestoreService {
     return _parseJobs(data['jobs']);
   }
 
-  static Future<void> saveData({
+  static DocumentReference<Map<String, dynamic>> _referenceForUid(
+    String expectedUid,
+  ) {
+    if (expectedUid.isEmpty || _auth.currentUser?.uid != expectedUid) {
+      throw StateError('Firestore: Benutzerkonto hat sich geändert.');
+    }
+    return _firestore
+        .collection('users')
+        .doc(expectedUid)
+        .collection(_appDataCollection)
+        .doc(_mainDocument);
+  }
+
+  /// Optimistische Versionskontrolle für den gesamten Inventarbestand.
+  /// Bestehende Dokumente ohne Versionsfeld beginnen bei Revision 0.
+  /// Eine konkurrierende Änderung führt zu einem Fehler statt zu Datenverlust.
+  static Future<int> saveData({
     required List<Filament> filaments,
     required List<PrintJob> jobs,
+    required String expectedUid,
+    required int expectedRevision,
   }) async {
-    final reference = _dataReference;
-    if (reference == null) return;
-    final filamentData = filaments
-        .map((filament) => filament.toJson())
-        .toList();
-    final jobData = jobs.map((job) => job.toJson()).toList();
-    await reference.set({
-      'filaments': filamentData,
-      'jobs': jobData,
-    }, SetOptions(merge: true));
+    if (expectedRevision < 0) {
+      throw ArgumentError.value(expectedRevision, 'expectedRevision');
+    }
+    final reference = _referenceForUid(expectedUid);
+    final filamentData = filaments.map((item) => item.toJson()).toList();
+    final jobData = jobs.map((item) => item.toJson()).toList();
+    final nextRevision = await _firestore.runTransaction<int>((transaction) async {
+      _referenceForUid(expectedUid);
+      final snapshot = await transaction.get(reference);
+      final data = snapshot.data();
+      final rawRevision = data?['inventoryRevision'];
+      if (rawRevision != null && (rawRevision is! int || rawRevision < 0)) {
+        throw const FormatException('Ungültige Inventarversion in Firestore.');
+      }
+      final currentRevision = (rawRevision as int?) ?? 0;
+      if (currentRevision != expectedRevision) {
+        throw InventoryRevisionConflict(expectedRevision, currentRevision);
+      }
+      if (snapshot.exists) {
+        if (data == null) {
+          throw const FormatException('Unvollständiger Cloud-Inventarbestand.');
+        }
+        final hasFilaments = data.containsKey('filaments');
+        final hasJobs = data.containsKey('jobs');
+        if (hasFilaments != hasJobs ||
+            (hasFilaments &&
+                (data['filaments'] is! List || data['jobs'] is! List))) {
+          throw const FormatException('Unvollständiger Cloud-Inventarbestand.');
+        }
+      }
+      _referenceForUid(expectedUid);
+      transaction.set(reference, {
+        'filaments': filamentData,
+        'jobs': jobData,
+        'inventoryRevision': currentRevision + 1,
+      }, SetOptions(merge: true));
+      return currentRevision + 1;
+    });
+    _referenceForUid(expectedUid);
+    return nextRevision;
   }
 
   /// Ergänzt fehlende Spulen-IDs atomar und idempotent.
@@ -202,7 +250,16 @@ class FirestoreService {
       final snapshot = await transaction.get(reference);
       if (!snapshot.exists) return 0;
       final data = snapshot.data();
-      if (data == null || data['filaments'] is! List || data['jobs'] is! List) {
+      if (data == null) {
+        throw const FormatException(
+          'Spulen-ID-Migration: unvollständiges App-Dokument.',
+        );
+      }
+      final hasFilaments = data.containsKey('filaments');
+      final hasJobs = data.containsKey('jobs');
+      if (!hasFilaments && !hasJobs) return 0;
+      if (!hasFilaments || !hasJobs ||
+          data['filaments'] is! List || data['jobs'] is! List) {
         throw const FormatException(
           'Spulen-ID-Migration: unvollständiges App-Dokument.',
         );
@@ -273,16 +330,25 @@ class FirestoreService {
         updatedFilaments.add(filament);
       }
       if (addedIds > 0) {
-        transaction.update(reference, {'filaments': updatedFilaments});
+        final rawRevision = data['inventoryRevision'];
+        if (rawRevision != null && (rawRevision is! int || rawRevision < 0)) {
+          throw const FormatException('Ungültige Inventarversion.');
+        }
+        transaction.update(reference, {
+          'filaments': updatedFilaments,
+          'inventoryRevision': ((rawRevision as int?) ?? 0) + 1,
+        });
       }
       return addedIds;
     });
   }
 
-  static Future<FirestoreData?> loadData() async {
-    final reference = _dataReference;
-    if (reference == null) return null;
+  static Future<FirestoreData?> loadData({
+    required String expectedUid,
+  }) async {
+    final reference = _referenceForUid(expectedUid);
     final snapshot = await reference.get();
+    _referenceForUid(expectedUid);
     if (!snapshot.exists) return null;
     final data = snapshot.data();
     if (data == null) {
@@ -290,20 +356,31 @@ class FirestoreService {
         'Firestore-Dokument existiert, enthält aber keine lesbaren Daten.',
       );
     }
-    final rawFilaments = data['filaments'];
-    final rawJobs = data['jobs'];
-    if (rawFilaments == null || rawJobs == null) {
+    final hasFilaments = data.containsKey('filaments');
+    final hasJobs = data.containsKey('jobs');
+    if (!hasFilaments && !hasJobs) return null;
+    if (!hasFilaments || !hasJobs) {
       throw const FormatException(
         'Firestore-Dokument enthält nicht beide erforderlichen Datenfelder.',
       );
     }
-    debugPrint('[FirestoreService] Cloud-Daten werden geladen.');
+    final rawFilaments = data['filaments'];
+    final rawJobs = data['jobs'];
     final filaments = _parseFilaments(rawFilaments);
     final jobs = _parseJobs(rawJobs);
+    _referenceForUid(expectedUid);
     debugPrint(
       '[FirestoreService] Laden abgeschlossen: ${filaments.length} Filamente, ${jobs.length} Druckaufträge.',
     );
-    return FirestoreData(filaments: filaments, jobs: jobs);
+    final rawRevision = data['inventoryRevision'];
+    if (rawRevision != null && (rawRevision is! int || rawRevision < 0)) {
+      throw const FormatException('Ungültige Inventarversion in Firestore.');
+    }
+    return FirestoreData(
+      filaments: filaments,
+      jobs: jobs,
+      revision: (rawRevision as int?) ?? 0,
+    );
   }
 
   static Future<bool> hasCloudData() async {
@@ -317,8 +394,24 @@ class FirestoreService {
 class FirestoreData {
   final List<Filament> filaments;
   final List<PrintJob> jobs;
+  final int revision;
 
-  const FirestoreData({required this.filaments, required this.jobs});
+  const FirestoreData({
+    required this.filaments,
+    required this.jobs,
+    required this.revision,
+  });
+}
+
+class InventoryRevisionConflict implements Exception {
+  final int expected;
+  final int actual;
+
+  const InventoryRevisionConflict(this.expected, this.actual);
+
+  @override
+  String toString() => 'Inventarkonflikt: erwartete Version $expected, '
+      'aktuelle Cloud-Version $actual. Kein Bestand überschrieben.';
 }
 
 class UserAccessStatus {

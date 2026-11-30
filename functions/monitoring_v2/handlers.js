@@ -21,6 +21,7 @@ function createMonitoringFunctions(options = {}) {
   const callableOptions = {
     region: config.MONITORING_REGION,
     maxInstances: 10,
+    enforceAppCheck: true,
   };
   return Object.freeze({
     monitoringV2TrackEvent: callable(callableOptions, tracking),

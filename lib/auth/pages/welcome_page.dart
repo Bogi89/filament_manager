@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 
 import '../../pages/main_navigation.dart';
-import '../../services/guest_analytics_service.dart';
 import '../../state/app_state.dart';
 import '../services/guest_service.dart';
 import '../widgets/guest_card.dart';
@@ -113,14 +112,6 @@ class _WelcomePageState extends State<WelcomePage> {
 
                           try {
                             await GuestService.enableGuestMode();
-
-                            await GuestService.enableGuestMode();
-
-                            // Gastinstallation vor dem Öffnen der App erfassen.
-                            await GuestAnalyticsService.trackGuestStart();
-
-                            // Ersten tatsächlichen Gast-App-Start ebenfalls erfassen.
-                            await GuestAnalyticsService.trackGuestActivity();
 
                             if (!mounted) {
                               return;
