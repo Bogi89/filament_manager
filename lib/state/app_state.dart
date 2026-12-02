@@ -36,6 +36,9 @@ class AppState extends ChangeNotifier {
 
   bool _isSyncing = false;
   bool _isDisposed = false;
+  Future<void>? _retirement;
+
+  bool get isRetiring => _retirement != null;
   bool _reloadRequested = false;
   Future<void> _pendingSave = Future<void>.value();
   Completer<void>? _activeSyncCompletion;
@@ -46,11 +49,49 @@ class AppState extends ChangeNotifier {
 
   bool get accountDeletionInProgress => _accountDeletionPhase != null;
 
+  /// Permanently blocks this instance before handing off to recovery.
+  /// The deletion service must have returned before calling this method.
+  /// The owner remains responsible for disposing this instance afterwards.
+  Future<void> retireForAccountDeletionRecovery() {
+    final existing = _retirement;
+    if (existing != null) return existing;
+    if (_isDisposed || !isInitialized ||
+        _accountDeletionPhase == _AccountDeletionPhase.preparing ||
+        _accountDeletionPhase == _AccountDeletionPhase.cleaning) {
+      return Future<void>.error(
+        StateError('AppState kann nicht stillgelegt werden.'),
+      );
+    }
+    final completion = Completer<void>();
+    _retirement = completion.future;
+    _accountDeletionGeneration++;
+    _reloadRequested = false;
+    final pendingSave = _pendingSave;
+    final activeSync = _activeSyncCompletion?.future;
+    final subscription = _authSubscription;
+    _authSubscription = null;
+    unawaited(() async {
+      try {
+        await subscription?.cancel();
+        await pendingSave;
+        if (activeSync != null) await activeSync;
+        _cloudWriteAuthorizedUid = null;
+        _cloudInventoryRevision = null;
+        _reloadRequested = false;
+        completion.complete();
+      } catch (error, stack) {
+        completion.completeError(error, stack);
+      }
+    }());
+    notifyListeners();
+    return completion.future;
+  }
+
   /// Sperrt neue Aufträge synchron, bevor bestehende Aufträge abgewartet
   /// werden. Der Aufrufer darf deleteAccount erst nach erfolgreicher
   /// Rückkehr dieser Methode aufrufen.
   Future<void> prepareAccountDeletion({required String uid}) async {
-    if (_isDisposed || !isInitialized || accountDeletionInProgress ||
+    if (_isDisposed || isRetiring || !isInitialized || accountDeletionInProgress ||
         uid.isEmpty || _dependencies.currentUid != uid) {
       throw StateError('Kontolöschung kann nicht vorbereitet werden.');
     }
@@ -75,7 +116,7 @@ class AppState extends ChangeNotifier {
   }
 
   void _requireDeletionUid(String uid) {
-    if (_isDisposed || _accountDeletionUid != uid ||
+    if (_isDisposed || isRetiring || _accountDeletionUid != uid ||
         !accountDeletionInProgress) {
       throw StateError('Keine passende Kontolöschung vorhanden.');
     }
@@ -146,6 +187,7 @@ class AppState extends ChangeNotifier {
   void _ensureCloudWriteAllowed() {
     final uid = _dependencies.currentUid;
     if (uid == null ||
+        isRetiring ||
         accountDeletionInProgress ||
         _isSyncing ||
         _cloudLoadFailed ||
@@ -160,7 +202,7 @@ class AppState extends ChangeNotifier {
   /// Prevents new state mutations while a signed-in inventory is not
   /// authorized for cloud writes. Guest changes remain permitted.
   bool get inventoryEditingBlocked {
-    if (_isDisposed || !isInitialized || _isSyncing ||
+    if (_isDisposed || isRetiring || !isInitialized || _isSyncing ||
         accountDeletionInProgress) {
       return true;
     }
@@ -202,7 +244,7 @@ class AppState extends ChangeNotifier {
   /// ================= AUTH / DATENSYNC =================
 
   Future<void> _handleAuthStateChanged(String? user) async {
-    if (!isInitialized || _isDisposed) {
+    if (!isInitialized || _isDisposed || isRetiring) {
       return;
     }
 
@@ -215,7 +257,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _loadDataForCurrentUser() async {
-    if (_isSyncing || _isDisposed || accountDeletionInProgress) {
+    if (_isSyncing || _isDisposed || isRetiring || accountDeletionInProgress) {
       _reloadRequested = true;
       return;
     }
@@ -772,7 +814,7 @@ class AppState extends ChangeNotifier {
       _isSyncing = false;
       _activeSyncCompletion = null;
       syncCompletion.complete();
-      if (!_isDisposed && !accountDeletionInProgress && _reloadRequested) {
+      if (!_isDisposed && !isRetiring && !accountDeletionInProgress && _reloadRequested) {
         unawaited(_loadDataForCurrentUser());
       }
     }
@@ -907,7 +949,7 @@ class AppState extends ChangeNotifier {
   /// werden in der Reihenfolge ihrer Erstellung ausgeführt. Nach einem Fehler
   /// werden weitere Cloud-Schreibvorgänge bis zum erneuten Laden blockiert.
   Future<void> saveData() {
-    if (_isDisposed || accountDeletionInProgress) {
+    if (_isDisposed || isRetiring || accountDeletionInProgress) {
       return Future<void>.error(
         StateError('Speicherung während Kontolöschung blockiert.'),
       );
@@ -1075,27 +1117,31 @@ class AppState extends ChangeNotifier {
   /// ================= SETTINGS =================
 
   void setLocale(Locale newLocale) async {
+    if (_isDisposed || isRetiring) return;
     locale = newLocale;
     await SettingsService.saveLocale(newLocale);
-    notifyListeners();
+    if (!_isDisposed && !isRetiring) notifyListeners();
   }
 
   void setThemeMode(ThemeMode newTheme) async {
+    if (_isDisposed || isRetiring) return;
     themeMode = newTheme;
     await SettingsService.saveThemeMode(newTheme);
-    notifyListeners();
+    if (!_isDisposed && !isRetiring) notifyListeners();
   }
 
   void setWarningPercent(double value) async {
+    if (_isDisposed || isRetiring) return;
     warningPercent = value;
     await SettingsService.saveWarningPercent(value);
-    notifyListeners();
+    if (!_isDisposed && !isRetiring) notifyListeners();
   }
 
   void setSortMode(FilamentSortMode mode) async {
+    if (_isDisposed || isRetiring) return;
     sortMode = mode;
     await SettingsService.saveSortMode(mode);
-    notifyListeners();
+    if (!_isDisposed && !isRetiring) notifyListeners();
   }
 
   /// ================= WARNLOGIK =================
@@ -1129,7 +1175,7 @@ class AppState extends ChangeNotifier {
 
     // Allow guest events after a successful local save as well.
     // Never attribute an event to a different signed-in session.
-    if (_isDisposed || accountDeletionInProgress ||
+    if (_isDisposed || isRetiring || accountDeletionInProgress ||
         deletionGeneration != _accountDeletionGeneration ||
         _dependencies.currentUid != uidAtStart) {
       return;
@@ -1138,7 +1184,7 @@ class AppState extends ChangeNotifier {
     try {
       await _dependencies.trackEvent(eventName);
       for (var i = 0; i < spoolsAdded; i++) {
-        if (_isDisposed || accountDeletionInProgress ||
+        if (_isDisposed || isRetiring || accountDeletionInProgress ||
             deletionGeneration != _accountDeletionGeneration ||
             _dependencies.currentUid != uidAtStart) {
           return;
@@ -1146,7 +1192,7 @@ class AppState extends ChangeNotifier {
         await _dependencies.trackEvent('spool_added');
       }
       for (var i = 0; i < spoolsDeleted; i++) {
-        if (_isDisposed || accountDeletionInProgress ||
+        if (_isDisposed || isRetiring || accountDeletionInProgress ||
             deletionGeneration != _accountDeletionGeneration ||
             _dependencies.currentUid != uidAtStart) {
           return;
@@ -1237,7 +1283,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _trackJobEvent(String eventName) async {
-    if (_isDisposed || accountDeletionInProgress) return;
+    if (_isDisposed || isRetiring || accountDeletionInProgress) return;
     try {
       await _dependencies.trackEvent(eventName);
     } catch (error, stackTrace) {
@@ -1269,7 +1315,7 @@ class AppState extends ChangeNotifier {
       }
       return;
     }
-    if (_isDisposed || accountDeletionInProgress ||
+    if (_isDisposed || isRetiring || accountDeletionInProgress ||
         deletionGeneration != _accountDeletionGeneration ||
         _dependencies.currentUid != uidAtStart) {
       return;

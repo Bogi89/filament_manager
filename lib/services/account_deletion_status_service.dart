@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'account_deletion_lock/journal_lock.dart';
+
 enum AccountDeletionPhase { prepared, submitted, confirmed, cleaned }
 
 class AccountDeletionStatus {
@@ -63,13 +65,8 @@ class AccountDeletionStatusService {
 
   static const storageKey = 'account_deletion_status_v1';
   final AccountDeletionStatusStore _preferences;
-  Future<void> _tail = Future<void>.value();
-
-  Future<T> _exclusive<T>(Future<T> Function() action) {
-    final result = _tail.then((_) => action());
-    _tail = result.then<void>((_) {}, onError: (Object error, StackTrace stack) {});
-    return result;
-  }
+  Future<T> _exclusive<T>(Future<T> Function() action) =>
+      withJournalLock(action);
 
   Future<AccountDeletionStatus?> _read() async {
     final raw = await _preferences.getString(storageKey);
@@ -77,7 +74,7 @@ class AccountDeletionStatusService {
     return AccountDeletionStatus.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
-  Future<AccountDeletionStatus?> read() => _exclusive(_read);
+  Future<AccountDeletionStatus?> read() => _read();
 
   Future<void> _write(AccountDeletionStatus status) async {
     await _preferences.setString(storageKey, jsonEncode(status.toJson()));

@@ -2040,4 +2040,91 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get whatsNewVersion121Content => '• Verbesserte Erfassung der App-Nutzung zur technischen Fehleranalyse\n• Optimierungen beim Start im Gastmodus\n• Stabilitätsverbesserungen und kleinere Fehlerbehebungen';
+
+  @override
+  String get accountDeletionErrorAuthentication => 'Die Identität konnte nicht bestätigt werden. Bitte prüfe deine Anmeldedaten.';
+
+  @override
+  String get accountDeletionErrorCancelled => 'Die Identitätsbestätigung wurde abgebrochen.';
+
+  @override
+  String get accountDeletionErrorSession => 'Die Anmeldesitzung hat sich geändert. Bitte öffne die Seite erneut.';
+
+  @override
+  String get accountDeletionErrorUnavailable => 'Die Identitätsbestätigung ist derzeit nicht verfügbar. Bitte versuche es erneut.';
+
+  @override
+  String get accountDeletionErrorRecovery => 'Der sichere Übergang konnte nicht abgeschlossen werden. Bitte starte FilaLog neu.';
+
+  @override
+  String get accountDeletionTitle => 'Konto löschen';
+
+  @override
+  String get accountDeletionHeading => 'FilaLog-Konto dauerhaft löschen';
+
+  @override
+  String get accountDeletionIrreversible => 'Dieser Vorgang kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get accountDeletionDataTitle => 'Folgende Daten werden gelöscht';
+
+  @override
+  String get accountDeletionDataAccount => 'Dein FilaLog-Benutzerkonto';
+
+  @override
+  String get accountDeletionDataInventory => 'Dein gespeicherter Filamentbestand und deine Spulen';
+
+  @override
+  String get accountDeletionDataJobs => 'Deine gespeicherten Druckaufträge';
+
+  @override
+  String get accountDeletionRetention => 'Kauf- und Zahlungsdaten, zusammengefasste Nutzungsstatistiken sowie Nachweise zur Absicherung der Löschung können erhalten bleiben. Nicht zuordenbare ältere Gaststatistiken werden durch die Kontolöschung nicht automatisch entfernt.';
+
+  @override
+  String get accountDeletionPremiumTitle => 'Wichtiger Hinweis zu Premium';
+
+  @override
+  String get accountDeletionPremiumNotice => 'Die Kontolöschung kündigt kein bestehendes Abonnement automatisch. Kündige dein Abonnement separat über Google Play oder Paddle, um weitere Verlängerungen zu vermeiden.';
+
+  @override
+  String get accountDeletionNoAccount => 'Kein angemeldetes Konto verfügbar.';
+
+  @override
+  String get accountDeletionCancel => 'Abbrechen';
+
+  @override
+  String get accountDeletionAuthTitle => 'Identität bestätigen';
+
+  @override
+  String get accountDeletionAuthDescription => 'Bestätige deine Identität, bevor du dein Konto löschst.';
+
+  @override
+  String get accountDeletionPassword => 'Passwort';
+
+  @override
+  String get accountDeletionPasswordMethod => 'E-Mail und Passwort';
+
+  @override
+  String get accountDeletionGoogleMethod => 'Mit Google bestätigen';
+
+  @override
+  String get accountDeletionNoMethod => 'Keine unterstützte Anmeldemethode verfügbar.';
+
+  @override
+  String get accountDeletionHandoff => 'Sicherer Übergang wird vorbereitet …';
+
+  @override
+  String get accountDeletionProcessing => 'Kontolöschung wird verarbeitet …';
+
+  @override
+  String get accountDeletionCompleted => 'Kontolöschung abgeschlossen.';
+
+  @override
+  String get accountDeletionRecovery => 'Wiederaufnahme eingeleitet.';
+
+  @override
+  String get accountDeletionConfirm => 'Ich habe die Hinweise gelesen und möchte mein Konto unwiderruflich löschen.';
+
+  @override
+  String get accountDeletionSubmit => 'Konto dauerhaft löschen';
 }

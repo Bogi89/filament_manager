@@ -2040,4 +2040,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNewVersion121Content => '• Improved app usage tracking for technical diagnostics\n• Optimizations when starting in guest mode\n• Stability improvements and minor bug fixes';
+
+  @override
+  String get accountDeletionErrorAuthentication => 'Your identity could not be verified. Please check your sign-in details.';
+
+  @override
+  String get accountDeletionErrorCancelled => 'Identity verification was cancelled.';
+
+  @override
+  String get accountDeletionErrorSession => 'Your sign-in session has changed. Please reopen this page.';
+
+  @override
+  String get accountDeletionErrorUnavailable => 'Identity verification is currently unavailable. Please try again.';
+
+  @override
+  String get accountDeletionErrorRecovery => 'The secure transition could not be completed. Please restart FilaLog.';
+
+  @override
+  String get accountDeletionTitle => 'Delete account';
+
+  @override
+  String get accountDeletionHeading => 'Permanently delete your FilaLog account';
+
+  @override
+  String get accountDeletionIrreversible => 'This action cannot be undone.';
+
+  @override
+  String get accountDeletionDataTitle => 'The following data will be deleted';
+
+  @override
+  String get accountDeletionDataAccount => 'Your FilaLog account';
+
+  @override
+  String get accountDeletionDataInventory => 'Your saved filament inventory and spools';
+
+  @override
+  String get accountDeletionDataJobs => 'Your saved print jobs';
+
+  @override
+  String get accountDeletionRetention => 'Purchase and payment records, aggregated usage statistics and records safeguarding deletion may be retained. Older guest statistics that cannot be linked to your account are not automatically removed by account deletion.';
+
+  @override
+  String get accountDeletionPremiumTitle => 'Important Premium notice';
+
+  @override
+  String get accountDeletionPremiumNotice => 'Deleting your account does not automatically cancel an existing subscription. Cancel it separately through Google Play or Paddle to avoid further renewals.';
+
+  @override
+  String get accountDeletionNoAccount => 'No signed-in account available.';
+
+  @override
+  String get accountDeletionCancel => 'Cancel';
+
+  @override
+  String get accountDeletionAuthTitle => 'Verify your identity';
+
+  @override
+  String get accountDeletionAuthDescription => 'Verify your identity before deleting your account.';
+
+  @override
+  String get accountDeletionPassword => 'Password';
+
+  @override
+  String get accountDeletionPasswordMethod => 'Email and password';
+
+  @override
+  String get accountDeletionGoogleMethod => 'Verify with Google';
+
+  @override
+  String get accountDeletionNoMethod => 'No supported sign-in method available.';
+
+  @override
+  String get accountDeletionHandoff => 'Preparing secure transition …';
+
+  @override
+  String get accountDeletionProcessing => 'Processing account deletion …';
+
+  @override
+  String get accountDeletionCompleted => 'Account deletion completed.';
+
+  @override
+  String get accountDeletionRecovery => 'Recovery initiated.';
+
+  @override
+  String get accountDeletionConfirm => 'I have read the notices and want to permanently delete my account.';
+
+  @override
+  String get accountDeletionSubmit => 'Permanently delete account';
 }

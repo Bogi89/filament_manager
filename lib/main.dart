@@ -19,7 +19,10 @@ import 'admin/admin_monitoring_page.dart';
 
 // 🔥 Neues Theme importieren
 import 'theme/app_theme.dart';
-import 'auth/services/auth_loading_service.dart';
+import 'auth/widgets/account_deletion_startup_gate.dart';
+import 'services/account_deletion_recovery_service.dart';
+import 'services/account_deletion_recovery_dependencies.dart';
+import 'services/account_deletion_status_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'services/firebase_app_check_setup.dart';
@@ -37,18 +40,14 @@ void main() async {
 
   await FilamentCatalogService.loadCatalog();
 
-  final appState = AppState();
-  await appState.loadSettings();
-
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: appState),
-        ChangeNotifierProvider(create: (_) => AuthLoadingService()),
-      ],
-      child: const MyApp(),
+  final journal = AccountDeletionStatusService();
+  runApp(AccountDeletionStartupGate(
+    recovery: AccountDeletionRecoveryService(
+      journal: journal,
+      dependencies: FirebaseAccountDeletionRecoveryDependencies(),
     ),
-  );
+    child: const MyApp(),
+  ));
 }
 
 class MyApp extends StatelessWidget {

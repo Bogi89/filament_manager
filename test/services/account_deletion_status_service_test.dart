@@ -44,6 +44,19 @@ void main() {
     await second;
     expect((await service.read())?.uid, 'uid-a');
   });
+  test('two service instances cannot overwrite a journal', () async {
+    final other = AccountDeletionStatusService(store: store);
+    final first = service.prepare('uid-a');
+    final second = expectLater(other.prepare('uid-b'), throwsStateError);
+    final original = await first;
+    await second;
+    expect((await other.read())?.statusKey, original.statusKey);
+  });
+  test('failed mutation does not poison shared lock', () async {
+    final other = AccountDeletionStatusService(store: store);
+    await expectLater(service.prepare(' '), throwsArgumentError);
+    expect((await other.prepare('uid-a')).uid, 'uid-a');
+  });
   test('prepared request can be cancelled', () async {
     final s = await service.prepare('uid-a');
     await service.cancelPrepared(s.uid, s.statusKey);

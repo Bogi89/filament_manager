@@ -12,6 +12,7 @@ import '../../services/monitoring_v2_service.dart';
 import '../services/auth_loading_service.dart';
 import '../services/auth_validator.dart';
 import '../services/guest_service.dart';
+import '../services/google_auth_service.dart';
 import 'auth_gate.dart';
 import 'forgot_password_page.dart';
 import 'verify_email_page.dart';
@@ -52,7 +53,6 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
-  bool _googleSignInInitialized = false;
 
   @override
   void dispose() {
@@ -139,19 +139,6 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _initializeGoogleSignIn() async {
-    if (_googleSignInInitialized) {
-      return;
-    }
-
-    await GoogleSignIn.instance.initialize(
-      serverClientId:
-          '304336909121-ofo0j445gv11u7vl84cimao6165j6k5f.apps.googleusercontent.com',
-    );
-
-    _googleSignInInitialized = true;
-  }
-
   Future<void> _signInWithGoogle() async {
     final loadingService = context.read<AuthLoadingService>();
 
@@ -165,7 +152,7 @@ class _LoginPageState extends State<LoginPage> {
 
         await FirebaseAuth.instance.signInWithPopup(googleProvider);
       } else {
-        await _initializeGoogleSignIn();
+        await GoogleAuthService.initialize();
 
         final googleUser = await GoogleSignIn.instance.authenticate();
 

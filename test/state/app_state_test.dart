@@ -161,4 +161,51 @@ void main() {
     expect(dependencies.cleanedUids, ['account-a']);
     expect(state.accountDeletionInProgress, isFalse);
   });
+  test('retirement blocks new saves and auth reloads permanently', () async {
+    final loads = dependencies.loads;
+    final retirement = state.retireForAccountDeletionRecovery();
+    expect(state.isRetiring, isTrue);
+    expect(state.inventoryEditingBlocked, isTrue);
+    expect(state.retireForAccountDeletionRecovery(), same(retirement));
+    await retirement;
+    await expectLater(state.saveData(), throwsStateError);
+    await expectLater(state.prepareAccountDeletion(uid: 'account-a'),
+        throwsStateError);
+    dependencies.changes.add('account-a');
+    await Future<void>.delayed(Duration.zero);
+    expect(dependencies.loads, loads);
+  });
+
+  test('retirement waits for an accepted save', () async {
+    final gate = Completer<void>();
+    dependencies.saveGate = gate;
+    final save = state.saveData();
+    try {
+      await dependencies.saveStarted.future.timeout(const Duration(seconds: 5));
+      var retired = false;
+      final retirement = state.retireForAccountDeletionRecovery().then((_) {
+        retired = true;
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(retired, isFalse);
+      expect(state.inventoryEditingBlocked, isTrue);
+      gate.complete();
+      await save;
+      await retirement;
+      expect(retired, isTrue);
+    } finally {
+      if (!gate.isCompleted) gate.complete();
+      await save;
+    }
+  });
+
+  test('retirement preserves the deletion lock', () async {
+    await state.prepareAccountDeletion(uid: 'account-a');
+    await state.retireForAccountDeletionRecovery();
+    expect(state.accountDeletionInProgress, isTrue);
+    await expectLater(state.cancelAccountDeletion(uid: 'account-a'),
+        throwsStateError);
+    expect(state.inventoryEditingBlocked, isTrue);
+  });
+
 }

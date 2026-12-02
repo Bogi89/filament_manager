@@ -4120,6 +4120,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'• Improved app usage tracking for technical diagnostics\n• Optimizations when starting in guest mode\n• Stability improvements and minor bug fixes'**
   String get whatsNewVersion121Content;
+
+  /// No description provided for @accountDeletionErrorAuthentication.
+  ///
+  /// In en, this message translates to:
+  /// **'Your identity could not be verified. Please check your sign-in details.'**
+  String get accountDeletionErrorAuthentication;
+
+  /// No description provided for @accountDeletionErrorCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity verification was cancelled.'**
+  String get accountDeletionErrorCancelled;
+
+  /// No description provided for @accountDeletionErrorSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in session has changed. Please reopen this page.'**
+  String get accountDeletionErrorSession;
+
+  /// No description provided for @accountDeletionErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity verification is currently unavailable. Please try again.'**
+  String get accountDeletionErrorUnavailable;
+
+  /// No description provided for @accountDeletionErrorRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'The secure transition could not be completed. Please restart FilaLog.'**
+  String get accountDeletionErrorRecovery;
+
+  /// No description provided for @accountDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDeletionTitle;
+
+  /// No description provided for @accountDeletionHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your FilaLog account'**
+  String get accountDeletionHeading;
+
+  /// No description provided for @accountDeletionIrreversible.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone.'**
+  String get accountDeletionIrreversible;
+
+  /// No description provided for @accountDeletionDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The following data will be deleted'**
+  String get accountDeletionDataTitle;
+
+  /// No description provided for @accountDeletionDataAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your FilaLog account'**
+  String get accountDeletionDataAccount;
+
+  /// No description provided for @accountDeletionDataInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved filament inventory and spools'**
+  String get accountDeletionDataInventory;
+
+  /// No description provided for @accountDeletionDataJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved print jobs'**
+  String get accountDeletionDataJobs;
+
+  /// No description provided for @accountDeletionRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase and payment records, aggregated usage statistics and records safeguarding deletion may be retained. Older guest statistics that cannot be linked to your account are not automatically removed by account deletion.'**
+  String get accountDeletionRetention;
+
+  /// No description provided for @accountDeletionPremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Important Premium notice'**
+  String get accountDeletionPremiumTitle;
+
+  /// No description provided for @accountDeletionPremiumNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account does not automatically cancel an existing subscription. Cancel it separately through Google Play or Paddle to avoid further renewals.'**
+  String get accountDeletionPremiumNotice;
+
+  /// No description provided for @accountDeletionNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No signed-in account available.'**
+  String get accountDeletionNoAccount;
+
+  /// No description provided for @accountDeletionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get accountDeletionCancel;
+
+  /// No description provided for @accountDeletionAuthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity'**
+  String get accountDeletionAuthTitle;
+
+  /// No description provided for @accountDeletionAuthDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity before deleting your account.'**
+  String get accountDeletionAuthDescription;
+
+  /// No description provided for @accountDeletionPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get accountDeletionPassword;
+
+  /// No description provided for @accountDeletionPasswordMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Email and password'**
+  String get accountDeletionPasswordMethod;
+
+  /// No description provided for @accountDeletionGoogleMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify with Google'**
+  String get accountDeletionGoogleMethod;
+
+  /// No description provided for @accountDeletionNoMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'No supported sign-in method available.'**
+  String get accountDeletionNoMethod;
+
+  /// No description provided for @accountDeletionHandoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing secure transition …'**
+  String get accountDeletionHandoff;
+
+  /// No description provided for @accountDeletionProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing account deletion …'**
+  String get accountDeletionProcessing;
+
+  /// No description provided for @accountDeletionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion completed.'**
+  String get accountDeletionCompleted;
+
+  /// No description provided for @accountDeletionRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery initiated.'**
+  String get accountDeletionRecovery;
+
+  /// No description provided for @accountDeletionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read the notices and want to permanently delete my account.'**
+  String get accountDeletionConfirm;
+
+  /// No description provided for @accountDeletionSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete account'**
+  String get accountDeletionSubmit;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
