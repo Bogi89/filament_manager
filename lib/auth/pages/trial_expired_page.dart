@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../pages/main_navigation.dart';
 import '../../services/firestore_service.dart';
 import '../../services/google_play_subscription_service.dart';
 import '../../services/paddle_subscription_service.dart';
-import '../services/guest_service.dart';
-import 'login_page.dart';
-import 'register_page.dart';
+import '../widgets/account_deletion/account_deletion_entry.dart';
+import '../widgets/account_deletion/account_deletion_entry_dependencies.dart';
+import 'trial_expired_dependencies.dart';
+import '../controllers/trial_expired_controller.dart';
 
 class TrialExpiredPage extends StatefulWidget {
-  const TrialExpiredPage({super.key});
+  const TrialExpiredPage({super.key, this.dependencies});
+
+  final TrialExpiredDependencies? dependencies;
 
   @override
   State<TrialExpiredPage> createState() => _TrialExpiredPageState();
@@ -26,7 +26,11 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
   bool _androidProductsLoading = false;
   bool _webCheckoutOpened = false;
   bool _purchaseCompleted = false;
-  bool _premiumNavigationStarted = false;
+  late final TrialExpiredDependencies _dependencies;
+  late final TrialExpiredController _controller;
+  late final AccountDeletionEntryDependencies _entryDependencies;
+  StreamSubscription<AccountEntrySession?>? _authSubscription;
+  bool get _blocked => _controller.blocked;
 
   GooglePlaySubscriptionProduct? _monthlyProduct;
   GooglePlaySubscriptionProduct? _yearlyProduct;
@@ -41,17 +45,34 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
   void initState() {
     super.initState();
 
-    if (FirebaseAuth.instance.currentUser != null) {
-      _accessSubscription = FirestoreService.watchUserAccessStatus().listen(
+    _dependencies = widget.dependencies ?? FirebaseTrialExpiredDependencies();
+    _controller = TrialExpiredController(
+      dependencies: _dependencies,
+      onChanged: () { if (mounted) setState(() {}); },
+      navigate: () {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+          _dependencies.openMainNavigation(context);
+        }
+      },
+    );
+    _entryDependencies = TrialDeletionDependencies(_dependencies, _controller);
+    _authSubscription = _dependencies.authStateChanges().listen((session) {
+      _controller.observeSession(session);
+      if (mounted) setState(() {});
+    }, onError: (Object error) {
+      _controller.invalidate();
+    });
+    if (_dependencies.currentSession != null) {
+      _accessSubscription = _dependencies.watchAccessStatus().listen(
         _handleAccessStatus,
+        onError: (Object error) { _controller.clearPremium(); },
       );
     }
 
-    if (kIsWeb) {
-      _checkoutCompletedSubscription = PaddleSubscriptionService
-          .checkoutCompleted
+    if (_dependencies.isWeb) {
+      _checkoutCompletedSubscription = _dependencies.checkoutCompleted
           .listen((_) {
-            if (!mounted) {
+            if (!mounted || !_controller.sameSession) {
               return;
             }
 
@@ -61,10 +82,9 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
             });
           });
     } else {
-      _googlePlayPurchaseCompletedSubscription = GooglePlaySubscriptionService
-          .purchaseCompleted
+      _googlePlayPurchaseCompletedSubscription = _dependencies.purchaseCompleted
           .listen((_) {
-            if (!mounted) {
+            if (!mounted || !_controller.sameSession) {
               return;
             }
 
@@ -75,10 +95,9 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
             });
           });
 
-      _googlePlayPurchaseFailedSubscription = GooglePlaySubscriptionService
-          .purchaseFailed
+      _googlePlayPurchaseFailedSubscription = _dependencies.purchaseFailed
           .listen((error) {
-            if (!mounted) {
+            if (!mounted || !_controller.sameSession) {
               return;
             }
 
@@ -97,7 +116,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
   }
 
   Future<void> _loadGooglePlayProducts() async {
-    if (kIsWeb || _androidProductsLoading) {
+    if (_dependencies.isWeb || _androidProductsLoading) {
       return;
     }
 
@@ -107,10 +126,10 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
 
     try {
       final monthlyProduct =
-          await GooglePlaySubscriptionService.getMonthlyProduct();
+          await _dependencies.getMonthlyProduct();
 
       final yearlyProduct =
-          await GooglePlaySubscriptionService.getYearlyProduct();
+          await _dependencies.getYearlyProduct();
 
       if (!mounted) {
         return;
@@ -138,7 +157,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
   }
 
   Future<void> _startAndroidMonthlySubscription() async {
-    if (_monthlyLoading ||
+    if (_blocked || !_controller.sameSession || _monthlyLoading ||
         _yearlyLoading ||
         _androidProductsLoading ||
         _monthlyProduct == null) {
@@ -150,7 +169,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     });
 
     try {
-      await GooglePlaySubscriptionService.purchaseMonthly();
+      await _dependencies.purchaseMonthly();
     } on GooglePlaySubscriptionException catch (error) {
       if (!mounted) {
         return;
@@ -183,7 +202,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
   }
 
   Future<void> _startAndroidYearlySubscription() async {
-    if (_monthlyLoading ||
+    if (_blocked || !_controller.sameSession || _monthlyLoading ||
         _yearlyLoading ||
         _androidProductsLoading ||
         _yearlyProduct == null) {
@@ -195,7 +214,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     });
 
     try {
-      await GooglePlaySubscriptionService.purchaseYearly();
+      await _dependencies.purchaseYearly();
     } on GooglePlaySubscriptionException catch (error) {
       if (!mounted) {
         return;
@@ -228,7 +247,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
   }
 
   Future<void> _restoreAndroidPurchases() async {
-    if (_monthlyLoading || _yearlyLoading || _androidProductsLoading) {
+    if (_blocked || !_controller.sameSession || _monthlyLoading || _yearlyLoading || _androidProductsLoading) {
       return;
     }
 
@@ -237,7 +256,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     });
 
     try {
-      await GooglePlaySubscriptionService.restorePurchases();
+      await _dependencies.restorePurchases();
     } on GooglePlaySubscriptionException catch (error) {
       if (!mounted) {
         return;
@@ -266,34 +285,21 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
   }
 
   void _handleAccessStatus(UserAccessStatus? accessStatus) {
-    if (!mounted ||
-        _premiumNavigationStarted ||
-        accessStatus == null ||
+    if (!mounted || !_controller.sameSession) return;
+    if (accessStatus == null ||
         (!accessStatus.premiumActive && !accessStatus.manualPremium)) {
+      _controller.clearPremium();
       return;
     }
-
-    _premiumNavigationStarted = true;
-
     setState(() {
       _purchaseCompleted = true;
       _webCheckoutOpened = false;
     });
-
-    Future<void>.delayed(const Duration(milliseconds: 1500), () {
-      if (!mounted) {
-        return;
-      }
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const MainNavigation()),
-        (route) => false,
-      );
-    });
+    _controller.confirmPremium();
   }
 
   Future<void> _startWebYearlySubscription() async {
-    if (_yearlyLoading) {
+    if (_blocked || !_controller.sameSession || _yearlyLoading) {
       return;
     }
 
@@ -305,7 +311,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     });
 
     try {
-      await PaddleSubscriptionService.startYearlySubscription();
+      await _dependencies.startWebYearlySubscription();
 
       if (!mounted) {
         return;
@@ -346,33 +352,43 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
   }
 
   void _openLogin() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const LoginPage()));
+    if (!_blocked && _controller.sameSession && _dependencies.currentSession == null) {
+      unawaited(_dependencies.openLogin(context));
+    }
   }
 
   void _openRegister() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const RegisterPage()));
+    if (!_blocked && _controller.sameSession && _dependencies.currentSession == null) {
+      unawaited(_dependencies.openRegistration(context));
+    }
   }
 
   Future<void> _switchAccount() async {
-    await GuestService.disableGuestMode();
-
-    if (FirebaseAuth.instance.currentUser != null) {
-      await FirebaseAuth.instance.signOut();
+    if (!_controller.beginSwitch()) return;
+    final uid = _dependencies.currentSession?.uid;
+    try {
+      await _dependencies.disableGuestMode();
+      if (!mounted || !_controller.sameSession ||
+          _dependencies.currentSession?.uid != uid) {
+        return;
+      }
+      await _dependencies.signOut(uid);
+      if (!mounted || _dependencies.currentSession != null) return;
+      _dependencies.returnToRoot(context);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+        AppLocalizations.of(context)!.signOutFailed(error.toString()),
+      )));
+    } finally {
+      _controller.endSwitch();
     }
-
-    if (!mounted) {
-      return;
-    }
-
-    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
   void dispose() {
+    _controller.dispose();
+    _authSubscription?.cancel();
     _accessSubscription?.cancel();
     _checkoutCompletedSubscription?.cancel();
     _googlePlayPurchaseCompletedSubscription?.cancel();
@@ -386,8 +402,8 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final localizations = AppLocalizations.of(context)!;
-    final user = FirebaseAuth.instance.currentUser;
-    final isWeb = kIsWeb;
+    final user = _dependencies.currentSession;
+    final isWeb = _dependencies.isWeb;
 
     return Scaffold(
       body: SafeArea(
@@ -477,7 +493,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
                       period: localizations.trialExpiredYearlyPeriod,
                       highlighted: true,
                       loading: _yearlyLoading,
-                      enabled: !_yearlyLoading,
+                      enabled: !_blocked && !_yearlyLoading,
                       onPressed: _startWebYearlySubscription,
                     ),
                     if (_webCheckoutOpened) ...[
@@ -514,11 +530,11 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
                     ),
                     const SizedBox(height: 24),
                     OutlinedButton.icon(
-                      onPressed: _switchAccount,
+                      onPressed: _blocked ? null : _switchAccount,
                       icon: const Icon(Icons.switch_account_outlined),
                       label: Text(localizations.signOut),
                     ),
-                  ] else ...[
+                  ] else if (!isWeb && !_purchaseCompleted && user != null) ...[
                     _SubscriptionOption(
                       title: localizations.trialExpiredMonthlyTitle,
                       price:
@@ -528,7 +544,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
                       highlighted: false,
                       loading: _monthlyLoading,
                       enabled:
-                          !_androidProductsLoading &&
+                          !_blocked && !_androidProductsLoading &&
                           !_monthlyLoading &&
                           !_yearlyLoading &&
                           _monthlyProduct != null,
@@ -545,7 +561,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
                       badge: localizations.trialExpiredYearlyBadge,
                       loading: _yearlyLoading,
                       enabled:
-                          !_androidProductsLoading &&
+                          !_blocked && !_androidProductsLoading &&
                           !_monthlyLoading &&
                           !_yearlyLoading &&
                           _yearlyProduct != null,
@@ -554,7 +570,7 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
 
                     const SizedBox(height: 24),
                     OutlinedButton.icon(
-                      onPressed: _androidProductsLoading
+                      onPressed: _blocked || _androidProductsLoading
                           ? null
                           : _restoreAndroidPurchases,
                       icon: _androidProductsLoading
@@ -576,9 +592,17 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
                     ),
                     const SizedBox(height: 24),
                     OutlinedButton.icon(
-                      onPressed: _switchAccount,
+                      onPressed: _blocked ? null : _switchAccount,
                       icon: const Icon(Icons.switch_account_outlined),
                       label: Text(localizations.signOut),
+                    ),
+                  ],
+                  if (user != null && !user.isAnonymous) ...[
+                    const SizedBox(height: 16),
+                    AccountDeletionEntry(
+                      key: const ValueKey('trial-account-deletion'),
+                      enabled: !_blocked,
+                      dependencies: _entryDependencies,
                     ),
                   ],
                 ],

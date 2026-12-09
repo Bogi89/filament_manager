@@ -4,6 +4,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../config/app_environment.dart';
+
 
 /// Datensparsamer Monitoring-V2-Client.
 ///
@@ -20,7 +22,7 @@ class MonitoringV2Service {
   }) : _auth = auth ?? FirebaseAuth.instance,
        _functions =
            functions ?? FirebaseFunctions.instanceFor(region: 'europe-west1'),
-       _enabled = enabled;
+       _enabled = enabled && AppEnvironment.isProduction;
 
   final FirebaseAuth _auth;
   final FirebaseFunctions _functions;

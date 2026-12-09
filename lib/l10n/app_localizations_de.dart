@@ -2084,7 +2084,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountDeletionPremiumTitle => 'Wichtiger Hinweis zu Premium';
 
   @override
-  String get accountDeletionPremiumNotice => 'Die Kontolöschung kündigt kein bestehendes Abonnement automatisch. Kündige dein Abonnement separat über Google Play oder Paddle, um weitere Verlängerungen zu vermeiden.';
+  String get accountDeletionPremiumNotice => 'Durch die Löschung deines FilaLog-Kontos wird ein bestehendes Premium-Abonnement nicht automatisch gekündigt.\n\nWenn du weitere kostenpflichtige Verlängerungen vermeiden möchtest, musst du dein Abonnement eigenständig beim jeweiligen Anbieter kündigen:\n\n• Google-Play-Abonnement: über die Abonnementverwaltung im Google Play Store.\n• Paddle-Abonnement: über die Abonnementverwaltung von Paddle.\n\nOhne separate Kündigung kann sich dein Abonnement weiterhin kostenpflichtig verlängern. Wir empfehlen dir, dein Abonnement vor der Kontolöschung zu kündigen.';
 
   @override
   String get accountDeletionNoAccount => 'Kein angemeldetes Konto verfügbar.';
@@ -2127,4 +2127,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accountDeletionSubmit => 'Konto dauerhaft löschen';
+
+  @override
+  String get accountDeletionOpenFailed => 'Die Kontolöschungsseite konnte nicht geöffnet werden. Bitte versuche es erneut.';
 }

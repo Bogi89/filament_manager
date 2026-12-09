@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
@@ -6,6 +6,7 @@ import '../widgets/common/page_header.dart';
 import '../widgets/common/app_hover_card.dart';
 import '../widgets/settings/expandable_settings_card.dart';
 import '../widgets/settings/premium_settings_card.dart';
+import '../widgets/settings/account_settings_card.dart';
 import '../legal/privacy_policy_page.dart';
 import '../legal/imprint_page.dart';
 import '../legal/terms_of_service_page.dart';
@@ -27,11 +28,6 @@ import 'help_print_job_page.dart';
 import 'help_statistics_page.dart';
 import 'help_backup_page.dart';
 import 'whats_new_page.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../auth/services/guest_service.dart';
-import '../auth/pages/welcome_page.dart';
-import '../auth/pages/login_page.dart';
-import '../auth/pages/register_page.dart';
 import '../l10n/app_localizations.dart';
 
 import '../constants/app_links.dart';
@@ -638,76 +634,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
 
-          AppHoverCard(
-            child: ExpandableSettingsCard(
-              title: l10n.account,
-              icon: Icons.person_outline,
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.login),
-                    title: Text(l10n.signIn),
-                    subtitle: Text(l10n.signInSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const LoginPage()),
-                      );
-                    },
-                  ),
-
-                  const Divider(),
-
-                  ListTile(
-                    leading: const Icon(Icons.person_add_alt_1),
-                    title: Text(l10n.createAccount),
-                    subtitle: Text(l10n.createAccountSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const RegisterPage()),
-                      );
-                    },
-                  ),
-
-                  const Divider(),
-
-                  ListTile(
-                    leading: const Icon(Icons.logout),
-                    title: Text(l10n.signOut),
-                    subtitle: Text(l10n.signOutSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () async {
-                      try {
-                        await GuestService.disableGuestMode();
-
-                        if (FirebaseAuth.instance.currentUser != null) {
-                          await FirebaseAuth.instance.signOut();
-                        }
-
-                        if (!context.mounted) return;
-
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                            builder: (_) => const WelcomePage(),
-                          ),
-                          (route) => false,
-                        );
-                      } catch (e) {
-                        if (!context.mounted) return;
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(l10n.signOutFailed(e.toString())),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const AccountSettingsCard(),
 
           AppHoverCard(
             child: ExpandableSettingsCard(

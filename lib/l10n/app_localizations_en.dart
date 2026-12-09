@@ -2084,7 +2084,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDeletionPremiumTitle => 'Important Premium notice';
 
   @override
-  String get accountDeletionPremiumNotice => 'Deleting your account does not automatically cancel an existing subscription. Cancel it separately through Google Play or Paddle to avoid further renewals.';
+  String get accountDeletionPremiumNotice => 'Deleting your FilaLog account does not automatically cancel an existing Premium subscription.\n\nIf you want to avoid further paid renewals, you must cancel your subscription separately through the relevant provider:\n\n• Google Play subscription: through subscription management in the Google Play Store.\n• Paddle subscription: through Paddle’s subscription management.\n\nWithout separate cancellation, your subscription may continue to renew and incur charges. We recommend cancelling your subscription before deleting your account.';
 
   @override
   String get accountDeletionNoAccount => 'No signed-in account available.';
@@ -2127,4 +2127,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeletionSubmit => 'Permanently delete account';
+
+  @override
+  String get accountDeletionOpenFailed => 'The account deletion page could not be opened. Please try again.';
 }

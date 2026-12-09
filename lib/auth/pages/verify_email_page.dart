@@ -1,150 +1,78 @@
-
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../pages/main_navigation.dart';
-import '../services/guest_service.dart';
+import '../controllers/verify_email_controller.dart';
+import '../widgets/account_deletion/account_deletion_entry.dart';
+import 'verify_email_dependencies.dart';
 
 class VerifyEmailPage extends StatefulWidget {
-  const VerifyEmailPage({super.key});
+  const VerifyEmailPage({super.key, this.dependencies});
+
+  final VerifyEmailDependencies? dependencies;
 
   @override
   State<VerifyEmailPage> createState() => _VerifyEmailPageState();
 }
 
 class _VerifyEmailPageState extends State<VerifyEmailPage> {
-  bool _isChecking = false;
-  bool _isResending = false;
+  late final VerifyEmailDependencies _dependencies;
+  late final VerifyEmailController _controller;
+  late final VerifyEmailDeletionDependencies _entryDependencies;
+
+  bool get _busy => _controller.busy;
+  bool get _isChecking => _controller.action == VerifyEmailAction.checking;
+  bool get _isResending => _controller.action == VerifyEmailAction.resending;
+
+  @override
+  void initState() {
+    super.initState();
+    _dependencies = widget.dependencies ?? FirebaseVerifyEmailDependencies();
+    _controller = VerifyEmailController(
+      dependencies: _dependencies,
+      onChanged: () {
+        if (mounted) setState(() {});
+      },
+    );
+    _entryDependencies = VerifyEmailDeletionDependencies(_dependencies, _controller);
+  }
 
   Future<void> _checkEmailVerification() async {
-    if (_isChecking) {
-      return;
-    }
-
-    setState(() {
-      _isChecking = true;
+    final result = await _controller.check(navigate: () {
+      if (!mounted || !_controller.sameSession ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return false;
+      }
+      _dependencies.openMainNavigation(context);
+      return true;
     });
-
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-
-      if (user == null) {
-        return;
-      }
-
-      await user.reload();
-
-      final updatedUser = FirebaseAuth.instance.currentUser;
-
-      if (updatedUser?.emailVerified != true) {
-        if (!mounted) {
-          return;
-        }
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context)!.verifyEmailNotVerified,
-            ),
-          ),
-        );
-        return;
-      }
-
-      await GuestService.disableGuestMode();
-
-      if (!mounted) {
-        return;
-      }
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => const MainNavigation(),
-        ),
-        (route) => false,
-      );
-    } on FirebaseAuthException catch (_) {
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.verifyEmailCheckFailed,
-          ),
-        ),
-      );
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.verifyEmailCheckFailed,
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isChecking = false;
-        });
-      }
-    }
+    if (!mounted || !_controller.sameSession) return;
+    _showResult(result);
   }
 
   Future<void> _sendVerificationEmail() async {
-    if (_isResending) {
-      return;
+    final result = await _controller.resend();
+    if (!mounted || !_controller.sameSession) return;
+    _showResult(result);
+  }
+
+  void _showResult(VerifyEmailResult result) {
+    final l10n = AppLocalizations.of(context)!;
+    final message = switch (result) {
+      VerifyEmailResult.ignored => null,
+      VerifyEmailResult.notVerified => l10n.verifyEmailNotVerified,
+      VerifyEmailResult.resent => l10n.verifyEmailResent,
+      VerifyEmailResult.checkFailed => l10n.verifyEmailCheckFailed,
+      VerifyEmailResult.sendFailed => l10n.verifyEmailSendFailed,
+    };
+    if (message != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
+  }
 
-    setState(() {
-      _isResending = true;
-    });
-
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-
-      if (user == null) {
-        return;
-      }
-
-      await user.sendEmailVerification();
-
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.verifyEmailResent,
-          ),
-        ),
-      );
-    } on FirebaseAuthException catch (_) {
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.verifyEmailSendFailed,
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isResending = false;
-        });
-      }
-    }
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -186,7 +114,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                   ),
                   const SizedBox(height: 32),
                   FilledButton.icon(
-                    onPressed: _isChecking ? null : _checkEmailVerification,
+                    onPressed: _busy ? null : _checkEmailVerification,
                     icon: _isChecking
                         ? const SizedBox(
                             width: 20,
@@ -202,7 +130,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
-                    onPressed: _isResending ? null : _sendVerificationEmail,
+                    onPressed: _busy ? null : _sendVerificationEmail,
                     icon: _isResending
                         ? const SizedBox(
                             width: 20,
@@ -215,6 +143,11 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                           ? l10n.verifyEmailSending
                           : l10n.verifyEmailResend,
                     ),
+                  ),
+                  const SizedBox(height: 24),
+                  AccountDeletionEntry(
+                    enabled: !_busy,
+                    dependencies: _entryDependencies,
                   ),
                 ],
               ),

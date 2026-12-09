@@ -4208,7 +4208,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeletionPremiumNotice.
   ///
   /// In en, this message translates to:
-  /// **'Deleting your account does not automatically cancel an existing subscription. Cancel it separately through Google Play or Paddle to avoid further renewals.'**
+  /// **'Deleting your FilaLog account does not automatically cancel an existing Premium subscription.\n\nIf you want to avoid further paid renewals, you must cancel your subscription separately through the relevant provider:\n\n• Google Play subscription: through subscription management in the Google Play Store.\n• Paddle subscription: through Paddle’s subscription management.\n\nWithout separate cancellation, your subscription may continue to renew and incur charges. We recommend cancelling your subscription before deleting your account.'**
   String get accountDeletionPremiumNotice;
 
   /// No description provided for @accountDeletionNoAccount.
@@ -4294,6 +4294,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Permanently delete account'**
   String get accountDeletionSubmit;
+
+  /// No description provided for @accountDeletionOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account deletion page could not be opened. Please try again.'**
+  String get accountDeletionOpenFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

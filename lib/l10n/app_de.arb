@@ -758,7 +758,7 @@
   "accountDeletionDataJobs": "Deine gespeicherten Druckaufträge",
   "accountDeletionRetention": "Kauf- und Zahlungsdaten, zusammengefasste Nutzungsstatistiken sowie Nachweise zur Absicherung der Löschung können erhalten bleiben. Nicht zuordenbare ältere Gaststatistiken werden durch die Kontolöschung nicht automatisch entfernt.",
   "accountDeletionPremiumTitle": "Wichtiger Hinweis zu Premium",
-  "accountDeletionPremiumNotice": "Die Kontolöschung kündigt kein bestehendes Abonnement automatisch. Kündige dein Abonnement separat über Google Play oder Paddle, um weitere Verlängerungen zu vermeiden.",
+  "accountDeletionPremiumNotice": "Durch die Löschung deines FilaLog-Kontos wird ein bestehendes Premium-Abonnement nicht automatisch gekündigt.\n\nWenn du weitere kostenpflichtige Verlängerungen vermeiden möchtest, musst du dein Abonnement eigenständig beim jeweiligen Anbieter kündigen:\n\n• Google-Play-Abonnement: über die Abonnementverwaltung im Google Play Store.\n• Paddle-Abonnement: über die Abonnementverwaltung von Paddle.\n\nOhne separate Kündigung kann sich dein Abonnement weiterhin kostenpflichtig verlängern. Wir empfehlen dir, dein Abonnement vor der Kontolöschung zu kündigen.",
   "accountDeletionNoAccount": "Kein angemeldetes Konto verfügbar.",
   "accountDeletionCancel": "Abbrechen",
   "accountDeletionAuthTitle": "Identität bestätigen",
@@ -772,5 +772,6 @@
   "accountDeletionCompleted": "Kontolöschung abgeschlossen.",
   "accountDeletionRecovery": "Wiederaufnahme eingeleitet.",
   "accountDeletionConfirm": "Ich habe die Hinweise gelesen und möchte mein Konto unwiderruflich löschen.",
-  "accountDeletionSubmit": "Konto dauerhaft löschen"
+  "accountDeletionSubmit": "Konto dauerhaft löschen",
+  "accountDeletionOpenFailed": "Die Kontolöschungsseite konnte nicht geöffnet werden. Bitte versuche es erneut."
 }

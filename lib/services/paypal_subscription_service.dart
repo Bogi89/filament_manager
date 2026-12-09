@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../config/app_environment.dart';
+
 enum PayPalSubscriptionPlan { monthly, yearly }
 
 class PayPalSubscriptionException implements Exception {
@@ -25,6 +27,12 @@ class PayPalSubscriptionService {
   }
 
   static Future<void> startSubscription(PayPalSubscriptionPlan plan) async {
+    if (!AppEnvironment.allowsExternalPayments) {
+      throw const PayPalSubscriptionException(
+        'Zahlungen sind in dieser Testumgebung deaktiviert.',
+      );
+    }
+
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {

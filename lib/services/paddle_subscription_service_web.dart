@@ -4,6 +4,8 @@ import 'dart:js_interop';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../config/app_environment.dart';
+
 @JS('Paddle.Environment.set')
 external void _setPaddleEnvironment(String environment);
 
@@ -81,6 +83,12 @@ class PaddleSubscriptionService {
   }
 
   static Future<void> startYearlySubscription() async {
+    if (!AppEnvironment.allowsExternalPayments) {
+      throw const PaddleSubscriptionException(
+        'Zahlungen sind in dieser Testumgebung deaktiviert.',
+      );
+    }
+
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {

@@ -23,16 +23,13 @@ import 'auth/widgets/account_deletion_startup_gate.dart';
 import 'services/account_deletion_recovery_service.dart';
 import 'services/account_deletion_recovery_dependencies.dart';
 import 'services/account_deletion_status_service.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
-import 'services/firebase_app_check_setup.dart';
+import 'services/firebase_initialization_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await FirebaseAppCheckSetup.initialize();
+  await FirebaseInitializationService.initialize();
 
   await Hive.initFlutter();
 

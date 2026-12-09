@@ -58,11 +58,17 @@ test("app initialization, function names, and app-check settings agree", () => {
   const admin = read("lib/admin/admin_monitoring_page.dart");
   const handlers = read("functions/monitoring_v2/handlers.js");
   const index = read("functions/index.js");
-  assert.match(main, /await Firebase\.initializeApp\(/);
-  assert.match(main, /await FirebaseAppCheckSetup\.initialize\(\)/);
-  assert.ok(
-      main.indexOf("Firebase.initializeApp") <
-      main.indexOf("FirebaseAppCheckSetup.initialize"));
+  const initialization = read("lib/services/firebase_initialization_service.dart");
+  assert.match(main, /await FirebaseInitializationService\.initialize\(\);/);
+  assert.match(main, /await FirebaseInitializationService\.initialize\(\);\s*await Hive\.initFlutter\(/);
+  assert.doesNotMatch(main, /Firebase\.initializeApp\(/);
+  assert.match(initialization,
+      /AppEnvironment\.validate\(\);\s*if \(AppEnvironment\.isProduction\)/);
+  assert.match(initialization, new RegExp(
+      String.raw`if \(AppEnvironment\.isProduction\) \{\s*` +
+      String.raw`await Firebase\.initializeApp\(\s*` +
+      String.raw`options: DefaultFirebaseOptions\.currentPlatform,\s*\);\s*` +
+      String.raw`await FirebaseAppCheckSetup\.initialize\(\);\s*return;\s*\}`));
   assert.match(pubspec, /^\s*firebase_app_check:\s*\^/m);
   assert.match(appCheck, /AndroidProvider\.playIntegrity/);
   assert.match(appCheck, /ReCaptchaV3Provider/);
@@ -103,4 +109,23 @@ test("legacy monitoring cannot restart when aggregate V2 is enabled", () => {
     assert.match(body, /if \(!isLegacyMonitoringEnabled\(\)\)/,
         `Legacy callable ${name} must remain disabled`);
   }
+});
+
+// Static wiring checks; runtime isolation requires separate emulator tests.
+test("emulator initialization uses demo options and local services", () => {
+  const environment = read("lib/config/app_environment.dart");
+  const initialization = read("lib/services/firebase_initialization_service.dart");
+  assert.match(environment, /defaultValue:\s*'production'/);
+  assert.match(environment, /demoProjectId\s*=\s*'demo-filalog-deletion'/);
+  assert.match(environment, /functionsRegion\s*=\s*'europe-west1'/);
+  assert.match(initialization, /projectId:\s*AppEnvironment\.demoProjectId/);
+  assert.match(initialization, /await Firebase\.initializeApp\(options: _demoOptions\)/);
+  assert.match(initialization, /if \(Firebase\.apps\.isNotEmpty\)\s*\{\s*throw StateError/);
+  assert.match(initialization, /if \(app\.options\.projectId != AppEnvironment\.demoProjectId\)\s*\{\s*throw StateError/);
+  assert.match(initialization, /_emulatorHost\s*=\s*'127\.0\.0\.1'/);
+  assert.match(initialization, /await FirebaseAuth\.instanceFor\(app: app\)\.useAuthEmulator\(\s*_emulatorHost,\s*AppEnvironment\.authEmulatorPort,/);
+  assert.match(initialization, /FirebaseFirestore\.instanceFor\(app: app\)\.useFirestoreEmulator\(\s*_emulatorHost,\s*AppEnvironment\.firestoreEmulatorPort,/);
+  assert.match(initialization, /FirebaseFunctions\.instanceFor\(\s*app: app,\s*region: AppEnvironment\.functionsRegion,\s*\)\.useFunctionsEmulator\(\s*_emulatorHost,\s*AppEnvironment\.functionsEmulatorPort,/);
+  assert.equal((initialization.match(/FirebaseAppCheckSetup\.initialize\(/g) || []).length, 1);
+  assert.doesNotMatch(initialization, /\bcatch\s*\(/);
 });
