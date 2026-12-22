@@ -7,6 +7,8 @@ const {assertAccountNotDeletingInTransaction} =
 const {inspectPaddleTransactionTotals} =
     require("./monitoring_v2/paddle_amounts");
 
+const {createPaddleRefundProcessor} = require("./paddle_refunds");
+
 const LEASE_MS = 5 * 60 * 1000;
 const SUPPORTED_LIFECYCLE = new Set([
   "subscription.activated", "subscription.updated", "subscription.canceled",
@@ -68,6 +70,7 @@ function createPaddleWebhookProcessor({db, recordServerEvent, logger, prices}) {
   if (!db || typeof recordServerEvent !== "function") {
     throw new TypeError("Invalid dependencies");
   }
+  const processRefund = createPaddleRefundProcessor(db);
   const accessRef = (uid) => db.collection("users").doc(uid)
       .collection("appData").doc("main");
   const eventRef = (environment, eventId) =>
@@ -256,10 +259,19 @@ function createPaddleWebhookProcessor({db, recordServerEvent, logger, prices}) {
               purchaseData.environment !== environment)) {
         throw new Error("Paddle purchase ownership conflict");
       }
+      if (checkoutData && !mappingData && !purchaseData) {
+        const createdAt = asDate(checkoutData.createdAt);
+        const expiresAt = checkoutData.expiresAt == null ?
+          createdAt + 24 * 60 * 60 * 1000 : asDate(checkoutData.expiresAt);
+        if (!Number.isFinite(createdAt) || !Number.isFinite(expiresAt) ||
+            occurredAt < createdAt || occurredAt > expiresAt) {
+          return {ignored: "expired_checkout_reference"};
+        }
+      }
       if (checkoutData) {
         if (checkoutData.used === true &&
-            (checkoutData.paddleTransactionId !== transactionId ||
-            checkoutData.paddleSubscriptionId !== subscriptionId)) {
+            (checkoutData.paddleSubscriptionId !== subscriptionId ||
+            (!mappingData && checkoutData.paddleTransactionId !== transactionId))) {
           throw new Error(
               "Paddle checkout reference already used for another purchase",
           );
@@ -272,10 +284,6 @@ function createPaddleWebhookProcessor({db, recordServerEvent, logger, prices}) {
       if (previous.paddleEnvironment === "live" && environment === "sandbox") {
         return {ignored: "live_subscription_exists"};
       }
-      const previousAt = Date.parse(previous.paddleLastEventOccurredAt || "");
-      const isOlder = previous.paddleEnvironment === environment &&
-        previous.paddleSubscriptionId === subscriptionId &&
-        Number.isFinite(previousAt) && previousAt > occurredAt;
       if (checkoutData && checkoutData.used !== true) {
         tx.update(checkoutRef, {used: true,
           usedAt: FieldValue.serverTimestamp(),
@@ -298,17 +306,6 @@ function createPaddleWebhookProcessor({db, recordServerEvent, logger, prices}) {
             eventName: "premium_purchase_completed", platform: "web", uid,
           });
         }
-      }
-      if (!isOlder && previous.paddleSubscriptionStatus !== "canceled" &&
-          previous.paddleSubscriptionStatus !== "paused") {
-        const paddle = {paddleEnvironment: environment,
-          paddleCustomerId: customerId,
-          paddleSubscriptionId: subscriptionId,
-          paddleTransactionId: transactionId,
-          paddleSubscriptionStatus: "active",
-          paddleUpdatedAt: FieldValue.serverTimestamp()};
-        tx.set(userRef, {...paddle, ...premiumFields(previous, true)},
-            {merge: true});
       }
       return {processed: true};
     });
@@ -347,11 +344,18 @@ function createPaddleWebhookProcessor({db, recordServerEvent, logger, prices}) {
           "Active Paddle subscription has no verified billing period end",
       );
     }
+    if (environment === "sandbox") return {ignored: "sandbox_entitlement"};
     return db.runTransaction(async (tx) => {
       const ev = await tx.get(eventRef(environment, event.eventId));
       if (!ev.exists || ev.data().leaseOwner !== owner ||
           ev.data().processingStatus !== "PROCESSING") {
         throw new Error("Paddle lease lost");
+      }
+      const currentMapping = await tx.get(mappingRef(subscriptionId));
+      if (!currentMapping.exists || currentMapping.data().uid !== uid ||
+          currentMapping.data().customerId !== customerId ||
+          currentMapping.data().environment !== mappedEnvironment) {
+        throw new Error("Paddle subscription mapping changed");
       }
       await assertAccountNotDeletingInTransaction(tx, uid, db);
       const ref = accessRef(uid);
@@ -360,23 +364,29 @@ function createPaddleWebhookProcessor({db, recordServerEvent, logger, prices}) {
       if (previous.paddleEnvironment === "live" && environment === "sandbox") {
         return {ignored: "live_subscription_exists"};
       }
-      if (previous.paddleSubscriptionId &&
-          previous.paddleSubscriptionId !== subscriptionId &&
-          previous.paddleEnvironment === environment) {
-        throw new Error("Paddle subscription identity conflict");
-      }
       const previousAt = Date.parse(previous.paddleLastEventOccurredAt || "");
+      const differentSubscription = previous.paddleSubscriptionId &&
+          previous.paddleSubscriptionId !== subscriptionId &&
+          previous.paddleEnvironment === environment;
+      if (differentSubscription &&
+          (currentStatus !== "active" ||
+           Date.parse(periodEnd || "") <= Date.now() ||
+           (previous.paddleSubscriptionStatus === "active" &&
+            Date.parse(previous.paddleCurrentPeriodEnd || "") > Date.now()) ||
+           !Number.isFinite(previousAt) || occurredAt <= previousAt)) {
+        return {ignored: "other_subscription"};
+      }
       if (Number.isFinite(previousAt) && previousAt > occurredAt &&
           previous.paddleEnvironment === environment) {
         return {ignored: "older_event"};
       }
       if (Number.isFinite(previousAt) && previousAt === occurredAt &&
-          previous.paddleLastWebhookEvent === "subscription.canceled" &&
-          event.eventType === "subscription.updated") {
+          previous.paddleSubscriptionStatus === "canceled" &&
+          currentStatus === "active") {
         return {ignored: "equal_time_update"};
       }
       const active = currentStatus === "active" &&
-        (!periodEnd || Date.parse(periodEnd) > Date.now());
+        Date.parse(periodEnd || "") > Date.now();
       tx.set(ref, {
         paddleEnvironment: environment, paddleSubscriptionId: subscriptionId,
         paddleCustomerId: customerId, paddleSubscriptionStatus: currentStatus,
@@ -411,6 +421,9 @@ function createPaddleWebhookProcessor({db, recordServerEvent, logger, prices}) {
       let result;
       if (event.eventType === "transaction.completed") {
         result = await processTransaction(event, environment, lease.owner);
+      } else if (event.eventType === "adjustment.created" ||
+          event.eventType === "adjustment.updated") {
+        result = await processRefund(event, environment, lease.owner);
       } else if (SUPPORTED_LIFECYCLE.has(event.eventType)) {
         result = await processLifecycle(event, environment, lease.owner);
       } else {
@@ -421,10 +434,8 @@ function createPaddleWebhookProcessor({db, recordServerEvent, logger, prices}) {
     } catch (error) {
       try {
         await finish(event, environment, lease.owner, "RETRYABLE");
-      } catch (releaseError) {
-        logger.error("Paddle webhook lease release failed",
-            {eventId: event.eventId,
-              message: releaseError.message});
+      } catch {
+        logger.error("Paddle webhook lease release failed");
       }
       throw error;
     }

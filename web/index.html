@@ -90,6 +90,25 @@
       box-shadow: 0 4px 12px rgba(59, 130, 246, 0.22);
     }
 
+    .filalog-withdrawal-link,
+    .filalog-cancellation-link {
+      display: inline-block;
+      margin: 14px 0 0;
+      padding: 10px 18px;
+      border: 1px solid #2563eb;
+      border-radius: 10px;
+      background: #eaf1ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .filalog-withdrawal-link:focus-visible,
+    .filalog-cancellation-link:focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 3px;
+    }
+
     .filalog-open-button:hover {
       background: #2563eb;
     }
@@ -278,6 +297,10 @@
         >
           FilaLog öffnen
         </button>
+        <div>
+          <a class="filalog-withdrawal-link" href="/withdrawal/" data-static-link>Vertrag widerrufen / Withdraw from contract</a>
+          <a class="filalog-cancellation-link" href="/cancellation/" data-static-link>Abonnement kündigen / Cancel subscription</a>
+        </div>
       </header>
 
       <section class="filalog-card">
@@ -365,11 +388,15 @@
   class="filalog-legal-nav"
   aria-label="Rechtliche Informationen"
 >
+  <a href="/imprint/" data-static-link>Impressum / Legal notice</a>
+  <a href="/consumer/" data-static-link>Verbraucherinformationen / Consumer information</a>
   <a href="/premium/" data-static-link>Premium &amp; Abonnement</a>
+  <a href="/cancellation/" data-static-link>Abonnement kündigen / Cancel subscription</a>
   <a href="/terms/" data-static-link>Nutzungsbedingungen</a>
   <a href="/privacy/" data-static-link>Datenschutz</a>
   <a href="/refund/" data-static-link>Rückerstattungsrichtlinie</a>
   <a href="/withdrawal/" data-static-link>Widerrufsbelehrung</a>
+  <a href="/delete-account/" data-static-link>Konto löschen / Delete account</a>
 </nav>
       </section>
 

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -12,7 +11,8 @@ import '../../services/monitoring_v2_service.dart';
 import '../services/auth_loading_service.dart';
 import '../services/auth_validator.dart';
 import '../services/guest_service.dart';
-import '../services/google_auth_service.dart';
+import '../services/google_account_sign_in.dart';
+import '../widgets/google_sign_in_button.dart';
 import 'auth_gate.dart';
 import 'forgot_password_page.dart';
 import 'verify_email_page.dart';
@@ -63,6 +63,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _login() async {
+    if (context.read<AuthLoadingService>().loading) return;
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -139,74 +140,16 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _signInWithGoogle() async {
-    final loadingService = context.read<AuthLoadingService>();
-
-    try {
-      loadingService.startLoading();
-
-      if (kIsWeb) {
-        await FirebaseAuth.instance.setPersistence(Persistence.LOCAL);
-
-        final googleProvider = GoogleAuthProvider();
-
-        await FirebaseAuth.instance.signInWithPopup(googleProvider);
-      } else {
-        await GoogleAuthService.initialize();
-
-        final googleUser = await GoogleSignIn.instance.authenticate();
-
-        final googleAuth = googleUser.authentication;
-
-        final credential = GoogleAuthProvider.credential(
-          idToken: googleAuth.idToken,
-        );
-
-        await FirebaseAuth.instance.signInWithCredential(credential);
-      }
-
-      await GuestService.disableGuestMode();
-
-      if (FirebaseAuth.instance.currentUser != null) {
-        _trackMonitoringEvent('login_completed');
-      }
-
-      if (!mounted) {
-        return;
-      }
-
+  Future<void> _signInWithGoogle() => const GoogleAccountSignIn().run(
+    context,
+    onAuthenticated: () => _trackMonitoringEvent('login_completed'),
+    onContinue: () {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const AuthGate()),
         (route) => false,
       );
-    } on GoogleSignInException catch (e) {
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message ?? e.code)));
-    } catch (e) {
-      if (!mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
-    } finally {
-      loadingService.stopLoading();
-    }
-  }
+    },
+  );
 
   void _changeLanguage(String languageCode) {
     context.read<AppState>().setLocale(Locale(languageCode));
@@ -391,20 +334,10 @@ class _LoginPageState extends State<LoginPage> {
                           ],
                         ),
                         const SizedBox(height: 24),
-                        OutlinedButton.icon(
+                        GoogleSignInButton(
                           onPressed: loadingService.loading
                               ? null
                               : _signInWithGoogle,
-                          icon: loadingService.loading
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.g_mobiledata, size: 28),
-                          label: Text(l10n.continueWithGoogle),
                         ),
                       ],
                     ),

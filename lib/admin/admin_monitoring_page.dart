@@ -2,7 +2,9 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations_de.dart';
 import 'widgets/admin_monitoring_v2_section.dart';
+import 'models/monitoring_overview.dart';
 
 /// Admin overview for aggregate monitoring only.
 /// Authorization is enforced by the Firebase callable on the server.
@@ -19,7 +21,7 @@ class _AdminMonitoringPageState extends State<AdminMonitoringPage> {
   );
 
   bool _loading = true;
-  Map<String, dynamic>? _data;
+  MonitoringOverview? _data;
   String? _error;
 
   @override
@@ -35,34 +37,36 @@ class _AdminMonitoringPageState extends State<AdminMonitoringPage> {
       _error = null;
     });
 
-    Map<String, dynamic>? nextData;
+    MonitoringOverview? nextData;
     String? nextError;
 
     if (FirebaseAuth.instance.currentUser == null) {
-      nextError = 'Bitte mit dem Administratorkonto anmelden.';
+      nextError = 'error0';
     } else {
       try {
         final result = await _functions
             .httpsCallable('monitoringV2GetOverview')
             .call();
         if (result.data is Map) {
-          nextData = Map<String, dynamic>.from(result.data as Map);
+          nextData = MonitoringOverview.fromResponse(result.data);
         } else {
-          nextError = 'Die Statistikdaten konnten nicht gelesen werden.';
+          nextError = 'error1';
         }
+      } on FormatException {
+        nextError = 'error1';
       } on FirebaseFunctionsException catch (error) {
         if (error.code == 'permission-denied' ||
             error.code == 'unauthenticated') {
-          nextError = 'Kein Zugriff auf die Administratorstatistik.';
+          nextError = 'error2';
         } else if (error.code == 'not-found') {
-          nextError = 'Die Statistikfunktion ist noch nicht bereitgestellt.';
+          nextError = 'error3';
         } else if (error.code == 'failed-precondition') {
-          nextError = 'Das Monitoring ist derzeit nicht freigeschaltet.';
+          nextError = 'error4';
         } else {
-          nextError = 'Die Statistik ist derzeit nicht erreichbar.';
+          nextError = 'error5';
         }
       } catch (_) {
-        nextError = 'Die Statistik ist derzeit nicht erreichbar.';
+        nextError = 'error5';
       }
     }
 
@@ -76,13 +80,23 @@ class _AdminMonitoringPageState extends State<AdminMonitoringPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizationsDe();
+    final error = switch (_error) {
+      'error0' => l10n.monitoringV2Error0,
+      'error1' => l10n.monitoringV2Error1,
+      'error2' => l10n.monitoringV2Error2,
+      'error3' => l10n.monitoringV2Error3,
+      'error4' => l10n.monitoringV2Error4,
+      'error5' => l10n.monitoringV2Error5,
+      _ => null,
+    };
     return Scaffold(
       appBar: AppBar(
         title: const Text('FilaLog Monitoring'),
         actions: <Widget>[
           IconButton(
             onPressed: _loading ? null : _load,
-            tooltip: 'Aktualisieren',
+            tooltip: l10n.monitoringV2Refresh,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -100,7 +114,7 @@ class _AdminMonitoringPageState extends State<AdminMonitoringPage> {
                       constraints: const BoxConstraints(maxWidth: 1200),
                       child: AdminMonitoringV2Section(
                         data: _data,
-                        error: _error,
+                        error: error,
                       ),
                     ),
                   ),

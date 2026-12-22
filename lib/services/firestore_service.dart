@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 
 import '../models/filament.dart';
 import '../models/print_job.dart';
+import 'premium_entitlement.dart';
+import 'timed_access_watch.dart';
 
 class FirestoreService {
   FirestoreService._();
@@ -36,15 +38,17 @@ class FirestoreService {
     if (!snapshot.exists) return null;
     final data = snapshot.data();
     if (data == null) return null;
+    return _parseAccessStatus(data);
+  }
+
+  static UserAccessStatus _parseAccessStatus(Map<String, dynamic> data) {
     final trialStartValue = data['trialStart'];
-    DateTime? trialStart;
-    if (trialStartValue is String) {
-      trialStart = DateTime.tryParse(trialStartValue);
-    }
     return UserAccessStatus(
-      trialStart: trialStart,
+      trialStart: trialStartValue is String
+          ? DateTime.tryParse(trialStartValue)
+          : null,
       trialUsed: data['trialUsed'] == true,
-      premiumActive: data['premiumActive'] == true,
+      premiumActive: PremiumEntitlement.isActive(data, DateTime.now()),
       manualPremium: data['manualPremium'] == true,
     );
   }
@@ -52,22 +56,19 @@ class FirestoreService {
   static Stream<UserAccessStatus?> watchUserAccessStatus() {
     final reference = _dataReference;
     if (reference == null) return Stream<UserAccessStatus?>.value(null);
-    return reference.snapshots().map((snapshot) {
-      if (!snapshot.exists) return null;
-      final data = snapshot.data();
-      if (data == null) return null;
-      final trialStartValue = data['trialStart'];
-      DateTime? trialStart;
-      if (trialStartValue is String) {
-        trialStart = DateTime.tryParse(trialStartValue);
-      }
-      return UserAccessStatus(
-        trialStart: trialStart,
-        trialUsed: data['trialUsed'] == true,
-        premiumActive: data['premiumActive'] == true,
-        manualPremium: data['manualPremium'] == true,
-      );
-    });
+    return watchTimedValue(
+      source: reference.snapshots(),
+      evaluate: (snapshot) {
+        final data = snapshot.data();
+        return snapshot.exists && data != null ? _parseAccessStatus(data) : null;
+      },
+      equals: (UserAccessStatus? a, UserAccessStatus? b) =>
+          (a == null) == (b == null) &&
+          a?.trialStart == b?.trialStart &&
+          a?.trialUsed == b?.trialUsed &&
+          a?.premiumActive == b?.premiumActive &&
+          a?.manualPremium == b?.manualPremium,
+    );
   }
 
   static Future<void> saveTrialStart(DateTime trialStart) async {

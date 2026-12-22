@@ -3,14 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta
-    name="description"
-    content="FilaLog Premium – 7 Tage kostenlos testen. Premium-Jahresabonnement für die Web-Version für 19,99 € pro Jahr."
-  >
-
+  <meta name="description" content="FilaLog Premium – Informationen zum kostenlosen 7-Tage-Test, Tarifen, Kauf und Abonnement.">
   <title>Premium &amp; Abonnement / Premium &amp; Subscription – FilaLog</title>
-
   <style>
     body {
       margin: 0;
@@ -100,89 +94,79 @@
       margin-bottom: 10px;
     }
 
-    .english {
-      display: none;
+    [hidden] {
+      display: none !important;
+    }
+
+    .language-switcher button[aria-pressed="true"] {
+      border-color: #1666c5;
+      font-weight: bold;
     }
   </style>
 </head>
-
 <body>
   <main>
     <div class="language-switcher">
-      <button type="button" onclick="showLanguage('de')">
-        Deutsch
-      </button>
-
-      <button type="button" onclick="showLanguage('en')">
-        English
-      </button>
+      <button id="language-de" type="button" lang="de" aria-pressed="true" onclick="showLanguage('de')">Deutsch</button>
+      <button id="language-en" type="button" lang="en" aria-pressed="false" onclick="showLanguage('en')">English</button>
     </div>
 
-    <section id="content-de" class="german">
+    <section id="content-de" lang="de">
       <h1>Premium &amp; Abonnement</h1>
+      <p class="updated">Stand: 17.12.2026</p>
 
-      <p class="updated">
-        Stand: August 2026
-      </p>
+      <h2>Premium und Testphase</h2>
+      <h3>Leistungsumfang</h3>
+      <p>FilaLog unterstützt dich bei der Filament- und Spulenverwaltung, der Bestandsauswertung, der Druckkostenberechnung und der Dokumentation von Druckaufträgen. Mit einem registrierten FilaLog-Konto kannst du deine Bestandsdaten zwischen den unterstützten Plattformen synchronisieren. Premium berechtigt zur weiteren regulären Nutzung von FilaLog entsprechend dem vereinbarten Leistungsumfang.</p>
+      <h3>Kostenloser 7-Tage-Test</h3>
+      <p>Neue berechtigte Nutzer können FilaLog sieben Tage kostenlos testen, auch ohne Registrierung im Gastmodus. Eine zuvor genutzte Testphase kann bei der Registrierung berücksichtigt werden. Der FilaLog-Test ist kein kostenpflichtiges Abonnement und wandelt sich nicht automatisch in ein solches um.</p>
+      <h3>Nutzung nach der Testphase</h3>
+      <p>Wenn dein kostenloser Testzeitraum abgelaufen ist, ist für die weitere reguläre Nutzung eine gültige Premium- oder sonstige Nutzungsberechtigung erforderlich. Ein kostenpflichtiges Abonnement entsteht erst durch einen gesonderten bestätigten Kauf.</p>
 
-      <h2>Premium-Mitgliedschaft</h2>
-
-      <h3>Premium</h3>
-      <p>
-        FilaLog kann sieben Tage kostenlos getestet werden.
-        Danach ist eine Premium-Mitgliedschaft erforderlich,
-        um die App weiterhin zu nutzen.
-      </p>
-
-      <h2>Testzeitraum</h2>
-
-      <h3>7-Tage-Test</h3>
-      <p>
-        Neue Nutzer können FilaLog sieben Tage kostenlos testen.
-        Während des sieben Tage dauernden Testzeitraums stehen
-        alle Funktionen ohne Einschränkungen zur Verfügung.
-      </p>
-
-      <h3>Nach dem Testzeitraum</h3>
-      <p>
-        Nach Ablauf des Testzeitraums ist eine Premium-Mitgliedschaft
-        erforderlich, um FilaLog weiterhin zu nutzen.
-      </p>
-
+      <h2>Tarife und Abrechnung</h2>
       <div class="price-card">
-        <h2>FilaLog Premium – Web</h2>
-        <p class="price">19,99 € pro Jahr</p>
-        <p>
-          Für die Web-Version wird FilaLog Premium als
-          Jahresabonnement angeboten.
-        </p>
+        <h3>Web-Version über Paddle</h3>
+        <p>Vorgesehener Preis in Deutschland: 19,99 € pro Jahr, rechnerisch etwa 1,67 € pro Monat. Der Jahresbetrag wird als Jahreszahlung abgerechnet; der rechnerische Monatsbetrag ist kein eigener monatlicher Tarif für die Web-Version.</p>
       </div>
+      <div class="price-card">
+        <h3>Android über Google Play</h3>
+        <p>Vorgesehene Preise in Deutschland: 2,49 € pro Monat oder 19,99 € pro Jahr (rechnerisch etwa 1,67 € pro Monat bei Jahreszahlung). Je nach Land, Währung oder Angebot können die tatsächlich verfügbaren Tarife und Preise abweichen.</p>
+      </div>
+      <h3>Gesamtpreis und Zahlungsmittel</h3>
+      <p>Prüfe vor dem Kauf den tatsächlich angezeigten Gesamtpreis einschließlich anfallender Steuern, die Abrechnungsperiode, die Zahlungsmittel und die Kaufbedingungen des Verkäufers. Bei einem wiederkehrenden Tarif fallen die vereinbarten Kosten je Abrechnungsperiode an, solange das Abonnement besteht.</p>
 
-      <h2>Zahlungsabwicklung</h2>
-      <p>
-        Für die Web-Version werden Zahlungen über Paddle abgewickelt.
-        Auf Android werden Zahlungen über Google Play abgewickelt.
-      </p>
+      <h2>Kauf und Freischaltung</h2>
+      <h3>Verkäufer und Kaufweg</h3>
+      <p>Beim Web-Kauf verkauft Paddle den Zugang als Wiederverkäufer (Merchant of Record). Android-Käufe über das Abrechnungssystem von Google Play richten sich nach den Google-Play-Bedingungen. Im Europäischen Wirtschaftsraum ist dabei Google Commerce Limited der Kaufvertragspartner. FilaLog bleibt Anbieter der Anwendung. Die maßgeblichen Verkäufer- und Kaufangaben findest du in deinen Kaufunterlagen.</p>
+      <h3>Zuordnung zum FilaLog-Konto</h3>
+      <p>Melde dich vor dem Kauf mit dem FilaLog-Konto an, dem Premium zugeordnet werden soll. Die Freischaltung erfolgt nach Prüfung der Kauf- und Abonnementdaten. Die dem Konto zugeordnete Berechtigung wird beim Zugriff über die unterstützten Plattformen berücksichtigt. Bei einer fehlenden Freischaltung wende dich bitte mit der Bestell-ID oder dem Kaufbeleg an den Support. Sende keine vollständigen Zahlungsdaten.</p>
+      <h3>Bestehende Käufe und Kaufbelege</h3>
+      <p>Wenn bereits ein gültiges Google-Play-Abonnement vorhanden ist, kannst du in der Android-App die Funktion „Käufe wiederherstellen“ nutzen. Verwende dabei das betreffende Google-Play-Konto und das zugehörige FilaLog-Konto. Web-Abonnements werden anhand ihrer Zuordnung zum FilaLog-Konto geprüft. Bewahre die Kaufbestätigung des Verkäufers auf und kaufe nicht erneut, nur weil die Freischaltung verzögert ist. Bei Zuordnungsproblemen oder nach einer Kontolöschung hilft dir der Support bei der Klärung.</p>
 
-      <h2>Plattformen</h2>
-      <p>
-        Für die Web-Version kann Premium über die offizielle
-        FilaLog-Website mit Paddle erworben werden. Auf Android
-        wird Premium über Google Play erworben.
-      </p>
+      <h2>Laufzeit und Verlängerung</h2>
+      <h3>Abrechnungszeitraum und automatische Verlängerung</h3>
+      <p>Je nach Tarif wird Premium monatlich oder jährlich abgerechnet. Ein Abonnement kann sich automatisch kostenpflichtig verlängern, wenn es nicht beendet wurde. Die tatsächliche Laufzeit, der Verlängerungszeitpunkt und die Bedingungen richten sich nach dem Kaufvertrag und dem anwendbaren Recht. Zwingende gesetzliche Rechte, insbesondere gegebenenfalls das Recht auf Beendigung mit kürzerer Frist nach Ablauf einer Erstlaufzeit, bleiben bestehen.</p>
+      <h3>Ausbleibende Zahlung und Ablauf</h3>
+      <p>Bei Zahlungsproblemen, einem abgelaufenen Abonnement oder einer wirksamen Vertragsbeendigung kann sich die Nutzungsberechtigung entsprechend dem tatsächlichen Abonnementstatus ändern. Prüfe bei Zahlungsproblemen die Informationen des Verkäufers. Soweit noch eine gültige Berechtigung besteht, soll diese berücksichtigt werden. Die Information über Änderungen der Preise und Vertragsbedingungen richtet sich nach den anwendbaren gesetzlichen und vertraglichen Vorgaben.</p>
 
-      <h2>Abonnementzeiträume</h2>
-      <p>
-        Für die Web-Version wird Premium als Jahresabonnement für
-        19,99 € pro Jahr angeboten. Auf Android sind Monats- und
-        Jahresabonnements über Google Play verfügbar.
-      </p>
+      <h2>Kündigung und Abonnementverwaltung</h2>
+      <h3>Abonnement beenden</h3>
+      <p>Web-Abonnements verwaltest du über Paddle, Android-Abonnements über die Google-Play-Abonnementverwaltung. Eine reguläre Kündigung über den Verkäufer verhindert in der Regel weitere automatische Verlängerungen. Der Zugriff bleibt bei einer Kündigung zum Ende des bezahlten Zeitraums bis zu dessen Ablauf bestehen, soweit die Nutzungsberechtigung gültig ist. Gesetzlich vorgesehene frühere Beendigungszeitpunkte bleiben unberührt.</p>
+      <h3>Besondere Kündigungsmöglichkeit bei Google Play</h3>
+      <p>Google Play bietet berechtigten Nutzern in Deutschland nach Ablauf der ursprünglichen Abonnementlaufzeit bei Abrechnungszeiträumen von mehr als einem Monat für ab dem 1. März 2022 abgeschlossene Abonnements eine Möglichkeit zur sofortigen Kündigung mit anteiliger Erstattung an. Prüfe diese Option in der Google-Play-Abonnementverwaltung und den dortigen Erstattungsinformationen. Bei einer sofortigen Beendigung endet die zugehörige Nutzungsberechtigung. Gesetzliche Ansprüche bleiben unberührt.</p>
+      <h3>Frühere Vertragsbeendigung bei Paddle</h3>
+      <p>Wenn du über Paddle ein Abonnement abgeschlossen hast und eine frühere Vertragsbeendigung oder eine mögliche anteilige Erstattung beanspruchen möchtest, kannst du dich an den Paddle-Käufersupport wenden. Bei Unterstützung zur Zuordnung deines Abonnements hilft dir auch der FilaLog-Support. Gesetzliche Beendigungs- und Erstattungsrechte bleiben unberührt.</p>
+      <h3>Kontolöschung und Deinstallation</h3>
+      <p>Die Löschung deines FilaLog-Kontos sowie die Deinstallation der App kündigen ein bestehendes Abonnement nicht automatisch. Verhindere weitere kostenpflichtige Verlängerungen durch eine separate Kündigung beim Verkäufer. Dein Recht, das FilaLog-Konto zu löschen, wird dadurch nicht eingeschränkt.</p>
+      <p><a href="/cancellation/?lang=de">Abonnement kündigen</a></p>
 
-      <h2>Kündigung</h2>
-      <p>
-        Die Mitgliedschaft kann jederzeit zum Ende des laufenden
-        Abonnementzeitraums gekündigt werden.
-      </p>
+      <h2>Verbraucherrechte und Hilfe</h2>
+      <h3>Widerruf und Rückerstattungen</h3>
+      <p>Widerruf, Kündigung und Rückerstattung sind unterschiedliche Vorgänge. Eine Kündigung führt nicht in jedem Fall automatisch zu einer Rückerstattung. Maßgeblich sind die gesetzlichen Ansprüche und die zusätzlichen Erstattungsverfahren des Verkäufers. Weitere Informationen findest du in der Widerrufsbelehrung und den Rückerstattungsinformationen. Deine gesetzlichen Rechte bleiben unberührt.</p>
+      <h3>Digitale Leistungen und Aktualisierungen</h3>
+      <p>Die gesetzlichen Verbraucherrechte bei digitalen Produkten, insbesondere bei Mängeln, unterbliebener Bereitstellung und erforderlichen Aktualisierungen einschließlich Sicherheitsaktualisierungen, bleiben bestehen. Änderungen einer dauerhaft bereitgestellten digitalen Leistung richten sich nach den gesetzlichen Voraussetzungen und den anwendbaren Vertragsbedingungen.</p>
+      <h3>Kontakt bei Fragen zum Abonnement</h3>
+      <p>Für Fragen zu Zahlungen, Rechnungen, Kündigungen und Erstattungen wende dich an den Verkäufer. Paddle-Käufersupport: help@paddle.com oder paddle.net. Google-Play-Hilfe: support.google.com/googleplay. Bei Fragen zu FilaLog, zur Freischaltung und zur Kontozuordnung kannst du dich an support@filalog.de wenden.</p>
 
       <nav aria-label="Rechtliche Informationen">
         <a href="/">FilaLog</a>
@@ -193,71 +177,62 @@
       </nav>
     </section>
 
-    <section id="content-en" class="english">
+    <section id="content-en" lang="en" hidden>
       <h1>Premium &amp; Subscription</h1>
+      <p class="updated">Last updated: 17.12.2026</p>
 
-      <p class="updated">
-        Last updated: August 2026
-      </p>
+      <h2>Premium and trial</h2>
+      <h3>Service features</h3>
+      <p>FilaLog helps you manage filaments and spools, analyse inventory, calculate print costs and document print jobs. With a registered FilaLog account, you can synchronise inventory data across the supported platforms. Premium entitles you to continue regular use of FilaLog within the agreed service features.</p>
+      <h3>Free seven-day trial</h3>
+      <p>Eligible new users can try FilaLog free of charge for seven days, including in guest mode without registering. A trial used previously may be taken into account upon registration. The FilaLog trial is not a paid subscription and does not automatically convert into one.</p>
+      <h3>Use after the trial</h3>
+      <p>Once your free trial has ended, a valid Premium or other access entitlement is required for continued regular use. A paid subscription starts only through a separate confirmed purchase.</p>
 
-      <h2>Premium Membership</h2>
-
-      <h3>Premium</h3>
-      <p>
-        FilaLog can be tested free of charge for seven days.
-        After that, a Premium membership is required to continue
-        using the app.
-      </p>
-
-      <h2>Trial Period</h2>
-
-      <h3>7-Day Trial</h3>
-      <p>
-        New users can test FilaLog free of charge for seven days.
-        All features are available without restrictions during
-        the seven-day trial period.
-      </p>
-
-      <h3>After the Trial</h3>
-      <p>
-        After the trial period ends, a Premium membership is
-        required to continue using FilaLog.
-      </p>
-
+      <h2>Plans and billing</h2>
       <div class="price-card">
-        <h2>FilaLog Premium – Web</h2>
-        <p class="price">€19.99 per year</p>
-        <p>
-          For the web version, FilaLog Premium is offered as
-          an annual subscription.
-        </p>
+        <h3>Web version through Paddle</h3>
+        <p>Indicative price in Germany: €19.99 per year, equivalent to about €1.67 per month. The annual amount is billed annually; the monthly equivalent is not a separate monthly web plan.</p>
       </div>
+      <div class="price-card">
+        <h3>Android through Google Play</h3>
+        <p>Indicative prices in Germany: €2.49 per month or €19.99 per year (equivalent to about €1.67 per month with annual billing). Actual plans and prices may differ by country, currency or offer.</p>
+      </div>
+      <h3>Total price and payment methods</h3>
+      <p>Before purchasing, check the actual displayed total including applicable taxes, the billing period, the available payment methods and the seller’s purchase terms. With a recurring plan, the agreed charges apply to each billing period while the subscription continues.</p>
 
-      <h2>Payment Processing</h2>
-      <p>
-        For the web version, payments are processed through Paddle.
-        On Android, payments are processed through Google Play.
-      </p>
+      <h2>Purchase and activation</h2>
+      <h3>Seller and purchasing channel</h3>
+      <p>For web purchases, Paddle sells access as a reseller (merchant of record). Android purchases through Google Play billing are governed by the Google Play terms. In the European Economic Area, Google Commerce Limited is the contracting party for such purchases. FilaLog remains the app provider. See your purchase documents for the applicable seller and purchase details.</p>
+      <h3>Linking to your FilaLog account</h3>
+      <p>Before purchasing, sign in with the FilaLog account to which Premium should be linked. Access is activated after verification of the purchase and subscription data. The entitlement linked to the account is taken into account when accessing FilaLog on supported platforms. If access is not activated, contact support with the order ID or purchase receipt. Do not send full payment details.</p>
+      <h3>Existing purchases and receipts</h3>
+      <p>If you already have a valid Google Play subscription, you can use the Restore purchases feature in the Android app. Use the relevant Google Play account and the associated FilaLog account. Web subscriptions are verified based on their link to the FilaLog account. Keep the seller’s purchase confirmation and do not buy again simply because activation is delayed. Contact support if there is an account-linking issue or your account has been deleted.</p>
 
-      <h2>Platforms</h2>
-      <p>
-        For the web version, Premium can be purchased through the
-        official FilaLog website using Paddle. On Android, Premium
-        is purchased through Google Play.
-      </p>
+      <h2>Duration and renewal</h2>
+      <h3>Billing period and automatic renewal</h3>
+      <p>Depending on the plan, Premium is billed monthly or annually. A subscription may renew automatically for a charge unless it has been terminated. Actual duration, renewal timing and conditions are governed by the purchase contract and applicable law. Mandatory statutory rights, including any applicable right to terminate with shorter notice after an initial term, remain unaffected.</p>
+      <h3>Payment issues and expiry</h3>
+      <p>If a payment fails, a subscription expires or the contract is effectively terminated, the access entitlement may change according to the actual subscription status. If payment issues occur, check the seller’s information. A remaining valid entitlement is to be taken into account. Notifications about changes to prices or terms are governed by applicable statutory and contractual requirements.</p>
 
-      <h2>Subscription Periods</h2>
-      <p>
-        For the web version, Premium is offered as an annual
-        subscription for €19.99 per year. On Android, monthly and
-        annual subscriptions are available through Google Play.
-      </p>
+      <h2>Cancellation and subscription management</h2>
+      <h3>Ending your subscription</h3>
+      <p>Manage web subscriptions through Paddle and Android subscriptions through Google Play subscription management. An ordinary cancellation through the seller generally prevents further automatic renewals. When a cancellation takes effect at the end of the paid period, access continues until that point as long as the entitlement remains valid. Earlier termination dates available under applicable law remain unaffected.</p>
+      <h3>Special Google Play cancellation option</h3>
+      <p>Google Play offers eligible users in Germany an immediate cancellation option with a partial refund after the original subscription term for subscriptions purchased on or after 1 March 2022 with billing periods longer than one month. Check this option in Google Play subscription management and its refund information. Immediate termination ends the entitlement associated with that subscription. Statutory rights remain unaffected.</p>
+      <h3>Earlier termination through Paddle</h3>
+      <p>If you purchased a subscription through Paddle and wish to assert a right to earlier termination or a possible partial refund, you can contact Paddle buyer support. FilaLog support can also help with identifying your subscription. Statutory termination and refund rights remain unaffected.</p>
+      <h3>Account deletion and uninstalling</h3>
+      <p>Deleting your FilaLog account or uninstalling the app does not automatically cancel an existing subscription. Prevent further paid renewals by cancelling separately with the seller. This does not restrict your right to delete your FilaLog account.</p>
+      <p><a href="/cancellation/?lang=en">Cancel subscription</a></p>
 
-      <h2>Cancellation</h2>
-      <p>
-        The membership can be cancelled at any time effective at
-        the end of the current subscription period.
-      </p>
+      <h2>Consumer rights and help</h2>
+      <h3>Withdrawal and refunds</h3>
+      <p>Withdrawal, cancellation and refunds are different processes. Cancellation does not automatically result in a refund in every case. Statutory rights and the seller’s additional refund procedures apply. Further information is available in the withdrawal notice and refund information. Your statutory rights remain unaffected.</p>
+      <h3>Digital services and updates</h3>
+      <p>Statutory consumer rights for digital products remain in place, including rights relating to defects, failure to supply and required updates including security updates. Changes to a continuously supplied digital service are governed by statutory requirements and applicable contractual terms.</p>
+      <h3>Subscription support</h3>
+      <p>Contact the seller for questions about payments, invoices, cancellation and refunds. Paddle buyer support: help@paddle.com or paddle.net. Google Play Help: support.google.com/googleplay. For questions about FilaLog, activation and account linking, contact support@filalog.de.</p>
 
       <nav aria-label="Legal information">
         <a href="/">FilaLog</a>
@@ -268,33 +243,40 @@
       </nav>
     </section>
   </main>
-
   <script>
-    function showLanguage(language) {
-      const german = document.getElementById('content-de');
-      const english = document.getElementById('content-en');
-
-      if (language === 'en') {
-        german.style.display = 'none';
-        english.style.display = 'block';
-        document.documentElement.lang = 'en';
-        localStorage.setItem('filalog-language', 'en');
-      } else {
-        german.style.display = 'block';
-        english.style.display = 'none';
-        document.documentElement.lang = 'de';
-        localStorage.setItem('filalog-language', 'de');
+    function showLanguage(language, remember = true) {
+      const current = language === 'en' ? 'en' : 'de';
+      document.getElementById('content-de').hidden = current !== 'de';
+      document.getElementById('content-en').hidden = current !== 'en';
+      document.documentElement.lang = current;
+      document.getElementById('language-de').setAttribute('aria-pressed', String(current === 'de'));
+      document.getElementById('language-en').setAttribute('aria-pressed', String(current === 'en'));
+      if (remember) {
+        try {
+          localStorage.setItem('filalog-language', current);
+        } catch (_) {
+          // The page remains readable even when browser storage is blocked.
+        }
       }
     }
 
-    const savedLanguage = localStorage.getItem('filalog-language');
+    const requestedLanguage = new URLSearchParams(location.search).get('lang');
+    let savedLanguage;
+    try {
+      savedLanguage = localStorage.getItem('filalog-language');
+    } catch (_) {
+      // Use browser language when storage is not available.
+    }
     const browserLanguage =
-      navigator.language &&
-      navigator.language.toLowerCase().startsWith('de')
+      navigator.language && navigator.language.toLowerCase().startsWith('de')
         ? 'de'
         : 'en';
-
-    showLanguage(savedLanguage || browserLanguage);
+    const isLanguage = (value) => value === 'de' || value === 'en';
+    showLanguage(
+      isLanguage(requestedLanguage) ? requestedLanguage
+        : isLanguage(savedLanguage) ? savedLanguage : browserLanguage,
+      false
+    );
   </script>
 </body>
 </html>

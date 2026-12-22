@@ -2,11 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/firestore_service.dart';
 import '../../services/monitoring_v2_service.dart';
+import '../../services/optional_monitoring_event.dart';
+import '../services/auth_loading_service.dart';
 import '../services/auth_validator.dart';
+import '../services/google_account_sign_in.dart';
+import '../widgets/google_sign_in_button.dart';
+import 'auth_gate.dart';
 import '../services/guest_service.dart';
 import 'verify_email_page.dart';
 
@@ -44,21 +50,22 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Future<void> _register() async {
+    final loadingService = context.read<AuthLoadingService>();
+    if (loadingService.loading) return;
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
     final l10n = AppLocalizations.of(context)!;
 
+    loadingService.startLoading();
     try {
       /// Vor der Registrierung prüfen wir, ob bereits
       /// ein Gasttest gestartet wurde und speichern
       /// gegebenenfalls dessen ursprünglichen Startzeitpunkt.
-      final hasUsedGuestTrial =
-          await GuestService.hasUsedTrial();
+      final hasUsedGuestTrial = await GuestService.hasUsedTrial();
 
-      final guestTrialStart =
-          await GuestService.getGuestStartDate();
+      final guestTrialStart = await GuestService.getGuestStartDate();
 
       unawaited(_monitoringV2.trackEvent('registration_attempted'));
 
@@ -67,7 +74,6 @@ class _RegisterPageState extends State<RegisterPage> {
         password: _passwordController.text.trim(),
       );
 
-
       /// ================= TESTSTATUS =================
       ///
       /// Ehemaliger Gastnutzer:
@@ -75,28 +81,23 @@ class _RegisterPageState extends State<RegisterPage> {
       ///
       /// Neuer Nutzer:
       /// Die 7-Tage-Testphase startet jetzt.
-      final trialStart =
-          hasUsedGuestTrial && guestTrialStart != null
-              ? guestTrialStart
-              : DateTime.now();
+      final trialStart = hasUsedGuestTrial && guestTrialStart != null
+          ? guestTrialStart
+          : DateTime.now();
 
-      await FirestoreService.saveTrialStart(
-        trialStart,
-      );
+      await FirestoreService.saveTrialStart(trialStart);
 
-      await FirebaseAuth.instance.currentUser
-          ?.sendEmailVerification();
+      await FirebaseAuth.instance.currentUser?.sendEmailVerification();
 
       if (!mounted) {
         return;
       }
 
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const VerifyEmailPage(),
-        ),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const VerifyEmailPage()));
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       String message = l10n.registrationFailed;
 
       if (e.code == 'email-already-in-use') {
@@ -111,23 +112,33 @@ class _RegisterPageState extends State<RegisterPage> {
         message = l10n.invalidEmail;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      loadingService.stopLoading();
     }
   }
+
+  Future<void> _signInWithGoogle() => const GoogleAccountSignIn().run(
+    context,
+    onAuthenticated: () => trackOptionalMonitoringEvent('login_completed'),
+    onContinue: () {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const AuthGate()),
+        (route) => false,
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loadingService = context.watch<AuthLoadingService>();
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.registerAppBarTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.registerAppBarTitle)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -171,20 +182,13 @@ class _RegisterPageState extends State<RegisterPage> {
                       textInputAction: TextInputAction.next,
                       onFieldSubmitted: (_) =>
                           FocusScope.of(context).nextFocus(),
-                      autofillHints: const [
-                        AutofillHints.email,
-                      ],
+                      autofillHints: const [AutofillHints.email],
                       decoration: InputDecoration(
                         labelText: l10n.email,
-                        prefixIcon: const Icon(
-                          Icons.email_outlined,
-                        ),
+                        prefixIcon: const Icon(Icons.email_outlined),
                       ),
                       validator: (value) =>
-                          AuthValidator.validateEmail(
-                        context,
-                        value,
-                      ),
+                          AuthValidator.validateEmail(context, value),
                     ),
 
                     const SizedBox(height: 20),
@@ -195,14 +199,10 @@ class _RegisterPageState extends State<RegisterPage> {
                       textInputAction: TextInputAction.next,
                       onFieldSubmitted: (_) =>
                           FocusScope.of(context).nextFocus(),
-                      autofillHints: const [
-                        AutofillHints.newPassword,
-                      ],
+                      autofillHints: const [AutofillHints.newPassword],
                       decoration: InputDecoration(
                         labelText: l10n.password,
-                        prefixIcon: const Icon(
-                          Icons.lock_outline,
-                        ),
+                        prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword
@@ -211,17 +211,13 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                           onPressed: () {
                             setState(() {
-                              _obscurePassword =
-                                  !_obscurePassword;
+                              _obscurePassword = !_obscurePassword;
                             });
                           },
                         ),
                       ),
                       validator: (value) =>
-                          AuthValidator.validatePassword(
-                        context,
-                        value,
-                      ),
+                          AuthValidator.validatePassword(context, value),
                     ),
 
                     const SizedBox(height: 20),
@@ -233,9 +229,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       onFieldSubmitted: (_) => _register(),
                       decoration: InputDecoration(
                         labelText: l10n.repeatPassword,
-                        prefixIcon: const Icon(
-                          Icons.lock_reset,
-                        ),
+                        prefixIcon: const Icon(Icons.lock_reset),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscureRepeatPassword
@@ -244,69 +238,59 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                           onPressed: () {
                             setState(() {
-                              _obscureRepeatPassword =
-                                  !_obscureRepeatPassword;
+                              _obscureRepeatPassword = !_obscureRepeatPassword;
                             });
                           },
                         ),
                       ),
                       validator: (value) =>
                           AuthValidator.validateConfirmPassword(
-                        context,
-                        _passwordController.text,
-                        value,
-                      ),
+                            context,
+                            _passwordController.text,
+                            value,
+                          ),
                     ),
 
                     const SizedBox(height: 28),
 
                     Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         FilledButton.icon(
-                          onPressed: _register,
-                          icon: const Icon(
-                            Icons.person_add_alt_1,
-                          ),
-                          label: Text(
-                            l10n.registerButton,
-                          ),
+                          onPressed: loadingService.loading ? null : _register,
+                          icon: loadingService.loading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.person_add_alt_1),
+                          label: Text(l10n.registerButton),
                         ),
 
                         const SizedBox(height: 24),
 
                         Row(
                           children: [
-                            const Expanded(
-                              child: Divider(),
-                            ),
+                            const Expanded(child: Divider()),
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                               ),
-                              child: Text(
-                                l10n.or,
-                              ),
+                              child: Text(l10n.or),
                             ),
-                            const Expanded(
-                              child: Divider(),
-                            ),
+                            const Expanded(child: Divider()),
                           ],
                         ),
 
                         const SizedBox(height: 24),
 
-                        OutlinedButton.icon(
-                          onPressed: () {},
-                          icon: const Icon(
-                            Icons.g_mobiledata,
-                            size: 28,
-                          ),
-                          label: Text(
-                            l10n.continueWithGoogle,
-                          ),
+                        GoogleSignInButton(
+                          onPressed: loadingService.loading
+                              ? null
+                              : _signInWithGoogle,
                         ),
                       ],
                     ),

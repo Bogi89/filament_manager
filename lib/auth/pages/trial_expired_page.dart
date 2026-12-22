@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../widgets/consumer_information_link.dart';
+import '../../widgets/subscription_cancellation_link.dart';
+import '../../widgets/withdrawal_access_link.dart';
 import '../../services/firestore_service.dart';
+import '../../services/optional_monitoring_event.dart';
 import '../../services/google_play_subscription_service.dart';
 import '../../services/paddle_subscription_service.dart';
 import '../widgets/account_deletion/account_deletion_entry.dart';
@@ -46,6 +50,9 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     super.initState();
 
     _dependencies = widget.dependencies ?? FirebaseTrialExpiredDependencies();
+    if (widget.dependencies == null) {
+      trackOptionalMonitoringEvent('premium_page_opened');
+    }
     _controller = TrialExpiredController(
       dependencies: _dependencies,
       onChanged: () { if (mounted) setState(() {}); },
@@ -77,7 +84,6 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
             }
 
             setState(() {
-              _purchaseCompleted = true;
               _webCheckoutOpened = false;
             });
           });
@@ -169,6 +175,9 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     });
 
     try {
+      if (widget.dependencies == null) {
+        trackOptionalMonitoringEvent('premium_purchase_started');
+      }
       await _dependencies.purchaseMonthly();
     } on GooglePlaySubscriptionException catch (error) {
       if (!mounted) {
@@ -214,6 +223,9 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     });
 
     try {
+      if (widget.dependencies == null) {
+        trackOptionalMonitoringEvent('premium_purchase_started');
+      }
       await _dependencies.purchaseYearly();
     } on GooglePlaySubscriptionException catch (error) {
       if (!mounted) {
@@ -311,9 +323,12 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
     });
 
     try {
+      if (widget.dependencies == null) {
+        trackOptionalMonitoringEvent('premium_purchase_started');
+      }
       await _dependencies.startWebYearlySubscription();
 
-      if (!mounted) {
+      if (!mounted || !_controller.sameSession) {
         return;
       }
 
@@ -466,6 +481,12 @@ class _TrialExpiredPageState extends State<TrialExpiredPage> {
                     ),
                     const SizedBox(height: 32),
                   ],
+                  if (!_purchaseCompleted) ...[
+                    const ConsumerInformationLink(),
+                  ],
+                  const WithdrawalAccessLink(),
+                  const SubscriptionCancellationLink(),
+                  const SizedBox(height: 12),
                   if (!_purchaseCompleted && user == null) ...[
                     FilledButton.icon(
                       onPressed: _openLogin,

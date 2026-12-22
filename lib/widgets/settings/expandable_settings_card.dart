@@ -5,6 +5,7 @@ class ExpandableSettingsCard extends StatelessWidget {
   final IconData icon;
   final Widget child;
   final bool initiallyExpanded;
+  final ValueChanged<bool>? onExpansionChanged;
 
   const ExpandableSettingsCard({
     super.key,
@@ -12,6 +13,7 @@ class ExpandableSettingsCard extends StatelessWidget {
     required this.icon,
     required this.child,
     this.initiallyExpanded = false,
+    this.onExpansionChanged,
   });
 
   @override
@@ -46,6 +48,7 @@ class ExpandableSettingsCard extends StatelessWidget {
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
             initiallyExpanded: initiallyExpanded,
+            onExpansionChanged: onExpansionChanged,
             tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             leading: Icon(icon),

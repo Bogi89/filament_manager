@@ -3,14 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta
-    name="description"
-    content="Rückerstattungsrichtlinie / Refund Policy für FilaLog Premium."
-  >
-
+  <meta name="description" content="FilaLog – Rückerstattungsrichtlinie / Refund Policy.">
   <title>Rückerstattungsrichtlinie / Refund Policy – FilaLog</title>
-
   <style>
     body {
       margin: 0;
@@ -37,6 +31,12 @@
       margin-top: 36px;
       margin-bottom: 12px;
       font-size: 22px;
+    }
+
+    h3 {
+      margin-top: 20px;
+      margin-bottom: 6px;
+      font-size: 18px;
     }
 
     p {
@@ -80,79 +80,70 @@
       margin-bottom: 10px;
     }
 
-    .english {
-      display: none;
+    [hidden] {
+      display: none !important;
+    }
+
+    .language-switcher button[aria-pressed="true"] {
+      border-color: #1666c5;
+      font-weight: bold;
     }
   </style>
 </head>
-
 <body>
   <main>
     <div class="language-switcher">
-      <button type="button" onclick="showLanguage('de')">
-        Deutsch
-      </button>
-
-      <button type="button" onclick="showLanguage('en')">
-        English
-      </button>
+      <button id="language-de" type="button" lang="de" aria-pressed="true" onclick="showLanguage('de')">Deutsch</button>
+      <button id="language-en" type="button" lang="en" aria-pressed="false" onclick="showLanguage('en')">English</button>
     </div>
 
-    <section id="content-de" class="german">
+    <section id="content-de" lang="de">
       <h1>Rückerstattungsrichtlinie</h1>
+      <p class="updated">Stand: 17.12.2026</p>
 
-      <p class="updated">
-        Stand: August 2026
-      </p>
-
-      <h2>Rückerstattungen</h2>
-      <p>
-        Zahlungen für FilaLog Premium werden über den jeweiligen
-        Zahlungsanbieter abgewickelt. Für Rückerstattungen gelten die
-        jeweiligen Bedingungen des Zahlungsanbieters sowie zwingende
-        gesetzliche Verbraucherrechte.
-      </p>
+      <h2>Grundlagen und Erstattungsansprüche</h2>
+      <h3>Gesetzliche und freiwillige Rückerstattungen</h3>
+      <p>Rückerstattungen für FilaLog Premium richten sich nach dem jeweils anwendbaren Recht, den beim Kauf geltenden Vereinbarungen und den zusätzlichen Erstattungsverfahren des Verkäufers. Gesetzliche Ansprüche sind von freiwilligen Kulanzleistungen zu unterscheiden. Diese Richtlinie schränkt weder zwingende Verbraucherrechte noch bereits wirksam vereinbarte günstigere Bedingungen ein.</p>
+      <h3>Kostenloser 7-Tage-Test</h3>
+      <p>Der kostenlose FilaLog-Test löst keine Zahlung aus und wird nicht automatisch in ein kostenpflichtiges Abonnement umgewandelt. Eine Rückerstattung setzt grundsätzlich eine Zahlung voraus. Bei einer unerwarteten Abbuchung prüfe, ob ein gesonderter kostenpflichtiger Kauf vorliegt.</p>
 
       <h2>Web-Version über Paddle</h2>
-<p>
-  Bei Premium-Abonnements, die über die Web-Version von FilaLog
-  abgeschlossen werden, erfolgt die Zahlungsabwicklung über
-  Paddle. Kundinnen und Kunden können innerhalb von 14 Tagen nach
-  dem ursprünglichen Kauf eine Rückerstattung ohne Ausnahmen oder
-  zusätzliche Bedingungen beantragen. Rückerstattungsanfragen
-  können über den Käufersupport von Paddle gestellt werden.
-  Gesetzliche Verbraucherrechte bleiben unberührt.
-</p>
+      <h3>Rückerstattung beantragen</h3>
+      <p>Bei Web-Abonnements ist Paddle Wiederverkäufer (Merchant of Record). Wende dich für einen Erstattungsantrag an paddle.net oder nutze den Support-Link in deinem Kaufbeleg. Bei Fragen zu FilaLog oder zur Zuordnung des Kaufs hilft dir support@filalog.de.</p>
+      <h3>Erstattungsanfragen innerhalb von 14 Tagen</h3>
+      <p>Du kannst innerhalb von 14 Tagen nach der jeweiligen Paddle-Transaktion eine freiwillige Rückerstattung beantragen. Eine Anfrage innerhalb dieser Frist allein garantiert keine Erstattung. Paddle prüft freiwillige Anfragen im Einzelfall und kann eine vollständige oder anteilige Rückerstattung gewähren oder die Anfrage ablehnen. Die beim Kauf geltenden Bedingungen und deine gesetzlichen Ansprüche bleiben unberührt; für gesetzliche Ansprüche gelten die jeweiligen gesetzlichen Fristen.</p>
 
       <h2>Android über Google Play</h2>
-      <p>
-        Bei Premium-Abonnements, die über die Android-App abgeschlossen
-        werden, erfolgt die Zahlungsabwicklung über Google Play.
-        Rückerstattungen richten sich nach den Bedingungen und Verfahren
-        von Google Play. Gesetzliche Verbraucherrechte bleiben unberührt.
-      </p>
+      <h3>Erstattung über Google Play beantragen</h3>
+      <p>Bei Käufen über die Android-App und das Google-Play-Abrechnungssystem kannst du eine Erstattungsanfrage über die Google-Play-Hilfe stellen. Verwende das Google-Konto, mit dem du gekauft hast, und den zugehörigen Kaufbeleg. Informationen und Antragswege findest du unter support.google.com/googleplay.</p>
+      <h3>Voraussetzungen und Fristen</h3>
+      <p>Google Play unterscheidet unter anderem zwischen digitalen Inhalten und digitalen Dienstleistungen und berücksichtigt je nach Erstattungsgrund den Zeitpunkt des Kaufs. Ob ein gesetzlicher Erstattungsanspruch besteht oder eine freiwillige Erstattung möglich ist, richtet sich nach dem konkreten Kauf, dem anwendbaren Recht und den Anbieterbedingungen. Eine pauschale Erstattungszusage oder ein pauschaler Ausschluss des Widerrufsrechts erfolgt hier nicht.</p>
 
-      <h2>Kündigung des Abonnements</h2>
-      <p>
-        Durch die Kündigung eines Abonnements wird dessen automatische
-        Verlängerung beendet. Bereits gezahlte Beträge werden bei einer
-        Kündigung nicht automatisch zurückerstattet. Eine mögliche
-        Rückerstattung wird unabhängig von der Kündigung geprüft.
-      </p>
+      <h2>Kündigung und anteilige Erstattung</h2>
+      <h3>Reguläre Abonnementkündigung</h3>
+      <p>Eine Kündigung zum Ende des bezahlten Zeitraums verhindert in der Regel weitere automatische Verlängerungen. Sie führt nicht allein deshalb zur Rückzahlung bereits gezahlter Beträge. Gesetzliche Rechte auf frühere Vertragsbeendigung oder anteilige Erstattung bleiben bestehen. Die Löschung des FilaLog-Kontos oder die Deinstallation der App kündigt ein bestehendes Abonnement nicht automatisch und löst keine automatische Rückerstattung aus.</p>
+      <h3>Besondere Erstattungsoption bei Google Play</h3>
+      <p>Für berechtigte Nutzer in Deutschland bietet Google Play eine sofortige Kündigung mit anteiliger Erstattung an, wenn das Abonnement am oder nach dem 1. März 2022 abgeschlossen wurde, der Abrechnungszeitraum länger als ein Monat ist und die ursprüngliche Abonnementlaufzeit bereits abgelaufen ist. Prüfe die Option in deiner Google-Play-Abonnementverwaltung. Die zugehörige Nutzungsberechtigung endet bei sofortiger Beendigung. Das gesetzliche Widerrufsrecht bleibt unberührt.</p>
+      <h3>Frühere Vertragsbeendigung bei Paddle</h3>
+      <p>Wenn du bei einem Web-Abonnement eine frühere Beendigung oder anteilige Rückerstattung beanspruchen möchtest, wende dich an den Paddle-Käufersupport. Bei Zuordnungsproblemen hilft auch der FilaLog-Support. Eine gesetzlich geschuldete Erstattung hängt nicht von einer freiwilligen Kulanzentscheidung ab.</p>
 
-      <h2>Widerrufsrecht</h2>
-      <p>
-        Diese Rückerstattungsrichtlinie schränkt gesetzliche
-        Widerrufsrechte oder andere Verbraucherrechte nicht ein.
-        Weitere Informationen findest du in der separaten
-        Widerrufsbelehrung von FilaLog.
-      </p>
+      <h2>Gesetzliche Verbraucherrechte</h2>
+      <h3>Widerruf</h3>
+      <p>Bei Fernabsatzverträgen besteht für Verbraucher grundsätzlich ein gesetzliches Widerrufsrecht. Die reguläre Widerrufsfrist beträgt bei den einschlägigen Verträgen 14 Tage. Fristbeginn, mögliche Ausnahmen, Voraussetzungen eines vorzeitigen Leistungsbeginns und die Erstattungsfolgen richten sich nach dem anwendbaren Recht. Einzelheiten findest du in der separaten Widerrufsbelehrung und den Informationen des Verkäufers. Die freiwillige Erstattungsanfrage ist kein Ersatz für die Ausübung des Widerrufsrechts.</p>
+      <h3>Nichtbereitstellung und Mängel</h3>
+      <p>Wenn FilaLog nicht vertragsgemäß bereitgestellt wird oder Mängel aufweist, können Verbraucher nach den anwendbaren gesetzlichen Vorschriften Ansprüche haben. Dazu gehören je nach Voraussetzungen die Bereitstellung oder Nacherfüllung, eine Preisminderung, die Beendigung des Vertrages sowie weitere gesetzliche Ansprüche. Bei einer wirksamen Minderung oder Vertragsbeendigung können Rückzahlungen geschuldet sein. Diese Rechte sind nicht auf die freiwillige 14-Tage-Antragsfrist begrenzt.</p>
 
-      <h2>Fragen und Support</h2>
-      <p>
-        Bei Fragen zu einem Kauf oder einer Rückerstattung kannst du
-        support@filalog.de kontaktieren.
-      </p>
+      <h2>Bearbeitung und Auswirkungen</h2>
+      <h3>Erstattungsbetrag und Auszahlung</h3>
+      <p>Je nach Rechtsgrund kann eine vollständige oder anteilige Rückerstattung geschuldet sein. Bei freiwilligen Erstattungen richtet sich der Betrag nach der Entscheidung des Verkäufers. Die Auszahlung erfolgt über den jeweiligen Verkäufer. Für gesetzlich geschuldete Erstattungen gelten die gesetzlichen Fristen und Vorgaben zum Zahlungsmittel. Informationen zu freiwilligen Erstattungen und ihrem Bearbeitungsstatus erhältst du beim Verkäufer; die Zeit bis zur Gutschrift kann auch vom Zahlungsweg abhängen.</p>
+      <h3>Auswirkung auf Premium</h3>
+      <p>Eine Rückerstattung kann mit der Beendigung oder Änderung des zugehörigen Abonnements verbunden sein. FilaLog berücksichtigt bei der Berechtigungsprüfung den tatsächlichen Abonnementstatus; eine andere weiterhin gültige Nutzungsberechtigung bleibt davon unberührt. Prüfe nach einer Erstattung, ob dein Abonnement wie beabsichtigt beendet wurde, wenn du keine weitere Verlängerung möchtest.</p>
+
+      <h2>Fragen und Unterstützung</h2>
+      <h3>Hilfe beim Kauf oder bei einer Erstattung</h3>
+      <p>Paddle: paddle.net oder help@paddle.com. Google Play: support.google.com/googleplay. FilaLog: support@filalog.de bei technischen Problemen, fehlender Freischaltung oder Fragen zum Dienst. Wende dich zur Geltendmachung gesetzlicher Ansprüche an die jeweils verantwortliche Vertragspartei. Deine gesetzlichen Rechte werden durch diese Hinweise nicht eingeschränkt.</p>
+      <h3>Angaben zur Zuordnung</h3>
+      <p>Halte für Rückfragen die Bestell- oder Transaktions-ID und gegebenenfalls das Kaufdatum bereit. Beschreibe das Anliegen so, dass der konkrete Kauf oder Fehler zugeordnet werden kann. Sende keine Passwörter, vollständigen Karten- oder sonstigen vollständigen Zahlungsdaten. Bewahre Kaufbelege und Erstattungsbestätigungen auf.</p>
 
       <nav aria-label="Rechtliche Informationen">
         <a href="/">FilaLog</a>
@@ -163,58 +154,53 @@
       </nav>
     </section>
 
-    <section id="content-en" class="english">
+    <section id="content-en" lang="en" hidden>
       <h1>Refund Policy</h1>
+      <p class="updated">Last updated: 17.12.2026</p>
 
-      <p class="updated">
-        Last updated: August 2026
-      </p>
+      <h2>Refunds and entitlements</h2>
+      <h3>Statutory and discretionary refunds</h3>
+      <p>Refunds for FilaLog Premium depend on applicable law, the agreements in effect when you purchased and the seller’s additional refund procedures. Statutory entitlements are distinct from discretionary refunds. This policy does not limit mandatory consumer rights or more favourable terms already validly agreed.</p>
+      <h3>Free seven-day trial</h3>
+      <p>The free FilaLog trial does not trigger a payment or automatically convert into a paid subscription. A refund generally presupposes a payment. If you see an unexpected charge, check whether a separate paid purchase has been made.</p>
 
-      <h2>Refunds</h2>
-      <p>
-        Payments for FilaLog Premium are processed by the respective
-        payment provider. Refunds are subject to the applicable terms
-        of that provider as well as mandatory statutory consumer rights.
-      </p>
+      <h2>Web version through Paddle</h2>
+      <h3>Requesting a refund</h3>
+      <p>For web subscriptions, Paddle acts as the reseller (merchant of record). To request a refund, visit paddle.net or use the support link in your purchase receipt. For questions about FilaLog or linking your purchase, contact support@filalog.de.</p>
+      <h3>Refund requests within 14 days</h3>
+      <p>You can request a discretionary refund within 14 days of the relevant Paddle transaction. A request within this period alone does not guarantee a refund. Paddle assesses discretionary requests individually and may grant a full or partial refund or decline the request. Terms applicable to your purchase and your statutory entitlements remain unaffected; statutory claims are subject to their own legal time limits.</p>
 
-      <h2>Web Version via Paddle</h2>
-<p>
-  For Premium subscriptions purchased through the FilaLog web
-  version, payments are processed by Paddle. Customers are entitled
-  to request a refund within 14 days of the original purchase without
-  exceptions or additional conditions. Refund requests can be submitted
-  through Paddle's buyer support. Statutory consumer rights remain
-  unaffected.
-</p>
+      <h2>Android through Google Play</h2>
+      <h3>Requesting a refund through Google Play</h3>
+      <p>For purchases through the Android app using Google Play billing, you can request a refund through Google Play Help. Use the Google account used for the purchase and the corresponding receipt. Information and request procedures are available at support.google.com/googleplay.</p>
+      <h3>Conditions and time limits</h3>
+      <p>Google Play distinguishes, among other things, between digital content and digital services. Depending on the reason for the refund, purchase timing may be relevant. Whether you have a statutory entitlement to a refund or may receive a discretionary refund depends on the particular purchase, applicable law and provider terms. This policy neither promises refunds in all cases nor excludes withdrawal rights in general.</p>
 
-      <h2>Android via Google Play</h2>
-      <p>
-        For Premium subscriptions purchased through the Android app,
-        payments are processed through Google Play. Refunds are subject
-        to the terms and procedures of Google Play. Statutory consumer
-        rights remain unaffected.
-      </p>
+      <h2>Cancellation and partial refunds</h2>
+      <h3>Ordinary subscription cancellation</h3>
+      <p>Cancellation at the end of the paid period generally prevents further automatic renewals. It does not by itself result in a refund of amounts already paid. Statutory rights to earlier termination or a partial refund remain unaffected. Deleting your FilaLog account or uninstalling the app does not automatically cancel an existing subscription or trigger a refund.</p>
+      <h3>Special partial refund option through Google Play</h3>
+      <p>Eligible users in Germany may request immediate cancellation and a partial refund through Google Play if the subscription was purchased on or after 1 March 2022, the billing period is longer than one month, and the original subscription term has ended. Check this option in your Google Play subscription management. The associated entitlement ends upon immediate termination. Statutory withdrawal rights remain unaffected.</p>
+      <h3>Earlier termination through Paddle</h3>
+      <p>If you wish to assert a right to earlier termination or a partial refund for a web subscription, contact Paddle buyer support. FilaLog support can assist with purchase-linking issues. A refund required by law does not depend on a discretionary decision.</p>
 
-      <h2>Subscription Cancellation</h2>
-      <p>
-        Cancelling a subscription stops its automatic renewal. Amounts
-        already paid are not automatically refunded when a subscription
-        is cancelled. Any potential refund is assessed separately from
-        the cancellation.
-      </p>
+      <h2>Statutory consumer rights</h2>
+      <h3>Withdrawal</h3>
+      <p>Consumers generally have a statutory right of withdrawal for distance contracts. For relevant contracts, the standard withdrawal period is 14 days. The start of the period, possible exceptions, conditions for early commencement of performance and refund consequences depend on applicable law. See the separate withdrawal notice and seller information for details. Requesting a discretionary refund is not a substitute for exercising your right of withdrawal.</p>
+      <h3>Failure to supply and defects</h3>
+      <p>If FilaLog is not supplied in conformity with the contract or has defects, consumers may have rights under applicable law. Depending on the conditions, these may include supply or bringing the product into conformity, a price reduction, termination and other statutory remedies. An effective price reduction or termination may give rise to repayment obligations. These rights are not limited to the discretionary 14-day request period.</p>
 
-      <h2>Right of Withdrawal</h2>
-      <p>
-        This refund policy does not restrict any statutory rights of
-        withdrawal or other consumer rights. Further information is
-        available in FilaLog's separate Right of Withdrawal notice.
-      </p>
+      <h2>Processing and effects</h2>
+      <h3>Refund amount and payment</h3>
+      <p>A full or partial refund may be due, depending on the legal basis and the seller’s decision for discretionary requests. Payment is handled through the relevant seller. Statutory refunds are subject to legal time limits and payment-method requirements. For discretionary refunds and their processing status, consult the seller; the time until a credit appears may also depend on the payment method.</p>
+      <h3>Effect on Premium access</h3>
+      <p>A refund may be associated with termination or a change to the relevant subscription. FilaLog takes the actual subscription status into account when checking access; any other entitlement that remains valid is unaffected. After a refund, check whether your subscription has ended as intended if you do not want further renewals.</p>
 
-      <h2>Questions and Support</h2>
-      <p>
-        If you have questions about a purchase or refund, you can
-        contact support@filalog.de.
-      </p>
+      <h2>Questions and support</h2>
+      <h3>Help with a purchase or refund</h3>
+      <p>Paddle: paddle.net or help@paddle.com. Google Play: support.google.com/googleplay. FilaLog: support@filalog.de for technical issues, missing activation or questions about the service. To assert statutory entitlements, contact the contracting party responsible for the claim. These instructions do not restrict your statutory rights.</p>
+      <h3>Information to identify a purchase</h3>
+      <p>Keep the order or transaction ID and, if needed, the purchase date available for enquiries. Describe the issue so that the relevant purchase or error can be identified. Do not send passwords, full card details or other full payment details. Retain purchase receipts and refund confirmations.</p>
 
       <nav aria-label="Legal information">
         <a href="/">FilaLog</a>
@@ -225,33 +211,40 @@
       </nav>
     </section>
   </main>
-
   <script>
-    function showLanguage(language) {
-      const german = document.getElementById('content-de');
-      const english = document.getElementById('content-en');
-
-      if (language === 'en') {
-        german.style.display = 'none';
-        english.style.display = 'block';
-        document.documentElement.lang = 'en';
-        localStorage.setItem('filalog-language', 'en');
-      } else {
-        german.style.display = 'block';
-        english.style.display = 'none';
-        document.documentElement.lang = 'de';
-        localStorage.setItem('filalog-language', 'de');
+    function showLanguage(language, remember = true) {
+      const current = language === 'en' ? 'en' : 'de';
+      document.getElementById('content-de').hidden = current !== 'de';
+      document.getElementById('content-en').hidden = current !== 'en';
+      document.documentElement.lang = current;
+      document.getElementById('language-de').setAttribute('aria-pressed', String(current === 'de'));
+      document.getElementById('language-en').setAttribute('aria-pressed', String(current === 'en'));
+      if (remember) {
+        try {
+          localStorage.setItem('filalog-language', current);
+        } catch (_) {
+          // The page remains readable even when browser storage is blocked.
+        }
       }
     }
 
-    const savedLanguage = localStorage.getItem('filalog-language');
+    const requestedLanguage = new URLSearchParams(location.search).get('lang');
+    let savedLanguage;
+    try {
+      savedLanguage = localStorage.getItem('filalog-language');
+    } catch (_) {
+      // Use browser language when storage is not available.
+    }
     const browserLanguage =
-      navigator.language &&
-      navigator.language.toLowerCase().startsWith('de')
+      navigator.language && navigator.language.toLowerCase().startsWith('de')
         ? 'de'
         : 'en';
-
-    showLanguage(savedLanguage || browserLanguage);
+    const isLanguage = (value) => value === 'de' || value === 'en';
+    showLanguage(
+      isLanguage(requestedLanguage) ? requestedLanguage
+        : isLanguage(savedLanguage) ? savedLanguage : browserLanguage,
+      false
+    );
   </script>
 </body>
 </html>

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:filament_manager_v2/models/filament.dart';
 import 'package:filament_manager_v2/models/print_job.dart';
+import 'package:filament_manager_v2/models/spool.dart';
 import 'package:filament_manager_v2/services/firestore_service.dart';
 import 'package:filament_manager_v2/state/app_state.dart';
 import 'package:filament_manager_v2/state/app_state_dependencies.dart';
@@ -19,6 +20,8 @@ class _Dependencies extends AppStateDependencies {
   Completer<void>? saveGate;
   final saveStarted = Completer<void>();
   final cleanedUids = <String>[];
+  final events = <String>[];
+  final eventChanges = StreamController<String>.broadcast();
 
   @override
   String? get currentUid => uid;
@@ -43,7 +46,11 @@ class _Dependencies extends AppStateDependencies {
     return expectedRevision + 1;
   }
   @override
-  Future<bool> trackEvent(String eventName) async => false;
+  Future<bool> trackEvent(String eventName) async {
+    events.add(eventName);
+    eventChanges.add(eventName);
+    return true;
+  }
   @override
   Future<void> clearDeletedAccountCloudBackups({required String uid}) async {
     cleanups++;
@@ -71,6 +78,7 @@ void main() {
   tearDown(() async {
     state.dispose();
     await dependencies.changes.close();
+    await dependencies.eventChanges.close();
   });
 
   test('rejects a different UID', () async {
@@ -206,6 +214,47 @@ void main() {
     await expectLater(state.cancelAccountDeletion(uid: 'account-a'),
         throwsStateError);
     expect(state.inventoryEditingBlocked, isTrue);
+  });
+
+  Filament multiSpoolFilament() => Filament(
+    brand: 'Test', material: 'PLA', variant: 'Basic', diameter: 1.75,
+    density: 1.24, totalWeight: 1000, remainingWeight: 1000,
+    price: 10, nozzleTemp: 200, bedTemp: 60, color: Colors.black,
+    colorNames: ['Black'],
+    spools: List.generate(5, (_) => Spool(weight: 200)),
+  );
+
+  test('multiple added spools emit one spool action after save', () async {
+    final filament = multiSpoolFilament();
+    final observed = dependencies.eventChanges.stream.firstWhere(
+      (event) => event == 'spool_added',
+    );
+    state.addFilament(filament);
+    await observed.timeout(const Duration(seconds: 5));
+    await Future<void>.delayed(Duration.zero);
+    expect(dependencies.events, ['filament_added', 'spool_added']);
+    expect(state.filaments.single.spools.length, 5);
+  });
+
+  test('multiple removed spools emit one spool action after update', () async {
+    final filament = multiSpoolFilament();
+    final added = dependencies.eventChanges.stream.firstWhere(
+      (event) => event == 'spool_added',
+    );
+    state.addFilament(filament);
+    await added.timeout(const Duration(seconds: 5));
+    await Future<void>.delayed(Duration.zero);
+    dependencies.events.clear();
+    final previous = filament.spools.map((spool) => spool.id).toSet();
+    filament.spools.removeRange(1, 5);
+    final removed = dependencies.eventChanges.stream.firstWhere(
+      (event) => event == 'spool_deleted',
+    );
+    state.updateFilament(filament, previousSpoolIds: previous);
+    await removed.timeout(const Duration(seconds: 5));
+    await Future<void>.delayed(Duration.zero);
+    expect(dependencies.events, ['filament_updated', 'spool_deleted']);
+    expect(state.filaments.single.spools.length, 1);
   });
 
 }

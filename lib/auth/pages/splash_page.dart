@@ -1,36 +1,9 @@
-
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
-class SplashPage extends StatefulWidget {
+import '../../widgets/common/app_version_label.dart';
+
+class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
-
-  @override
-  State<SplashPage> createState() => _SplashPageState();
-}
-
-class _SplashPageState extends State<SplashPage> {
-  String? _version;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadVersion();
-  }
-
-  Future<void> _loadVersion() async {
-    try {
-      final packageInfo = await PackageInfo.fromPlatform();
-
-      if (!mounted) return;
-
-      setState(() {
-        _version = packageInfo.version;
-      });
-    } catch (error) {
-      debugPrint('SplashPage: App-Version konnte nicht geladen werden: $error');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,18 +47,16 @@ class _SplashPageState extends State<SplashPage> {
 
                 const SizedBox(height: 40),
 
-                SizedBox(
-                  height: 24,
-                  child: _version == null
-                      ? const SizedBox.shrink()
-                      : Text(
-                          'Version $_version',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withValues(
-                              alpha: 0.6,
-                            ),
-                          ),
-                        ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 24),
+                  child: AppVersionLabel(
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(
+                        alpha: 0.6,
+                      ),
+                    ),
+                  ),
                 ),
 
                 const SizedBox(height: 40),

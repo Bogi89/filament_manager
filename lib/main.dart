@@ -24,12 +24,17 @@ import 'services/account_deletion_recovery_service.dart';
 import 'services/account_deletion_recovery_dependencies.dart';
 import 'services/account_deletion_status_service.dart';
 import 'services/firebase_initialization_service.dart';
+import 'services/guest_analytics_service.dart';
+import 'services/monitoring_v2_service.dart';
+import 'widgets/monitoring_lifecycle.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
 
   await FirebaseInitializationService.initialize();
+
+  await GuestAnalyticsService.clearLegacyAnalyticsData();
 
   await Hive.initFlutter();
 
@@ -38,12 +43,16 @@ void main() async {
   await FilamentCatalogService.loadCatalog();
 
   final journal = AccountDeletionStatusService();
-  runApp(AccountDeletionStartupGate(
-    recovery: AccountDeletionRecoveryService(
-      journal: journal,
-      dependencies: FirebaseAccountDeletionRecoveryDependencies(),
+  final monitoring = MonitoringV2Service();
+  runApp(MonitoringLifecycle(
+    trackEvent: monitoring.trackEvent,
+    child: AccountDeletionStartupGate(
+      recovery: AccountDeletionRecoveryService(
+        journal: journal,
+        dependencies: FirebaseAccountDeletionRecoveryDependencies(),
+      ),
+      child: const MyApp(),
     ),
-    child: const MyApp(),
   ));
 }
 

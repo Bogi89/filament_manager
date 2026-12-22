@@ -39,6 +39,16 @@ class AppStateDependencies {
     expectedRevision: expectedRevision,
   );
 
+  Future<bool> saveGuestInventoryIfCurrent({
+    required List<Filament> filaments,
+    required List<PrintJob> jobs,
+    required bool Function() isCurrentGuest,
+  }) => StorageService.saveGuestInventoryIfCurrent(
+    filaments: filaments,
+    jobs: jobs,
+    isCurrentGuest: isCurrentGuest,
+  );
+
   Future<bool> trackEvent(String eventName) => _monitoring.trackEvent(eventName);
 
   Future<void> clearDeletedAccountCloudBackups({required String uid}) =>

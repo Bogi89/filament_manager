@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import 'extended_costs.dart';
 
 class PrintJob {
+  /// Only these breakdown entries represent signed differences.
+  static const signedCostBreakdownKeys = <String>{
+    'manualAdjustment',
+    'actualProfit',
+  };
+
   String projectName;
   String? filamentId;
   String filamentBrand;
@@ -109,8 +115,11 @@ class PrintJob {
           number = double.tryParse(value.replaceAll(',', '.'));
         }
 
-        if (number != null && number.isFinite && number >= 0) {
-          breakdown[entry.key.toString()] = number;
+        final key = entry.key.toString();
+        if (number != null &&
+            number.isFinite &&
+            (number >= 0 || signedCostBreakdownKeys.contains(key))) {
+          breakdown[key] = number;
         }
       }
     }

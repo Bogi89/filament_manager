@@ -1,5 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+
+import '../config/app_environment.dart';
+import 'google_play_session_guard.dart';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:crypto/crypto.dart';
@@ -42,11 +46,11 @@ class GooglePlaySubscriptionService {
   );
 
   static final StreamController<void> _purchaseCompletedController =
-      StreamController<void>.broadcast();
+      StreamController<void>.broadcast(sync: true);
 
   static final StreamController<GooglePlaySubscriptionException>
   _purchaseFailedController =
-      StreamController<GooglePlaySubscriptionException>.broadcast();
+      StreamController<GooglePlaySubscriptionException>.broadcast(sync: true);
 
   static StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
 
@@ -54,6 +58,41 @@ class GooglePlaySubscriptionService {
   static GooglePlayProductDetails? _yearlyProduct;
 
   static bool _initialized = false;
+  static Future<void>? _initialization;
+  static Future<void> _updates = Future<void>.value();
+  static StreamSubscription<User?>? _authSubscription;
+  static final _sessions = GooglePlaySessionGuard();
+  static bool _operationRunning = false;
+  static bool _purchasePending = false;
+  static int? _purchaseGeneration;
+
+  static String? _currentUid() {
+    final user = FirebaseAuth.instance.currentUser;
+    return user == null || user.isAnonymous ? null : user.uid;
+  }
+
+  static void _observe(String? uid) => _sessions.observe(uid);
+
+  static void _watchAuth() {
+    _observe(_currentUid());
+    _authSubscription ??= FirebaseAuth.instance.authStateChanges().listen(
+      (user) => _observe(user == null || user.isAnonymous ? null : user.uid),
+      onError: (Object _) => _sessions.invalidate(),
+    );
+  }
+
+  static bool _sameSession(String uid, int generation) {
+    _observe(_currentUid());
+    return _sessions.matches(uid, generation);
+  }
+
+  static void _requireSession(String uid, int generation) {
+    if (!_sameSession(uid, generation)) {
+      throw const GooglePlaySubscriptionException(
+        'Die Anmeldung hat sich geändert. Bitte versuche es erneut.',
+      );
+    }
+  }
 
   static Stream<void> get purchaseCompleted =>
       _purchaseCompletedController.stream;
@@ -62,26 +101,53 @@ class GooglePlaySubscriptionService {
       _purchaseFailedController.stream;
 
   static Future<void> initialize() async {
-    if (_initialized) {
-      return;
-    }
-
-    final available = await _inAppPurchase.isAvailable();
-
-    if (!available) {
+    if (!Platform.isAndroid || !AppEnvironment.allowsExternalPayments) {
       throw const GooglePlaySubscriptionException(
-        'Google Play Billing ist auf diesem Gerät nicht verfügbar.',
+        'Google Play Billing ist hier nicht verfügbar.',
       );
     }
+    if (_initialized) return;
+    final existing = _initialization;
+    if (existing != null) return existing;
+    final task = _initializeOnce();
+    _initialization = task;
+    try {
+      await task;
+    } finally {
+      _initialization = null;
+    }
+  }
 
-    _purchaseSubscription = _inAppPurchase.purchaseStream.listen(
-      _handlePurchaseUpdates,
-      onError: (_) {},
-    );
-
-    await _loadProducts();
-
-    _initialized = true;
+  static Future<void> _initializeOnce() async {
+    _watchAuth();
+    try {
+      if (!await _inAppPurchase.isAvailable()) {
+        throw const GooglePlaySubscriptionException(
+          'Google Play Billing ist auf diesem Gerät nicht verfügbar.',
+        );
+      }
+      _purchaseSubscription ??= _inAppPurchase.purchaseStream.listen(
+        _enqueueUpdates,
+        onError: (Object _) {
+          final generation = _purchaseGeneration;
+          _purchasePending = false;
+          _purchaseGeneration = null;
+          if (generation == _sessions.generation && _currentUid() != null) {
+            _purchaseFailedController.add(const GooglePlaySubscriptionException(
+              'Google Play konnte den Kaufstatus nicht abrufen.',
+            ));
+          }
+        },
+      );
+      await _loadProducts();
+      _initialized = true;
+    } on GooglePlaySubscriptionException {
+      rethrow;
+    } catch (_) {
+      throw const GooglePlaySubscriptionException(
+        'Google Play Billing konnte nicht initialisiert werden.',
+      );
+    }
   }
 
   static Future<void> _loadProducts() async {
@@ -90,7 +156,7 @@ class GooglePlaySubscriptionService {
     });
 
     if (response.error != null) {
-      throw GooglePlaySubscriptionException(response.error!.message);
+      throw const GooglePlaySubscriptionException('Google Play Produkte konnten nicht geladen werden.');
     }
 
     _monthlyProduct = null;
@@ -157,166 +223,153 @@ class GooglePlaySubscriptionService {
     );
   }
 
-  static Future<void> purchaseMonthly() async {
-    await initialize();
+  static Future<void> purchaseMonthly() => _purchase(monthlyBasePlanId);
 
-    final product = _monthlyProduct;
+  static Future<void> purchaseYearly() => _purchase(yearlyBasePlanId);
 
-    if (product == null) {
+  static Future<void> _runOperation(
+    Future<void> Function(String uid, int generation) action,
+  ) async {
+    if (!Platform.isAndroid || !AppEnvironment.allowsExternalPayments) {
+      throw const GooglePlaySubscriptionException('Google Play Billing ist hier nicht verfügbar.');
+    }
+    _watchAuth();
+    final uid = _currentUid();
+    if (uid == null) {
+      throw const GooglePlaySubscriptionException('Bitte melde dich zuerst an.');
+    }
+    if (_operationRunning || _purchasePending) {
       throw const GooglePlaySubscriptionException(
-        'Das monatliche Google-Play-Abo ist nicht verfügbar.',
+        'Ein Google-Play-Vorgang läuft bereits.',
       );
     }
-
-    await _purchase(product);
+    final generation = _sessions.generation;
+    _operationRunning = true;
+    try {
+      await initialize();
+      _requireSession(uid, generation);
+      await action(uid, generation);
+    } on GooglePlaySubscriptionException {
+      rethrow;
+    } catch (_) {
+      throw const GooglePlaySubscriptionException(
+        'Der Google-Play-Vorgang konnte nicht abgeschlossen werden.',
+      );
+    } finally {
+      _operationRunning = false;
+    }
   }
 
-  static Future<void> purchaseYearly() async {
-    await initialize();
-
-    final product = _yearlyProduct;
-
+  static Future<void> _purchase(String plan) => _runOperation((uid, generation) async {
+    final product = plan == monthlyBasePlanId ? _monthlyProduct : _yearlyProduct;
     if (product == null) {
-      throw const GooglePlaySubscriptionException(
-        'Das jährliche Google-Play-Abo ist nicht verfügbar.',
-      );
+      throw const GooglePlaySubscriptionException('Das gewählte Abo ist nicht verfügbar.');
     }
-
-    await _purchase(product);
-  }
-
-  static Future<void> _purchase(GooglePlayProductDetails product) async {
-    final user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) {
-      throw const GooglePlaySubscriptionException(
-        'Für den Kauf musst du angemeldet sein.',
-      );
-    }
-
-    final obfuscatedAccountId = sha256
-        .convert(utf8.encode(user.uid))
-        .toString();
-
-    final purchaseParam = GooglePlayPurchaseParam(
+    final param = GooglePlayPurchaseParam(
       productDetails: product,
       offerToken: product.offerToken,
-      applicationUserName: obfuscatedAccountId,
+      applicationUserName: sha256.convert(utf8.encode(uid)).toString(),
     );
-
-    final started = await _inAppPurchase.buyNonConsumable(
-      purchaseParam: purchaseParam,
-    );
-
-    if (!started) {
-      throw const GooglePlaySubscriptionException(
-        'Der Google-Play-Kauf konnte nicht gestartet werden.',
-      );
+    _requireSession(uid, generation);
+    _purchasePending = true;
+    _purchaseGeneration = generation;
+    try {
+      if (!await _inAppPurchase.buyNonConsumable(purchaseParam: param)) {
+        throw const GooglePlaySubscriptionException('Der Kauf konnte nicht gestartet werden.');
+      }
+    } catch (_) {
+      _purchasePending = false;
+      _purchaseGeneration = null;
+      rethrow;
     }
-  }
+  });
 
-  static Future<void> restorePurchases() async {
-    await initialize();
-
-    if (FirebaseAuth.instance.currentUser == null) {
-      throw const GooglePlaySubscriptionException(
-        'Zum Wiederherstellen musst du angemeldet sein.',
-      );
-    }
-
+  static Future<void> restorePurchases() => _runOperation((uid, generation) async {
+    _requireSession(uid, generation);
     await _inAppPurchase.restorePurchases();
-  }
+    await _updates;
+    _requireSession(uid, generation);
+  });
 
-  static Future<void> _verifyPurchase(PurchaseDetails purchase) async {
-    if (FirebaseAuth.instance.currentUser == null) {
-      throw const GooglePlaySubscriptionException(
-        'Für die Prüfung des Kaufs musst du angemeldet sein.',
-      );
-    }
-
-    final purchaseToken = purchase.verificationData.serverVerificationData;
-
-    if (purchaseToken.isEmpty) {
-      throw const GooglePlaySubscriptionException(
-        'Google Play hat keinen gültigen Kauftoken geliefert.',
-      );
-    }
-
-    final callable = _functions.httpsCallable('verifyGooglePlaySubscription');
-
-    final result = await callable.call(<String, dynamic>{
-      'purchaseToken': purchaseToken,
-    });
-
-    final data = result.data;
-
-    if (data is! Map || data['verified'] != true) {
-      throw const GooglePlaySubscriptionException(
-        'Das Google-Play-Abo konnte nicht bestätigt werden.',
-      );
-    }
+  static void _enqueueUpdates(List<PurchaseDetails> purchases) {
+    _observe(_currentUid());
+    final uid = _currentUid();
+    final generation = _sessions.generation;
+    final operationGeneration = _purchaseGeneration;
+    _updates = _updates.then((_) => _handlePurchaseUpdates(
+      purchases, uid, generation, operationGeneration,
+    ));
   }
 
   static Future<void> _handlePurchaseUpdates(
-    List<PurchaseDetails> purchases,
+    List<PurchaseDetails> purchases, String? uid, int generation,
+    int? operationGeneration,
   ) async {
     for (final purchase in purchases) {
-      switch (purchase.status) {
-        case PurchaseStatus.pending:
-          break;
-
-        case PurchaseStatus.purchased:
-        case PurchaseStatus.restored:
-          try {
-            await _verifyPurchase(purchase);
-
+      if (purchase.productID != premiumProductId) continue;
+      if (purchase.status == PurchaseStatus.pending) continue;
+      if (operationGeneration != null && _purchaseGeneration == operationGeneration) {
+        _purchasePending = false;
+        _purchaseGeneration = null;
+      }
+      if (uid == null || !_sameSession(uid, generation) ||
+          (operationGeneration != null && operationGeneration != generation)) {
+        continue;
+      }
+      try {
+        switch (purchase.status) {
+          case PurchaseStatus.purchased:
+          case PurchaseStatus.restored:
+            final token = purchase.verificationData.serverVerificationData;
+            if (token.isEmpty || token.length > 4096) {
+              throw const GooglePlaySubscriptionException('Ungültiger Google-Play-Kauftoken.');
+            }
+            _requireSession(uid, generation);
+            final result = await _functions.httpsCallable('verifyGooglePlaySubscription').call(
+              <String, dynamic>{'purchaseToken': token},
+            );
+            _requireSession(uid, generation);
+            final data = result.data;
+            if (data is! Map || data['verified'] != true || data['premiumActive'] != true) {
+              throw const GooglePlaySubscriptionException('Das Google-Play-Abo konnte nicht bestätigt werden.');
+            }
             if (purchase.pendingCompletePurchase) {
               await _inAppPurchase.completePurchase(purchase);
             }
-
-            _purchaseCompletedController.add(null);
-          } on GooglePlaySubscriptionException catch (error) {
-            _purchaseFailedController.add(error);
-
-            // Kauf absichtlich nicht abschließen.
-            //
-            // Ohne erfolgreiche serverseitige Verifizierung darf
-            // FilaLog Premium nicht clientseitig freigeschaltet werden.
-          } catch (_) {
-            _purchaseFailedController.add(
-              const GooglePlaySubscriptionException(
-                'Das Google-Play-Abo konnte nicht bestätigt werden.',
-              ),
-            );
-
-            // Kauf absichtlich nicht abschließen.
-          }
-          break;
-
-        case PurchaseStatus.error:
-          _purchaseFailedController.add(
-            GooglePlaySubscriptionException(
-              purchase.error?.message ??
-                  'Bei Google Play ist ein Fehler aufgetreten.',
-            ),
-          );
-          break;
-
-        case PurchaseStatus.canceled:
-          _purchaseFailedController.add(
-            const GooglePlaySubscriptionException(
-              'Der Google-Play-Kauf wurde abgebrochen.',
-            ),
-          );
-          break;
+            if (_sameSession(uid, generation)) _purchaseCompletedController.add(null);
+            break;
+          case PurchaseStatus.error:
+            throw const GooglePlaySubscriptionException('Bei Google Play ist ein Fehler aufgetreten.');
+          case PurchaseStatus.canceled:
+            throw const GooglePlaySubscriptionException('Der Google-Play-Kauf wurde abgebrochen.');
+          case PurchaseStatus.pending:
+            break;
+        }
+      } catch (error) {
+        if (_sameSession(uid, generation)) {
+          _purchaseFailedController.add(error is GooglePlaySubscriptionException
+              ? error : const GooglePlaySubscriptionException('Das Google-Play-Abo konnte nicht bestätigt werden.'));
+        }
       }
     }
   }
 
   static Future<void> dispose() async {
+    _sessions.invalidate();
+    try {
+      await _initialization;
+    } catch (_) {
+      // Failed initialization must not prevent listener cleanup.
+    }
     await _purchaseSubscription?.cancel();
+    await _authSubscription?.cancel();
+    await _updates;
     _purchaseSubscription = null;
-
+    _authSubscription = null;
     _initialized = false;
+    _purchasePending = false;
+    _purchaseGeneration = null;
+    _monthlyProduct = null;
+    _yearlyProduct = null;
   }
 }

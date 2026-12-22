@@ -794,26 +794,110 @@ abstract class AppLocalizations {
   /// No description provided for @backupCreated.
   ///
   /// In en, this message translates to:
-  /// **'Backup created'**
+  /// **'Backup saved.'**
   String get backupCreated;
 
   /// No description provided for @backupLoaded.
   ///
   /// In en, this message translates to:
-  /// **'Backup loaded successfully'**
+  /// **'Backup restored successfully.'**
   String get backupLoaded;
 
   /// No description provided for @backupLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Error loading backup'**
+  /// **'The backup file could not be read.'**
   String get backupLoadError;
 
   /// No description provided for @backupDescription.
   ///
   /// In en, this message translates to:
-  /// **'Exports and imports filaments and print jobs.'**
+  /// **'Backs up filaments, spools and print jobs as a JSON file. Importing completely replaces your current inventory. Account data and app settings are not included.'**
   String get backupDescription;
+
+  /// No description provided for @backupBrowserDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'The download was handed over to the browser. Check whether the backup file was saved.'**
+  String get backupBrowserDownload;
+
+  /// No description provided for @backupExportError.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be exported. Check your inventory and available storage.'**
+  String get backupExportError;
+
+  /// No description provided for @backupUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup is currently unavailable. Wait until your inventory and sign-in are ready. If syncing failed, reload your inventory.'**
+  String get backupUnavailable;
+
+  /// No description provided for @backupWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing backup…'**
+  String get backupWorking;
+
+  /// No description provided for @backupReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your entire inventory?'**
+  String get backupReplaceTitle;
+
+  /// No description provided for @backupReplaceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This import replaces all current filaments, spools and print jobs. Inventories are not merged. Even an empty backup replaces your current inventory.'**
+  String get backupReplaceWarning;
+
+  /// No description provided for @backupCurrentCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {filamentCount} filaments, {jobCount} print jobs.'**
+  String backupCurrentCounts(int filamentCount, int jobCount);
+
+  /// No description provided for @backupIncomingCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup: {filamentCount} filaments, {jobCount} print jobs.'**
+  String backupIncomingCounts(int filamentCount, int jobCount);
+
+  /// No description provided for @backupExportBeforeReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a current backup before replacing your inventory. The import cannot simply be undone.'**
+  String get backupExportBeforeReplace;
+
+  /// No description provided for @backupReplaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace inventory'**
+  String get backupReplaceAction;
+
+  /// No description provided for @backupFileSizeError.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file is too large. The maximum is 10 MiB per file.'**
+  String get backupFileSizeError;
+
+  /// No description provided for @backupInvalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or damaged backup file. Your inventory has not been changed.'**
+  String get backupInvalidFile;
+
+  /// No description provided for @backupCloudSizeError.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is too large for cloud storage. The import was stopped before saving.'**
+  String get backupCloudSizeError;
+
+  /// No description provided for @backupRestoreNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoration could not be confirmed. Check your sign-in and inventory. If a cloud error occurred, syncing may still be pending. Do not import the file again before checking your inventory.'**
+  String get backupRestoreNotConfirmed;
 
   /// No description provided for @support.
   ///
@@ -1166,7 +1250,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBackupIntroduction.
   ///
   /// In en, this message translates to:
-  /// **'With a backup, you can save your filaments, print jobs, and settings and restore them later.'**
+  /// **'A backup lets you save your filaments, spools and print jobs. Account data and app settings are not included.'**
   String get helpBackupIntroduction;
 
   /// No description provided for @helpBackupCreateTitle.
@@ -1178,7 +1262,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBackupCreateContent.
   ///
   /// In en, this message translates to:
-  /// **'Create regular backups of your data to prevent any information from being lost.'**
+  /// **'Export a JSON file regularly. In the browser, check that the file has actually downloaded after exporting.'**
   String get helpBackupCreateContent;
 
   /// No description provided for @helpBackupRestoreTitle.
@@ -1190,7 +1274,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBackupRestoreContent.
   ///
   /// In en, this message translates to:
-  /// **'Select a previously created backup file to restore your data in FilaLog.'**
+  /// **'Select a backup file. FilaLog checks the file and displays the numbers of existing and incoming filaments and print jobs. Your current inventory is replaced only after you confirm, even by an empty backup. Create a current backup first.'**
   String get helpBackupRestoreContent;
 
   /// No description provided for @helpBackupFileTitle.
@@ -1202,7 +1286,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBackupFileContent.
   ///
   /// In en, this message translates to:
-  /// **'Keep your backup files in a safe place, such as a cloud service or an external storage device.'**
+  /// **'Keep your backup file in a secure place. It may contain personal storage locations, project names or costs. Only share it intentionally.'**
   String get helpBackupFileContent;
 
   /// No description provided for @helpBackupRegularTitle.
@@ -1220,7 +1304,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBackupTip.
   ///
   /// In en, this message translates to:
-  /// **'Tip: With regular backups, you can restore your data at any time without any problems.'**
+  /// **'Tip: Keep several recent backups separately. A damaged file cannot be restored. Cloud accounts have an additional size limit.'**
   String get helpBackupTip;
 
   /// No description provided for @whatsNew.
@@ -1358,31 +1442,31 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Policy'**
+  /// **'Privacy policy'**
   String get privacyPolicy;
 
   /// No description provided for @privacyPolicyUpdated.
   ///
   /// In en, this message translates to:
-  /// **'August 2026'**
+  /// **'18.12.2026'**
   String get privacyPolicyUpdated;
 
   /// No description provided for @privacyPolicyResponsible.
   ///
   /// In en, this message translates to:
-  /// **'Data Controller'**
+  /// **'Controller and scope'**
   String get privacyPolicyResponsible;
 
   /// No description provided for @privacyPolicyResponsibleLabel.
   ///
   /// In en, this message translates to:
-  /// **'Responsible'**
+  /// **'Controller for FilaLog'**
   String get privacyPolicyResponsibleLabel;
 
   /// No description provided for @privacyPolicyResponsibleName.
   ///
   /// In en, this message translates to:
-  /// **'Robin Pniok'**
+  /// **'Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Germany.'**
   String get privacyPolicyResponsibleName;
 
   /// No description provided for @privacyPolicyContact.
@@ -1394,62 +1478,374 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyContactMissing.
   ///
   /// In en, this message translates to:
-  /// **'Diebesweg 8b\n58507 Lüdenscheid\nGermany\nEmail: support@filalog.de'**
+  /// **'support@filalog.de. This notice covers FilaLog on the web (filalog.de) and as an Android app, including guest mode, accounts, Premium and public information pages.'**
   String get privacyPolicyContactMissing;
+
+  /// No description provided for @privacyPolicyTechnicalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical operation and security'**
+  String get privacyPolicyTechnicalTitle;
+
+  /// No description provided for @privacyPolicyHostingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting and access'**
+  String get privacyPolicyHostingTitle;
+
+  /// No description provided for @privacyPolicyHostingContent.
+  ///
+  /// In en, this message translates to:
+  /// **'When you access the website or the app makes network requests, the services involved process information including IP address, time, requested resources, browser or device information and technical response or error data. Firebase Hosting, Authentication, Cloud Firestore and Cloud Functions provide the website, sign-in, synchronisation and backend functions. Purposes are service delivery, troubleshooting, stability and abuse prevention. The legal basis is Article 6(1)(b) GDPR where necessary for the requested service, otherwise Article 6(1)(f) for the legitimate interest in secure and reliable operation.'**
+  String get privacyPolicyHostingContent;
+
+  /// No description provided for @privacyPolicyAppCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Check and security checks'**
+  String get privacyPolicyAppCheckTitle;
+
+  /// No description provided for @privacyPolicyAppCheckContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase App Check helps protect backend services from unauthorised access. Depending on the platform and active configuration, reCAPTCHA on the web and Google Play Integrity on Android may be used. This involves technical app and device information, integrity evidence, IP addresses and verification tokens. The purpose is security and abuse prevention (Article 6(1)(f) GDPR). Where terminal equipment is accessed, the exemption under section 25(2) TDDDG applies only if the access is strictly necessary for the service explicitly requested.'**
+  String get privacyPolicyAppCheckContent;
+
+  /// No description provided for @privacyPolicyExternalResourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'External technical resources'**
+  String get privacyPolicyExternalResourcesTitle;
+
+  /// No description provided for @privacyPolicyExternalResourcesContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The web app loads technical libraries from Google/Firebase services and the Paddle payment SDK. The Paddle SDK may load as soon as the app is opened, not only when a purchase is made. Connection data is transmitted to the respective providers; their software may also access browser storage. Merely opening the page does not constitute consent to optional analytics or other non-essential terminal equipment access. Where such processing requires consent, it may take place only after valid consent (Article 6(1)(a) GDPR and section 25(1) TDDDG).'**
+  String get privacyPolicyExternalResourcesContent;
 
   /// No description provided for @privacyPolicyStoredDataTitle.
   ///
   /// In en, this message translates to:
-  /// **'What data is stored?'**
+  /// **'Local data, guest mode and settings'**
   String get privacyPolicyStoredDataTitle;
 
   /// No description provided for @privacyPolicyLocalDataTitle.
   ///
   /// In en, this message translates to:
-  /// **'Locally stored data'**
+  /// **'Inventory and print jobs'**
   String get privacyPolicyLocalDataTitle;
 
   /// No description provided for @privacyPolicyLocalDataContent.
   ///
   /// In en, this message translates to:
-  /// **'Filaments, print jobs, settings, and statistics are stored locally on your device.'**
+  /// **'FilaLog stores your entered filament and spool data, such as material, manufacturer, colour, density, weights, prices, storage positions and printing temperatures, as well as print jobs, project names, consumption, calculation and cost data locally in the app or browser. Free-text fields may contain personal data. Enter only the information you need. When using an account, inventory data is also synchronised as described below. Processing serves the requested management and calculation functions (Article 6(1)(b) GDPR).'**
   String get privacyPolicyLocalDataContent;
-
-  /// No description provided for @privacyPolicyNoSharingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No data sharing'**
-  String get privacyPolicyNoSharingTitle;
-
-  /// No description provided for @privacyPolicyNoSharingContent.
-  ///
-  /// In en, this message translates to:
-  /// **'No personal data is shared with third parties unless this is required for the use of the app.'**
-  String get privacyPolicyNoSharingContent;
-
-  /// No description provided for @privacyPolicyAccountTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Guest Mode & User Account'**
-  String get privacyPolicyAccountTitle;
 
   /// No description provided for @privacyPolicyGuestModeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Guest Mode'**
+  /// **'Guest mode and trial'**
   String get privacyPolicyGuestModeTitle;
 
   /// No description provided for @privacyPolicyGuestModeContent.
   ///
   /// In en, this message translates to:
-  /// **'The app can be used in guest mode without registration. The data remains stored exclusively on the device.'**
+  /// **'Guest mode is available without registration; guest inventory is managed locally. Technical network data may still be processed. The start and prior use of the free trial are stored locally to determine access entitlement. Upon registration, the previous trial start may be transferred to the account. Trial information may remain stored beyond the end of the trial to take account of prior use. Purposes are providing the trial and preventing repeated use (Article 6(1)(b) or (f) GDPR).'**
   String get privacyPolicyGuestModeContent;
+
+  /// No description provided for @privacyPolicyDeviceStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device storage and backups'**
+  String get privacyPolicyDeviceStorageTitle;
+
+  /// No description provided for @privacyPolicyDeviceStorageContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The app uses local storage for inventory, preferences (such as language and theme), sessions, trial information and local synchronisation backups. The selected language may be stored in the browser on information pages. Access to terminal equipment storage that is strictly necessary for explicitly requested functions is based on section 25(2) TDDDG; consent to other access, where required, is governed by section 25(1) TDDDG. Further processing of personal data is based on Article 6(1)(b) GDPR for the requested service or (f) for necessary security purposes. You manage exported backup files yourself. Local data generally remains stored until the intended cleanup, modification or deletion via the app, browser or device.'**
+  String get privacyPolicyDeviceStorageContent;
+
+  /// No description provided for @privacyPolicyAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and synchronisation'**
+  String get privacyPolicyAccountTitle;
 
   /// No description provided for @privacyPolicyUserAccountTitle.
   ///
   /// In en, this message translates to:
-  /// **'User Account'**
+  /// **'Registration and sign-in'**
   String get privacyPolicyUserAccountTitle;
+
+  /// No description provided for @privacyPolicyUserAccountContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase Authentication processes the account identifier (UID), email address, sign-in method, verification status, creation and sign-in information and session tokens. For email sign-in, your password is transmitted to Firebase Authentication for authentication. FilaLog does not maintain its own password database. The data is necessary for the account, email verification, secure sign-in, reauthentication and access checks (Article 6(1)(b) GDPR; security processing under (f)).'**
+  String get privacyPolicyUserAccountContent;
+
+  /// No description provided for @privacyPolicyGoogleSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional Google sign-in'**
+  String get privacyPolicyGoogleSignInTitle;
+
+  /// No description provided for @privacyPolicyGoogleSignInContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you choose Google to sign in or register, authentication is handled by Google and Firebase. Depending on the permissions granted, the Google account identifier, email address, supplied basic profile information and sign-in tokens are processed. FilaLog does not receive your Google password. The data serves your chosen sign-in method and account association (Article 6(1)(b) GDPR). Google’s own processing is governed by its privacy policy. You can use email sign-in instead.'**
+  String get privacyPolicyGoogleSignInContent;
+
+  /// No description provided for @privacyPolicySyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud synchronisation'**
+  String get privacyPolicySyncTitle;
+
+  /// No description provided for @privacyPolicySyncContent.
+  ///
+  /// In en, this message translates to:
+  /// **'With a registered account, filament, spool and print job data is associated with your UID and stored in Cloud Firestore so it is available on supported devices. Existing guest data may be transferred when an account is created. Local account-related backups and pending changes help with temporary connectivity issues and reauthentication. Processing serves contractual performance (Article 6(1)(b) GDPR). Without the necessary account and inventory information, account functions or synchronisation cannot be provided; local guest use remains possible within the available entitlement.'**
+  String get privacyPolicySyncContent;
+
+  /// No description provided for @privacyPolicyPremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium, payments and contract management'**
+  String get privacyPolicyPremiumTitle;
+
+  /// No description provided for @privacyPolicyPaddleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web subscriptions through Paddle'**
+  String get privacyPolicyPaddleTitle;
+
+  /// No description provided for @privacyPolicyPaddleContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Web purchases are made through Paddle as reseller (Merchant of Record). Paddle processes purchase, payment, billing, contact and transaction data in particular for its own purchase contract. For association and verification, FilaLog receives or processes checkout references, UID-related mappings, purchase and subscription identifiers, plan, amount, currency, status, term information and refund information. A checkout reference is valid for a limited time; expiry is not the same as immediate deletion. Paddle’s checkout details and privacy information apply to Paddle as seller.'**
+  String get privacyPolicyPaddleContent;
+
+  /// No description provided for @privacyPolicyGooglePlayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android subscriptions through Google Play'**
+  String get privacyPolicyGooglePlayTitle;
+
+  /// No description provided for @privacyPolicyGooglePlayContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For Android purchases, Google Play processes purchase and payment data under the applicable store terms. To associate purchases with the FilaLog account, processing includes a derived account identifier, purchase tokens for server-side verification, purchase and subscription information, plan and term. Server records also use hashes of purchase tokens. Status notifications from Google enable verification of renewals, cancellations and changes to access entitlement. The specific seller is identified in the purchase process. Hashes and purchase identifiers are not automatically anonymous.'**
+  String get privacyPolicyGooglePlayContent;
+
+  /// No description provided for @privacyPolicyPaymentPurposeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation and purchase records'**
+  String get privacyPolicyPaymentPurposeTitle;
+
+  /// No description provided for @privacyPolicyPaymentPurposeContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog uses this data to activate, restore and verify Premium, handle purchase-related enquiries and detect incorrect associations or abuse. Legal bases are Article 6(1)(b) GDPR for contractual performance, (f) for secure and traceable purchase association, and (c) where statutory retention obligations apply. Purchase records used for statistics may also contain amounts, statuses, refunds and provider identifiers. You enter payment details with the respective provider, not in a separate FilaLog payment form. New purchases are offered through Paddle or Google Play; PayPal is not a current purchase route.'**
+  String get privacyPolicyPaymentPurposeContent;
+
+  /// No description provided for @privacyPolicyMonitoringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Operational data and usage statistics'**
+  String get privacyPolicyMonitoringTitle;
+
+  /// No description provided for @privacyPolicyHistoricalStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing operational and statistical data'**
+  String get privacyPolicyHistoricalStatsTitle;
+
+  /// No description provided for @privacyPolicyHistoricalStatsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing account, inventory and purchase data may be evaluated into aggregate figures for operation, troubleshooting and product development (Article 6(1)(f) GDPR where necessary and where your interests do not override those interests). Earlier app versions also recorded guest identifiers, app starts and usage states. Older server-side records may remain; a technical identifier alone does not make them anonymous. The new app version no longer uses the former guest tracking calls to store new statistical data. This does not automatically delete historical records.'**
+  String get privacyPolicyHistoricalStatsContent;
+
+  /// No description provided for @privacyPolicyMonitoringV2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared but not yet enabled monitoring'**
+  String get privacyPolicyMonitoringV2Title;
+
+  /// No description provided for @privacyPolicyMonitoringV2Content.
+  ///
+  /// In en, this message translates to:
+  /// **'The new Monitoring V2 is prepared but disabled in this version. If enabled later, it is intended to aggregate events such as app starts, page views and feature actions into daily counts using an event identifier, platform and, where applicable, page name. It is not intended for individual usage profiles or persistent guest identifiers. For signed-in requests, the UID may be used on the server for access and deletion checks. The planned daily counts contain no UID; a hash with a 48-hour expiry is intended to identify duplicate events. This does not guarantee actual deletion after exactly 48 hours. Before activation, actual processing and legal bases will be specified and required consent obtained. Technical operational logs are separate.'**
+  String get privacyPolicyMonitoringV2Content;
+
+  /// No description provided for @privacyPolicyQuestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support, cancellation and withdrawal'**
+  String get privacyPolicyQuestionsTitle;
+
+  /// No description provided for @privacyPolicyQuestionsContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact by email or letter'**
+  String get privacyPolicyQuestionsContactTitle;
+
+  /// No description provided for @privacyPolicyQuestionsContactContent.
+  ///
+  /// In en, this message translates to:
+  /// **'When you contact FilaLog, we process your email address or contact details, message, voluntarily supplied information and, where applicable, case or purchase identifiers. The existing mailbox support@filalog.de is operated through STRATO. Purposes are handling your request and, where applicable, contract management, safeguarding statutory rights and documenting communication. Legal bases are Article 6(1)(b) GDPR for contractual enquiries, (c) for legal obligations and (f) for other legitimate support and documentation interests. Please do not send passwords or full payment details. When using sellers’ cancellation or withdrawal routes, their privacy information applies.'**
+  String get privacyPolicyQuestionsContactContent;
+
+  /// No description provided for @privacyPolicyDirectWithdrawalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared direct withdrawal form'**
+  String get privacyPolicyDirectWithdrawalTitle;
+
+  /// No description provided for @privacyPolicyDirectWithdrawalContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The additional electronic FilaLog withdrawal form has not yet been released. If released later, the intended data includes name, contract or part of contract, confirmation email, language, case reference, declaration and server-side receipt time for handling and evidence. The declaration and separate delivery states are intended to be stored in Firestore, with a confirmation and internal notification sent through the existing STRATO mailbox. A declaration fingerprint, pseudonymous recipient key and recipient/global counters are intended to prevent duplicate submissions and abuse, without storing the raw IP in those counters. Infrastructure logs may independently contain IP addresses. Before activation, the specific legal bases, recipients and retention will be determined; intended bases are statutory obligations, contractual handling and necessary abuse prevention and evidence interests (Article 6(1)(c), (b) or (f) GDPR). Until then, consumers use the available seller routes or, for direct FilaLog contracts, email or letter.'**
+  String get privacyPolicyDirectWithdrawalContent;
+
+  /// No description provided for @privacyPolicyRecipientsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients and international data processing'**
+  String get privacyPolicyRecipientsTitle;
+
+  /// No description provided for @privacyPolicyNoSharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service providers and other recipients'**
+  String get privacyPolicyNoSharingTitle;
+
+  /// No description provided for @privacyPolicyNoSharingContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase/Google Cloud services (Google) are used for technical provision, and STRATO GmbH for the email mailbox. Where they process data on our behalf, the relevant processor requirements under Article 28 GDPR apply. Google may also be a controller for its own service data and Google sign-in. Paddle and Google Play process purchase and payment data for their own processing and contractual obligations in particular. The specific provider and seller entity is identified in the respective contractual information. Additional recipients may be involved in particular for statutory disclosure obligations or where necessary to establish or defend legal claims.'**
+  String get privacyPolicyNoSharingContent;
+
+  /// No description provided for @privacyPolicyRegionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage locations and transfers'**
+  String get privacyPolicyRegionsTitle;
+
+  /// No description provided for @privacyPolicyRegionsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The FilaLog Firestore database is located in European multi-region eur3; backend Functions are configured for europe-west1. This does not mean that all data is processed exclusively in the EU. According to Firebase, Authentication is operated in the United States. Other infrastructure, hosting, support and payment services may also process data outside the EEA. Transfers subject to Chapter V GDPR are governed by the applicable adequacy decisions (such as the EU-US Data Privacy Framework for appropriately certified recipients) or suitable safeguards such as EU standard contractual clauses. You may request details of the applicable safeguards and, where appropriate, a copy via support@filalog.de.'**
+  String get privacyPolicyRegionsContent;
+
+  /// No description provided for @privacyPolicyProviderPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers’ privacy information'**
+  String get privacyPolicyProviderPrivacyTitle;
+
+  /// No description provided for @privacyPolicyProviderPrivacyContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Further information: Firebase – https://firebase.google.com/support/privacy; Google (including Google sign-in and Google Play) – https://policies.google.com/privacy?hl=en; Paddle – https://www.paddle.com/legal/privacy; STRATO – https://www.strato.de/datenschutz/. These providers describe their own processing, rights and, where applicable, international transfers.'**
+  String get privacyPolicyProviderPrivacyContent;
+
+  /// No description provided for @privacyPolicyRetentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention and account deletion'**
+  String get privacyPolicyRetentionTitle;
+
+  /// No description provided for @privacyPolicyRetentionGeneralTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention periods'**
+  String get privacyPolicyRetentionGeneralTitle;
+
+  /// No description provided for @privacyPolicyRetentionGeneralContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and inventory data is generally needed for the duration of account use. Other data depends on its purpose: as long as trial or purchase entitlement needs to be established, an enquiry or contractual matter handled, a security incident investigated or a legal obligation met. Where evidence or legal defence is necessary, data may be retained until the evidential purpose ends or applicable statutory retention or limitation periods expire. Provider backups and infrastructure logs are deleted under the applicable service retention and deletion rules. Firebase describes Authentication IP logs lasting a few weeks and Hosting IP data lasting a few months; these are not general retention periods for all FilaLog data.'**
+  String get privacyPolicyRetentionGeneralContent;
+
+  /// No description provided for @privacyPolicyAccountDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your FilaLog account'**
+  String get privacyPolicyAccountDeletionTitle;
+
+  /// No description provided for @privacyPolicyAccountDeletionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'You can delete your account using the designated deletion function after reauthentication. The procedure is designed to remove the Firebase sign-in account, associated cloud inventory, print jobs, purchase/subscription mappings and clearly account-related monitoring data. If disrupted, deletion may be resumed through a recovery process. Local account-related cloud backups are cleaned up after confirmed deletion; separately exported backups, other accounts’ backups or independent guest data and preferences may remain. Deleting your account does not automatically terminate the subscription with the seller. You may also contact support@filalog.de independently of this process.'**
+  String get privacyPolicyAccountDeletionContent;
+
+  /// No description provided for @privacyPolicyRemainingDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data that may remain after account deletion'**
+  String get privacyPolicyRemainingDataTitle;
+
+  /// No description provided for @privacyPolicyRemainingDataContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical deletion records with account identifier, status and timestamps protect against unintended recreation and enable secure confirmation or recovery. Purchase statistics may remain without a direct UID association but may still contain identifiable transaction references. Older guest statistics that cannot reliably be associated with the account and aggregate counters are not automatically removed by account deletion. Necessary purchase, support and contractual evidence, particularly for legal obligations or legal claims, remains stored for its specific purpose (Article 6(1)(c) or (f) GDPR). Such data does not become anonymous merely by removing the UID or through hashing. Records held by the respective seller, its backups and other independent processing are not automatically deleted. You can submit additional deletion requests through support.'**
+  String get privacyPolicyRemainingDataContent;
+
+  /// No description provided for @privacyPolicyRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights and supervisory authority'**
+  String get privacyPolicyRightsTitle;
+
+  /// No description provided for @privacyPolicyRightsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access, rectification, erasure and other rights'**
+  String get privacyPolicyRightsLabel;
+
+  /// No description provided for @privacyPolicyRightsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject to the GDPR, you have rights of access (Article 15), rectification (Article 16), erasure (Article 17), restriction (Article 18) and data portability (Article 20). Where processing relies on consent, you may withdraw it at any time with effect for the future; prior lawful processing remains unaffected. To exercise your rights, contact support@filalog.de. Proportionate identity verification may be required to protect your data.'**
+  String get privacyPolicyRightsContent;
+
+  /// No description provided for @privacyPolicyObjectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to object (Article 21 GDPR)'**
+  String get privacyPolicyObjectionTitle;
+
+  /// No description provided for @privacyPolicyObjectionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'You may object at any time to processing based on Article 6(1)(f) GDPR on grounds relating to your particular situation. Such processing will then stop unless compelling legitimate grounds override your interests or the processing serves the establishment, exercise or defence of legal claims. You may object to processing for direct marketing at any time without giving a reason.'**
+  String get privacyPolicyObjectionContent;
+
+  /// No description provided for @privacyPolicyAutomatedAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provision of data and automated access checks'**
+  String get privacyPolicyAutomatedAccessTitle;
+
+  /// No description provided for @privacyPolicyAutomatedAccessContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Required account, trial and purchase data is used automatically to check the agreed entitlement and grant or restrict access. Without this information, the requested account or Premium functions cannot be provided. The check is based on entitlement status and purchase evidence, not on an individual advertising or behavioural profile. If you believe an access decision is incorrect or would like a person to review it, contact support@filalog.de. Voluntary information and non-essential consent are not prerequisites for using necessary functions.'**
+  String get privacyPolicyAutomatedAccessContent;
+
+  /// No description provided for @privacyPolicyComplaintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to lodge a complaint'**
+  String get privacyPolicyComplaintTitle;
+
+  /// No description provided for @privacyPolicyComplaintContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Article 77 GDPR you have the right to lodge a complaint with a data protection supervisory authority, in particular in the place of your habitual residence, place of work or alleged infringement. For FilaLog’s location, the State Commissioner for Data Protection and Freedom of Information of North Rhine-Westphalia (LDI NRW), https://www.ldi.nrw.de/, is a relevant authority.'**
+  String get privacyPolicyComplaintContent;
 
   /// No description provided for @termsOfService.
   ///
@@ -1460,176 +1856,308 @@ abstract class AppLocalizations {
   /// No description provided for @termsOfServiceScope.
   ///
   /// In en, this message translates to:
-  /// **'Scope'**
+  /// **'Provider and scope'**
   String get termsOfServiceScope;
+
+  /// No description provided for @termsOfServiceProviderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get termsOfServiceProviderTitle;
+
+  /// No description provided for @termsOfServiceProviderContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog is provided by Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Germany. You can contact FilaLog at support@filalog.de.'**
+  String get termsOfServiceProviderContent;
 
   /// No description provided for @termsOfServiceAppUsageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Use of the App'**
+  /// **'Scope of service'**
   String get termsOfServiceAppUsageTitle;
 
   /// No description provided for @termsOfServiceAppUsageContent.
   ///
   /// In en, this message translates to:
-  /// **'These Terms of Service apply to the use of FilaLog on all supported platforms.'**
+  /// **'FilaLog helps you manage filaments, spools and print jobs, analyse stock and calculate printing costs. With a registered FilaLog account, you can synchronise your inventory data across supported platforms. The agreed scope of service applies.'**
   String get termsOfServiceAppUsageContent;
 
   /// No description provided for @termsOfServiceAgreementTitle.
   ///
   /// In en, this message translates to:
-  /// **'Agreement'**
+  /// **'Application of these terms'**
   String get termsOfServiceAgreementTitle;
 
   /// No description provided for @termsOfServiceAgreementContent.
   ///
   /// In en, this message translates to:
-  /// **'By using the app, you agree to these Terms of Service.'**
+  /// **'These terms govern use of FilaLog to the extent that they have been validly agreed. Merely opening the app or this page does not constitute separate consent to new or amended contractual terms. Statutory rights and validly agreed individual arrangements take precedence. Purchases through Paddle or Google Play are also subject to the applicable purchase terms.'**
   String get termsOfServiceAgreementContent;
+
+  /// No description provided for @termsOfServiceMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial, Premium and termination'**
+  String get termsOfServiceMembership;
+
+  /// No description provided for @termsOfServiceTrialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free trial'**
+  String get termsOfServiceTrialTitle;
+
+  /// No description provided for @termsOfServiceTrialContent.
+  ///
+  /// In en, this message translates to:
+  /// **'New eligible users can try FilaLog free of charge for seven days, including in guest mode. A trial already used may be taken into account upon registration. The trial does not automatically become paid. After it ends, continued regular use requires valid Premium or another entitlement.'**
+  String get termsOfServiceTrialContent;
+
+  /// No description provided for @termsOfServicePurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase and activation'**
+  String get termsOfServicePurchaseTitle;
+
+  /// No description provided for @termsOfServicePurchaseContent.
+  ///
+  /// In en, this message translates to:
+  /// **'A paid subscription arises only through a separately confirmed purchase. For web purchases, Paddle sells access as reseller; Android purchases through Google Play billing are subject to the applicable Google Play purchase terms. FilaLog remains the provider of the app. The seller, total price, billing period and purchase terms are specified in the relevant purchase process. Premium is assigned to the associated FilaLog account after purchase data is verified.'**
+  String get termsOfServicePurchaseContent;
+
+  /// No description provided for @termsOfServiceDurationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Term and renewal'**
+  String get termsOfServiceDurationTitle;
+
+  /// No description provided for @termsOfServiceDurationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Depending on the platform and plan, monthly or annual billing may be available. Subscriptions may renew automatically under the purchase agreement and applicable law. Mandatory statutory rights, including any applicable right to terminate with shorter notice after the initial term, remain unaffected. Further plan information is available under “Premium & Subscription”.'**
+  String get termsOfServiceDurationContent;
+
+  /// No description provided for @termsOfServiceCancellationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation, withdrawal and refunds'**
+  String get termsOfServiceCancellationTitle;
+
+  /// No description provided for @termsOfServiceCancellationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage web subscriptions through Paddle and Android subscriptions through Google Play. Cancellation at the end of the paid period generally stops further automatic renewals. Statutory rights to earlier termination remain unaffected. Withdrawal and refunds are separate matters. Use the relevant cancellation, withdrawal and refund information and access options. Opening a link alone does not submit a cancellation or withdrawal.'**
+  String get termsOfServiceCancellationContent;
 
   /// No description provided for @termsOfServiceUserObligations.
   ///
   /// In en, this message translates to:
-  /// **'User Obligations'**
+  /// **'Account, data and permitted use'**
   String get termsOfServiceUserObligations;
+
+  /// No description provided for @termsOfServiceAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User account'**
+  String get termsOfServiceAccountTitle;
+
+  /// No description provided for @termsOfServiceAccountContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your account credentials. If you suspect unauthorised use, contact support. Inventory data in guest mode is managed locally; existing guest data can be transferred to your account when you register.'**
+  String get termsOfServiceAccountContent;
 
   /// No description provided for @termsOfServiceResponsibilityTitle.
   ///
   /// In en, this message translates to:
-  /// **'Responsibility'**
+  /// **'Your input and backups'**
   String get termsOfServiceResponsibilityTitle;
 
   /// No description provided for @termsOfServiceResponsibilityContent.
   ///
   /// In en, this message translates to:
-  /// **'The user is responsible for the data they enter into the app.'**
+  /// **'Take care to enter accurate information, particularly weights, prices, material data and print jobs. Calculations are based on stored values and may differ from actual consumption or costs. Use the available backup options for important data. FilaLog’s statutory obligations and your rights in the event of defects remain unaffected.'**
   String get termsOfServiceResponsibilityContent;
 
   /// No description provided for @termsOfServiceMisuseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Misuse'**
+  /// **'Permitted use'**
   String get termsOfServiceMisuseTitle;
 
   /// No description provided for @termsOfServiceMisuseContent.
   ///
   /// In en, this message translates to:
-  /// **'The app must not be misused or used to carry out unlawful activities.'**
+  /// **'Use FilaLog lawfully. In particular, do not access other people’s accounts without authorisation, bypass access restrictions to other people’s data or deliberately interfere with the security or operation of the app. Actions permitted by law remain permitted.'**
   String get termsOfServiceMisuseContent;
+
+  /// No description provided for @termsOfServiceDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account'**
+  String get termsOfServiceDeletionTitle;
+
+  /// No description provided for @termsOfServiceDeletionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'You can delete your FilaLog account using the designated function. Back up any data you need beforehand. Deleting your account or uninstalling the app does not automatically end a paid subscription; cancel it separately with the seller if you wish to prevent further renewals. This does not restrict your right to delete your account. Details on data processing and retention are provided in the privacy policy.'**
+  String get termsOfServiceDeletionContent;
 
   /// No description provided for @termsOfServiceLicensesRights.
   ///
   /// In en, this message translates to:
-  /// **'Licenses & Usage Rights'**
+  /// **'Licences and usage rights'**
   String get termsOfServiceLicensesRights;
 
   /// No description provided for @termsOfServiceCopyrightTitle.
   ///
   /// In en, this message translates to:
-  /// **'Copyright'**
+  /// **'Right to use FilaLog'**
   String get termsOfServiceCopyrightTitle;
 
   /// No description provided for @termsOfServiceCopyrightContent.
   ///
   /// In en, this message translates to:
-  /// **'All rights to the app, its design, and its content remain with the developer.'**
+  /// **'You may use FilaLog for your own purposes within the scope of your valid entitlement. Rights in FilaLog’s own components and third-party rights remain with their respective holders. Manufacturer information, trademarks and external data sources are not claimed wholesale as FilaLog’s property.'**
   String get termsOfServiceCopyrightContent;
 
   /// No description provided for @termsOfServiceNoDistributionTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Distribution'**
+  /// **'Copying and licences'**
   String get termsOfServiceNoDistributionTitle;
 
   /// No description provided for @termsOfServiceNoDistributionContent.
   ///
   /// In en, this message translates to:
-  /// **'The app may not be copied, modified, or redistributed without express permission, unless permitted by law.'**
+  /// **'Copying, modifying and distributing protected components requires permission unless already permitted by law or by a licence. In particular, statutory rights relating to the use of computer programs and the licences of open-source components remain unaffected.'**
   String get termsOfServiceNoDistributionContent;
+
+  /// No description provided for @termsOfServiceUserDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own content'**
+  String get termsOfServiceUserDataTitle;
+
+  /// No description provided for @termsOfServiceUserDataContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing rights in content you enter remain with the respective rights holders. FilaLog claims no exclusive copyright in that content. Your input is processed to provide the agreed functions and for the purposes described in the privacy policy; these terms do not grant FilaLog an unrestricted licence to exploit your data.'**
+  String get termsOfServiceUserDataContent;
 
   /// No description provided for @termsOfServiceChanges.
   ///
   /// In en, this message translates to:
-  /// **'Changes'**
+  /// **'Updates and consumer rights'**
   String get termsOfServiceChanges;
 
   /// No description provided for @termsOfServiceUpdatesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Updates to the Terms'**
+  /// **'Changes to the service and terms'**
   String get termsOfServiceUpdatesTitle;
 
   /// No description provided for @termsOfServiceUpdatesContent.
   ///
   /// In en, this message translates to:
-  /// **'The Terms of Service may be updated when new features are introduced or when required by changes in applicable law.'**
+  /// **'Required updates, including security updates, are governed by statutory obligations. Further changes to digital services are permissible only under the applicable statutory and contractual conditions. Changes to these terms do not become binding merely through publication or continued use. Where consent is required, it must be validly obtained.'**
   String get termsOfServiceUpdatesContent;
+
+  /// No description provided for @termsOfServiceConsumerRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statutory rights for digital products'**
+  String get termsOfServiceConsumerRightsTitle;
+
+  /// No description provided for @termsOfServiceConsumerRightsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statutory consumer rights relating to failure to supply, defects, required updates and modifications remain unaffected. Where the legal conditions are met, remedies may include bringing the product into conformity, a price reduction, termination and damages. These rights are not categorically excluded by the trial or use under a free-of-charge contract.'**
+  String get termsOfServiceConsumerRightsContent;
 
   /// No description provided for @termsOfServiceFinalProvisions.
   ///
   /// In en, this message translates to:
-  /// **'Final Provisions'**
+  /// **'Liability, contact and applicable law'**
   String get termsOfServiceFinalProvisions;
+
+  /// No description provided for @termsOfServiceLiabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Liability and calculation information'**
+  String get termsOfServiceLiabilityTitle;
+
+  /// No description provided for @termsOfServiceLiabilityContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Liability is governed by statutory law. FilaLog provides management and calculation tools but does not control a 3D printer or verify the suitability of materials or parts for a particular purpose. Follow current manufacturer instructions. These notes do not exclude statutory liability or statutory rights in the event of defects.'**
+  String get termsOfServiceLiabilityContent;
+
+  /// No description provided for @termsOfServiceSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support and further information'**
+  String get termsOfServiceSupportTitle;
+
+  /// No description provided for @termsOfServiceSupportContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For questions about the app, your account or Premium activation, contact support@filalog.de. For purchase-related questions, the relevant seller’s contact channels are also available. Do not send passwords or full payment details. Further details are available in the Premium & Subscription, privacy, withdrawal and refund information.'**
+  String get termsOfServiceSupportContent;
 
   /// No description provided for @termsOfServiceApplicableLawTitle.
   ///
   /// In en, this message translates to:
-  /// **'Applicable Law'**
+  /// **'Applicable law'**
   String get termsOfServiceApplicableLawTitle;
 
   /// No description provided for @termsOfServiceApplicableLawContent.
   ///
   /// In en, this message translates to:
-  /// **'The applicable law at the provider\'s place of business shall apply, to the extent permitted by law.'**
+  /// **'Contracts concluded directly with FilaLog are governed by German law to the extent that this choice of law is permitted. If you are a consumer, this does not deprive you of the protection of mandatory provisions of the law that would apply without that choice, in particular the law of your habitual residence where the statutory conditions are met. Purchase contracts with other sellers are subject to their validly agreed terms and applicable law.'**
   String get termsOfServiceApplicableLawContent;
-
-  /// No description provided for @privacyPolicyUserAccountContent.
-  ///
-  /// In en, this message translates to:
-  /// **'When using a user account, data is synchronized across supported devices via the cloud.'**
-  String get privacyPolicyUserAccountContent;
-
-  /// No description provided for @privacyPolicyRightsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Rights'**
-  String get privacyPolicyRightsTitle;
-
-  /// No description provided for @privacyPolicyRightsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Data Protection Rights'**
-  String get privacyPolicyRightsLabel;
-
-  /// No description provided for @privacyPolicyRightsContent.
-  ///
-  /// In en, this message translates to:
-  /// **'You have the right to access, correct, delete, and restrict the processing of your personal data within the scope of applicable data protection laws.'**
-  String get privacyPolicyRightsContent;
-
-  /// No description provided for @privacyPolicyQuestionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Questions About Data Protection'**
-  String get privacyPolicyQuestionsTitle;
-
-  /// No description provided for @privacyPolicyQuestionsContactTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact'**
-  String get privacyPolicyQuestionsContactTitle;
-
-  /// No description provided for @privacyPolicyQuestionsContactContent.
-  ///
-  /// In en, this message translates to:
-  /// **'If you have questions about data protection, you can contact us using the contact details provided in the legal notice.'**
-  String get privacyPolicyQuestionsContactContent;
 
   /// No description provided for @imprint.
   ///
   /// In en, this message translates to:
   /// **'Legal Notice'**
   String get imprint;
+
+  /// No description provided for @imprintUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'16 December 2026'**
+  String get imprintUpdated;
+
+  /// No description provided for @imprintLegalBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider information pursuant to section 5 of the German Digital Services Act (DDG).'**
+  String get imprintLegalBasis;
+
+  /// No description provided for @imprintTaxStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT status'**
+  String get imprintTaxStatusLabel;
+
+  /// No description provided for @imprintTaxStatusValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Small business under section 19 of the German VAT Act (UStG).'**
+  String get imprintTaxStatusValue;
+
+  /// No description provided for @imprintDisputeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumer dispute resolution'**
+  String get imprintDisputeTitle;
+
+  /// No description provided for @imprintDisputeContent.
+  ///
+  /// In en, this message translates to:
+  /// **'I am neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration body. Statutory information obligations in individual disputes under section 37 of the German Consumer Dispute Resolution Act (VSBG) remain unaffected.'**
+  String get imprintDisputeContent;
 
   /// No description provided for @imprintProviderDetailsTitle.
   ///
@@ -1730,7 +2258,7 @@ abstract class AppLocalizations {
   /// No description provided for @imprintBusinessPurposeValue.
   ///
   /// In en, this message translates to:
-  /// **'Development and provision of the FilaLog software application for managing 3D printing filament and related functions.'**
+  /// **'Development and provision of FilaLog as a web application and Android app for managing 3D printing filament and spools, calculating printing costs, managing print jobs, analysing inventory and synchronising cloud data for registered accounts.'**
   String get imprintBusinessPurposeValue;
 
   /// No description provided for @imprintLegalNotesTitle.
@@ -1772,122 +2300,254 @@ abstract class AppLocalizations {
   /// No description provided for @premiumMembershipTitle.
   ///
   /// In en, this message translates to:
-  /// **'Premium Membership'**
+  /// **'Premium and trial'**
   String get premiumMembershipTitle;
 
   /// No description provided for @premiumTitle.
   ///
   /// In en, this message translates to:
-  /// **'Premium'**
+  /// **'Service features'**
   String get premiumTitle;
 
   /// No description provided for @premiumContent.
   ///
   /// In en, this message translates to:
-  /// **'FilaLog can be tested free of charge for seven days. After that, a Premium membership is required to continue using the app.'**
+  /// **'FilaLog helps you manage filaments and spools, analyse inventory, calculate print costs and document print jobs. With a registered FilaLog account, you can synchronise inventory data across the supported platforms. Premium entitles you to continue regular use of FilaLog within the agreed service features.'**
   String get premiumContent;
-
-  /// No description provided for @premiumTrialTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Trial Period'**
-  String get premiumTrialTitle;
-
-  /// No description provided for @premiumTrialContent.
-  ///
-  /// In en, this message translates to:
-  /// **'All features are available without restrictions during the seven-day trial period.'**
-  String get premiumTrialContent;
-
-  /// No description provided for @premiumBillingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Billing'**
-  String get premiumBillingTitle;
-
-  /// No description provided for @premiumPaymentProcessingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment Processing'**
-  String get premiumPaymentProcessingTitle;
-
-  /// No description provided for @premiumPaymentProcessingContent.
-  ///
-  /// In en, this message translates to:
-  /// **'For the web version, payments are processed through Paddle. On Android, payments are processed through Google Play.'**
-  String get premiumPaymentProcessingContent;
-
-  /// No description provided for @premiumPlatformsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Platforms'**
-  String get premiumPlatformsTitle;
-
-  /// No description provided for @premiumPlatformsContent.
-  ///
-  /// In en, this message translates to:
-  /// **'For the web version, Premium can be purchased through the official FilaLog website using Paddle. On Android, Premium is purchased through Google Play.'**
-  String get premiumPlatformsContent;
-
-  /// No description provided for @premiumTrialAndPremiumTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Trial Period & Premium'**
-  String get premiumTrialAndPremiumTitle;
 
   /// No description provided for @premiumSevenDayTrialTitle.
   ///
   /// In en, this message translates to:
-  /// **'7-Day Trial'**
+  /// **'Free seven-day trial'**
   String get premiumSevenDayTrialTitle;
 
   /// No description provided for @premiumSevenDayTrialContent.
   ///
   /// In en, this message translates to:
-  /// **'New users can test FilaLog free of charge for seven days.'**
+  /// **'Eligible new users can try FilaLog free of charge for seven days, including in guest mode without registering. A trial used previously may be taken into account upon registration. The FilaLog trial is not a paid subscription and does not automatically convert into one.'**
   String get premiumSevenDayTrialContent;
 
   /// No description provided for @premiumAfterTrialTitle.
   ///
   /// In en, this message translates to:
-  /// **'After the Trial'**
+  /// **'Use after the trial'**
   String get premiumAfterTrialTitle;
 
   /// No description provided for @premiumAfterTrialContent.
   ///
   /// In en, this message translates to:
-  /// **'After the trial period ends, a Premium membership is required to continue using FilaLog.'**
+  /// **'Once your free trial has ended, a valid Premium or other access entitlement is required for continued regular use. A paid subscription starts only through a separate confirmed purchase.'**
   String get premiumAfterTrialContent;
+
+  /// No description provided for @premiumBillingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans and billing'**
+  String get premiumBillingTitle;
+
+  /// No description provided for @premiumWebPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web version through Paddle'**
+  String get premiumWebPlanTitle;
+
+  /// No description provided for @premiumWebPlanContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicative price in Germany: €19.99 per year, equivalent to about €1.67 per month. The annual amount is billed annually; the monthly equivalent is not a separate monthly web plan.'**
+  String get premiumWebPlanContent;
+
+  /// No description provided for @premiumAndroidPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android through Google Play'**
+  String get premiumAndroidPlanTitle;
+
+  /// No description provided for @premiumAndroidPlanContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicative prices in Germany: €2.49 per month or €19.99 per year (equivalent to about €1.67 per month with annual billing). Actual plans and prices may differ by country, currency or offer.'**
+  String get premiumAndroidPlanContent;
+
+  /// No description provided for @premiumTotalPriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Total price and payment methods'**
+  String get premiumTotalPriceTitle;
+
+  /// No description provided for @premiumTotalPriceContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Before purchasing, check the actual displayed total including applicable taxes, the billing period, the available payment methods and the seller’s purchase terms. With a recurring plan, the agreed charges apply to each billing period while the subscription continues.'**
+  String get premiumTotalPriceContent;
+
+  /// No description provided for @premiumPurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase and activation'**
+  String get premiumPurchaseTitle;
+
+  /// No description provided for @premiumPaymentProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller and purchasing channel'**
+  String get premiumPaymentProcessingTitle;
+
+  /// No description provided for @premiumPaymentProcessingContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For web purchases, Paddle sells access as a reseller (merchant of record). Android purchases through Google Play billing are governed by the Google Play terms. In the European Economic Area, Google Commerce Limited is the contracting party for such purchases. FilaLog remains the app provider. See your purchase documents for the applicable seller and purchase details.'**
+  String get premiumPaymentProcessingContent;
+
+  /// No description provided for @premiumActivationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking to your FilaLog account'**
+  String get premiumActivationTitle;
+
+  /// No description provided for @premiumActivationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Before purchasing, sign in with the FilaLog account to which Premium should be linked. Access is activated after verification of the purchase and subscription data. The entitlement linked to the account is taken into account when accessing FilaLog on supported platforms. If access is not activated, contact support with the order ID or purchase receipt. Do not send full payment details.'**
+  String get premiumActivationContent;
+
+  /// No description provided for @premiumRestorationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing purchases and receipts'**
+  String get premiumRestorationTitle;
+
+  /// No description provided for @premiumRestorationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you already have a valid Google Play subscription, you can use the Restore purchases feature in the Android app. Use the relevant Google Play account and the associated FilaLog account. Web subscriptions are verified based on their link to the FilaLog account. Keep the seller’s purchase confirmation and do not buy again simply because activation is delayed. Contact support if there is an account-linking issue or your account has been deleted.'**
+  String get premiumRestorationContent;
 
   /// No description provided for @premiumMembershipTermsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Membership'**
+  /// **'Duration and renewal'**
   String get premiumMembershipTermsTitle;
 
   /// No description provided for @premiumDurationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Subscription Periods'**
+  /// **'Billing period and automatic renewal'**
   String get premiumDurationTitle;
 
   /// No description provided for @premiumDurationContent.
   ///
   /// In en, this message translates to:
-  /// **'For the web version, Premium is offered as an annual subscription for €19.99 per year. On Android, monthly and annual subscriptions are available through Google Play.'**
+  /// **'Depending on the plan, Premium is billed monthly or annually. A subscription may renew automatically for a charge unless it has been terminated. Actual duration, renewal timing and conditions are governed by the purchase contract and applicable law. Mandatory statutory rights, including any applicable right to terminate with shorter notice after an initial term, remain unaffected.'**
   String get premiumDurationContent;
+
+  /// No description provided for @premiumPaymentStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment issues and expiry'**
+  String get premiumPaymentStatusTitle;
+
+  /// No description provided for @premiumPaymentStatusContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If a payment fails, a subscription expires or the contract is effectively terminated, the access entitlement may change according to the actual subscription status. If payment issues occur, check the seller’s information. A remaining valid entitlement is to be taken into account. Notifications about changes to prices or terms are governed by applicable statutory and contractual requirements.'**
+  String get premiumPaymentStatusContent;
+
+  /// No description provided for @premiumCancellationSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation and subscription management'**
+  String get premiumCancellationSectionTitle;
 
   /// No description provided for @premiumCancellationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancellation'**
+  /// **'Ending your subscription'**
   String get premiumCancellationTitle;
 
   /// No description provided for @premiumCancellationContent.
   ///
   /// In en, this message translates to:
-  /// **'The membership can be cancelled at any time effective at the end of the current subscription period.'**
+  /// **'Manage web subscriptions through Paddle and Android subscriptions through Google Play subscription management. An ordinary cancellation through the seller generally prevents further automatic renewals. When a cancellation takes effect at the end of the paid period, access continues until that point as long as the entitlement remains valid. Earlier termination dates available under applicable law remain unaffected.'**
   String get premiumCancellationContent;
+
+  /// No description provided for @premiumGoogleEarlyCancellationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Special Google Play cancellation option'**
+  String get premiumGoogleEarlyCancellationTitle;
+
+  /// No description provided for @premiumGoogleEarlyCancellationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play offers eligible users in Germany an immediate cancellation option with a partial refund after the original subscription term for subscriptions purchased on or after 1 March 2022 with billing periods longer than one month. Check this option in Google Play subscription management and its refund information. Immediate termination ends the entitlement associated with that subscription. Statutory rights remain unaffected.'**
+  String get premiumGoogleEarlyCancellationContent;
+
+  /// No description provided for @premiumPaddleEarlyCancellationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier termination through Paddle'**
+  String get premiumPaddleEarlyCancellationTitle;
+
+  /// No description provided for @premiumPaddleEarlyCancellationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you purchased a subscription through Paddle and wish to assert a right to earlier termination or a possible partial refund, you can contact Paddle buyer support. FilaLog support can also help with identifying your subscription. Statutory termination and refund rights remain unaffected.'**
+  String get premiumPaddleEarlyCancellationContent;
+
+  /// No description provided for @premiumDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion and uninstalling'**
+  String get premiumDeletionTitle;
+
+  /// No description provided for @premiumDeletionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your FilaLog account or uninstalling the app does not automatically cancel an existing subscription. Prevent further paid renewals by cancelling separately with the seller. This does not restrict your right to delete your FilaLog account.'**
+  String get premiumDeletionContent;
+
+  /// No description provided for @premiumRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumer rights and help'**
+  String get premiumRightsTitle;
+
+  /// No description provided for @premiumRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal and refunds'**
+  String get premiumRefundTitle;
+
+  /// No description provided for @premiumRefundContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal, cancellation and refunds are different processes. Cancellation does not automatically result in a refund in every case. Statutory rights and the seller’s additional refund procedures apply. Further information is available in the withdrawal notice and refund information. Your statutory rights remain unaffected.'**
+  String get premiumRefundContent;
+
+  /// No description provided for @premiumUpdatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital services and updates'**
+  String get premiumUpdatesTitle;
+
+  /// No description provided for @premiumUpdatesContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Statutory consumer rights for digital products remain in place, including rights relating to defects, failure to supply and required updates including security updates. Changes to a continuously supplied digital service are governed by statutory requirements and applicable contractual terms.'**
+  String get premiumUpdatesContent;
+
+  /// No description provided for @premiumSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription support'**
+  String get premiumSupportTitle;
+
+  /// No description provided for @premiumSupportContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact the seller for questions about payments, invoices, cancellation and refunds. Paddle buyer support: help@paddle.com or paddle.net. Google Play Help: support.google.com/googleplay. For questions about FilaLog, activation and account linking, contact support@filalog.de.'**
+  String get premiumSupportContent;
 
   /// No description provided for @withdrawal.
   ///
@@ -1895,23 +2555,287 @@ abstract class AppLocalizations {
   /// **'Right of Withdrawal'**
   String get withdrawal;
 
+  /// No description provided for @withdrawalExerciseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercising your right of withdrawal'**
+  String get withdrawalExerciseTitle;
+
+  /// No description provided for @withdrawalDeclarationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear declaration'**
+  String get withdrawalDeclarationTitle;
+
+  /// No description provided for @withdrawalDeclarationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have a statutory right of withdrawal, you can withdraw from the contract without giving a reason. Clearly communicate your decision to the party responsible for the contract, for example by email or letter. You may also use the electronic withdrawal function where available for your contract. A refund request or ordinary subscription cancellation is not automatically a withdrawal.'**
+  String get withdrawalDeclarationContent;
+
+  /// No description provided for @withdrawalElectronicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronic withdrawal'**
+  String get withdrawalElectronicTitle;
+
+  /// No description provided for @withdrawalElectronicContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For electronic withdrawal, provide or confirm your name, the contract concerned and the electronic contact details for receiving confirmation. Your declaration is transmitted only when you submit it using the confirmation function. When using the statutory electronic withdrawal function, you receive prompt confirmation of receipt on a durable medium, including the contents of the declaration and the date and time of receipt. Merely opening a link does not declare withdrawal.'**
+  String get withdrawalElectronicContent;
+
+  /// No description provided for @withdrawalChannelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contracting parties and withdrawal channels'**
+  String get withdrawalChannelsTitle;
+
+  /// No description provided for @withdrawalPaddleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web subscription through Paddle'**
+  String get withdrawalPaddleTitle;
+
+  /// No description provided for @withdrawalPaddleContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddle acts as the reseller (merchant of record). Under Paddle’s buyer terms, for purchases from Germany the contracting party is Paddle.com Market Limited, 30 Old Bailey, London, EC4M 7AU, United Kingdom. For eligible EU transactions, Paddle describes a withdrawal function in its customer portal during the withdrawal period. Open the portal using the link in your purchase receipt or paddle.net and select the withdrawal option if shown. You may also clearly declare withdrawal to the seller, for example via help@paddle.com. For other countries, check the seller identified in your receipt.'**
+  String get withdrawalPaddleContent;
+
+  /// No description provided for @withdrawalGoogleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android subscription through Google Play'**
+  String get withdrawalGoogleTitle;
+
+  /// No description provided for @withdrawalGoogleContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For purchases through Google Play billing in the European Economic Area, the contracting party is Google Commerce Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Google Play provides information on withdrawal from digital services and refund procedures. Use the Google account used for the purchase and the order ID. Clearly declare withdrawal to the seller using its withdrawal channels or another unambiguous declaration. Google Play provides a withdrawal form for digital services. Use the linked form or Google Play Help if the form is not accessible. Opening a link does not submit a withdrawal. The seller applicable to your purchase is identified in your purchase documents.'**
+  String get withdrawalGoogleContent;
+
+  /// No description provided for @withdrawalFilaLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contracts directly with FilaLog'**
+  String get withdrawalFilaLogTitle;
+
+  /// No description provided for @withdrawalFilaLogContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog is provided by Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Germany. Where you have a contract directly with FilaLog and a right to withdraw from it, you can send your withdrawal to that postal address or support@filalog.de. To withdraw from a purchase contract concluded through Paddle or Google Play, contact the respective seller. FilaLog can help identify your purchase.'**
+  String get withdrawalFilaLogContent;
+
+  /// No description provided for @withdrawalAccessAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw from contract'**
+  String get withdrawalAccessAction;
+
+  /// No description provided for @withdrawalAccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the provider with whom you concluded the contract. You do not need to sign in to FilaLog to access these options. The respective provider may require you to sign in or identify the purchase. Opening a link does not submit a withdrawal.'**
+  String get withdrawalAccessDescription;
+
+  /// No description provided for @withdrawalGoogleFormLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play – open withdrawal form'**
+  String get withdrawalGoogleFormLink;
+
+  /// No description provided for @withdrawalOwnContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For contracts concluded directly with FilaLog, you can send a clear withdrawal declaration by email or letter. The email link is not an electronic confirmation form.'**
+  String get withdrawalOwnContactHint;
+
   /// No description provided for @withdrawalRightTitle.
   ///
   /// In en, this message translates to:
-  /// **'Right of Withdrawal'**
+  /// **'Right of withdrawal and time limit'**
   String get withdrawalRightTitle;
 
   /// No description provided for @withdrawalPeriodTitle.
   ///
   /// In en, this message translates to:
-  /// **'Withdrawal Period'**
+  /// **'Withdrawal period'**
   String get withdrawalPeriodTitle;
 
   /// No description provided for @withdrawalPeriodContent.
   ///
   /// In en, this message translates to:
-  /// **'Consumers generally have the right to withdraw from a contract within fourteen days.'**
+  /// **'For distance contracts for services or digital content not supplied on a tangible medium, the standard statutory withdrawal period for consumers is 14 days from conclusion of the contract. It does not start before the legally required withdrawal information has been provided. If proper notice was not given, the period may be extended in accordance with the law.'**
   String get withdrawalPeriodContent;
+
+  /// No description provided for @withdrawalDeadlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting the deadline'**
+  String get withdrawalDeadlineTitle;
+
+  /// No description provided for @withdrawalDeadlineContent.
+  ///
+  /// In en, this message translates to:
+  /// **'To meet the withdrawal deadline, it is sufficient to send your clear withdrawal declaration to the responsible contracting party before the period expires. When using the statutory electronic withdrawal function, submission via the confirmation function before the deadline is sufficient. Keep the declaration and confirmation of receipt.'**
+  String get withdrawalDeadlineContent;
+
+  /// No description provided for @withdrawalTrialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free seven-day trial'**
+  String get withdrawalTrialTitle;
+
+  /// No description provided for @withdrawalTrialContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The free FilaLog trial does not create a paid subscription and does not automatically convert into one. A paid purchase contract starts only through a separate confirmed purchase. Any statutory withdrawal rights relating to a contract without payment remain unaffected.'**
+  String get withdrawalTrialContent;
+
+  /// No description provided for @withdrawalPremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital services and commencement of performance'**
+  String get withdrawalPremiumTitle;
+
+  /// No description provided for @withdrawalDigitalServiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of service'**
+  String get withdrawalDigitalServiceTitle;
+
+  /// No description provided for @withdrawalDigitalServiceContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog provides digital features for managing and analysing filaments and print jobs; a registered account allows cloud synchronisation. Withdrawal rules differ for digital services and digital content. Legal classification depends on the subject matter of the actual contract, not simply on the description of an app or subscription.'**
+  String get withdrawalDigitalServiceContent;
+
+  /// No description provided for @withdrawalEarlyExpiryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital services'**
+  String get withdrawalEarlyExpiryTitle;
+
+  /// No description provided for @withdrawalEarlyExpiryContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For a paid service, the statutory right of withdrawal expires early due to performance only if the service has been fully performed and the applicable statutory conditions have been met, including the necessary express consent to early commencement and acknowledgement that withdrawal rights will expire on full performance. Merely activating an ongoing service does not in itself extinguish withdrawal rights.'**
+  String get withdrawalEarlyExpiryContent;
+
+  /// No description provided for @withdrawalDigitalContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital content without a tangible medium'**
+  String get withdrawalDigitalContentTitle;
+
+  /// No description provided for @withdrawalDigitalContentContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For paid digital content not supplied on a tangible medium, the right of withdrawal may expire when performance begins if the applicable statutory conditions are met. These include the required express consent to early commencement, acknowledgement of the resulting loss of withdrawal rights and the legally required contract confirmation. No blanket waiver is assumed here.'**
+  String get withdrawalDigitalContentContent;
+
+  /// No description provided for @withdrawalConsequencesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effects of a valid withdrawal'**
+  String get withdrawalConsequencesTitle;
+
+  /// No description provided for @withdrawalRepaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repayment'**
+  String get withdrawalRepaymentTitle;
+
+  /// No description provided for @withdrawalRepaymentContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Following a valid withdrawal, payments received must generally be repaid under the statutory rules no later than 14 days after receipt of the withdrawal declaration. The original payment method must generally be used unless another method was expressly agreed and entails no cost to you. The actual contract and statutory provisions apply.'**
+  String get withdrawalRepaymentContent;
+
+  /// No description provided for @withdrawalCompensationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compensation for services'**
+  String get withdrawalCompensationTitle;
+
+  /// No description provided for @withdrawalCompensationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you expressly requested that a paid service begin before the end of the withdrawal period, a reasonable amount for the service already provided may be due upon withdrawal if the statutory conditions are met, including the required prior information. More favourable terms and mandatory consumer rights remain unaffected.'**
+  String get withdrawalCompensationContent;
+
+  /// No description provided for @withdrawalAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium access and account'**
+  String get withdrawalAccessTitle;
+
+  /// No description provided for @withdrawalAccessContent.
+  ///
+  /// In en, this message translates to:
+  /// **'A valid withdrawal from a Premium contract may terminate the associated access entitlement. Other valid entitlements remain unaffected. Withdrawal is not the same as deleting your FilaLog account. Statutory rights relating to your data and supplied content remain in place.'**
+  String get withdrawalAccessContent;
+
+  /// No description provided for @withdrawalModelSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Model withdrawal form'**
+  String get withdrawalModelSectionTitle;
+
+  /// No description provided for @withdrawalModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional template'**
+  String get withdrawalModelTitle;
+
+  /// No description provided for @withdrawalModelContent.
+  ///
+  /// In en, this message translates to:
+  /// **'To: [Name and postal or email address of the responsible contracting party]\nI hereby give notice that I withdraw from my contract for the following service or digital supply: [Identify the contract]\nOrdered on / contract concluded on: [Date]\nName of consumer: [Name]\nAddress of consumer: [Address]\nSignature (only if notified on paper):\nDate:\n\nYou may use this template, but you are not required to do so. Send the completed declaration to the responsible contracting party.'**
+  String get withdrawalModelContent;
+
+  /// No description provided for @withdrawalInformationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Further information'**
+  String get withdrawalInformationTitle;
+
+  /// No description provided for @withdrawalPurchaseInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase documents and support'**
+  String get withdrawalPurchaseInfoTitle;
+
+  /// No description provided for @withdrawalPurchaseInfoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the contract documents and withdrawal information applicable to your purchase. If you have difficulty using a withdrawal channel or identifying a purchase, you can also contact support@filalog.de. Have the order or transaction ID available. Do not send passwords or full payment details. These instructions do not restrict your statutory rights.'**
+  String get withdrawalPurchaseInfoContent;
+
+  /// No description provided for @withdrawalPaddleLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Paddle customer portal'**
+  String get withdrawalPaddleLink;
+
+  /// No description provided for @withdrawalGoogleLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play – withdrawal information'**
+  String get withdrawalGoogleLink;
+
+  /// No description provided for @withdrawalEmailLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open email to FilaLog'**
+  String get withdrawalEmailLink;
+
+  /// No description provided for @withdrawalLinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be opened. Please use the specified contact address or your purchase documents.'**
+  String get withdrawalLinkError;
 
   /// No description provided for @withdrawalReasonTitle.
   ///
@@ -1925,84 +2849,6 @@ abstract class AppLocalizations {
   /// **'The right of withdrawal may be exercised within the statutory withdrawal period without stating any reason.'**
   String get withdrawalReasonContent;
 
-  /// No description provided for @withdrawalExerciseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Exercising the Right of Withdrawal'**
-  String get withdrawalExerciseTitle;
-
-  /// No description provided for @withdrawalDeclarationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Declaration'**
-  String get withdrawalDeclarationTitle;
-
-  /// No description provided for @withdrawalDeclarationContent.
-  ///
-  /// In en, this message translates to:
-  /// **'To exercise the right of withdrawal, a clear declaration expressing the decision to withdraw from the contract is required.'**
-  String get withdrawalDeclarationContent;
-
-  /// No description provided for @withdrawalDeadlineTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Meeting the Deadline'**
-  String get withdrawalDeadlineTitle;
-
-  /// No description provided for @withdrawalDeadlineContent.
-  ///
-  /// In en, this message translates to:
-  /// **'To meet the withdrawal deadline, it is sufficient to send the declaration before the withdrawal period expires.'**
-  String get withdrawalDeadlineContent;
-
-  /// No description provided for @withdrawalPremiumTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium & Digital Services'**
-  String get withdrawalPremiumTitle;
-
-  /// No description provided for @withdrawalDigitalServiceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Digital Service'**
-  String get withdrawalDigitalServiceTitle;
-
-  /// No description provided for @withdrawalDigitalServiceContent.
-  ///
-  /// In en, this message translates to:
-  /// **'The Premium membership provides access to additional digital features and services offered by FilaLog.'**
-  String get withdrawalDigitalServiceContent;
-
-  /// No description provided for @withdrawalEarlyExpiryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Early Start of the Service'**
-  String get withdrawalEarlyExpiryTitle;
-
-  /// No description provided for @withdrawalEarlyExpiryContent.
-  ///
-  /// In en, this message translates to:
-  /// **'An early start of the provision of digital services or a possible loss of the right of withdrawal is subject to the applicable legal requirements and the information provided when the contract is concluded.'**
-  String get withdrawalEarlyExpiryContent;
-
-  /// No description provided for @withdrawalInformationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Further Information'**
-  String get withdrawalInformationTitle;
-
-  /// No description provided for @withdrawalPurchaseInfoTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Information at Checkout'**
-  String get withdrawalPurchaseInfoTitle;
-
-  /// No description provided for @withdrawalPurchaseInfoContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Before completing a Premium membership, the legally required information regarding the right of withdrawal and the processing of the contract is provided for the respective purchase.'**
-  String get withdrawalPurchaseInfoContent;
-
   /// No description provided for @refundPolicy.
   ///
   /// In en, this message translates to:
@@ -2012,74 +2858,224 @@ abstract class AppLocalizations {
   /// No description provided for @refundGeneralTitle.
   ///
   /// In en, this message translates to:
-  /// **'Refunds'**
+  /// **'Refunds and entitlements'**
   String get refundGeneralTitle;
 
-  /// No description provided for @refundGeneralContent.
+  /// No description provided for @refundScopeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Payments for FilaLog Premium are processed by the respective payment provider. Refunds are subject to the applicable terms of that provider as well as mandatory statutory consumer rights.'**
-  String get refundGeneralContent;
+  /// **'Statutory and discretionary refunds'**
+  String get refundScopeTitle;
+
+  /// No description provided for @refundScopeContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds for FilaLog Premium depend on applicable law, the agreements in effect when you purchased and the seller’s additional refund procedures. Statutory entitlements are distinct from discretionary refunds. This policy does not limit mandatory consumer rights or more favourable terms already validly agreed.'**
+  String get refundScopeContent;
+
+  /// No description provided for @refundTrialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free seven-day trial'**
+  String get refundTrialTitle;
+
+  /// No description provided for @refundTrialContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The free FilaLog trial does not trigger a payment or automatically convert into a paid subscription. A refund generally presupposes a payment. If you see an unexpected charge, check whether a separate paid purchase has been made.'**
+  String get refundTrialContent;
 
   /// No description provided for @refundWebTitle.
   ///
   /// In en, this message translates to:
-  /// **'Web Version via Paddle'**
+  /// **'Web version through Paddle'**
   String get refundWebTitle;
 
-  /// No description provided for @refundWebContent.
+  /// No description provided for @refundWebRequestTitle.
   ///
   /// In en, this message translates to:
-  /// **'For Premium subscriptions purchased through the FilaLog web version, payments are processed by Paddle. Refund requests can be submitted through Paddle\'s buyer support. Statutory consumer rights remain unaffected.'**
-  String get refundWebContent;
+  /// **'Requesting a refund'**
+  String get refundWebRequestTitle;
+
+  /// No description provided for @refundWebRequestContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For web subscriptions, Paddle acts as the reseller (merchant of record). To request a refund, visit paddle.net or use the support link in your purchase receipt. For questions about FilaLog or linking your purchase, contact support@filalog.de.'**
+  String get refundWebRequestContent;
+
+  /// No description provided for @refundWebDiscretionaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund requests within 14 days'**
+  String get refundWebDiscretionaryTitle;
+
+  /// No description provided for @refundWebDiscretionaryContent.
+  ///
+  /// In en, this message translates to:
+  /// **'You can request a discretionary refund within 14 days of the relevant Paddle transaction. A request within this period alone does not guarantee a refund. Paddle assesses discretionary requests individually and may grant a full or partial refund or decline the request. Terms applicable to your purchase and your statutory entitlements remain unaffected; statutory claims are subject to their own legal time limits.'**
+  String get refundWebDiscretionaryContent;
 
   /// No description provided for @refundAndroidTitle.
   ///
   /// In en, this message translates to:
-  /// **'Android via Google Play'**
+  /// **'Android through Google Play'**
   String get refundAndroidTitle;
 
-  /// No description provided for @refundAndroidContent.
+  /// No description provided for @refundAndroidRequestTitle.
   ///
   /// In en, this message translates to:
-  /// **'For Premium subscriptions purchased through the Android app, payments are processed through Google Play. Refunds are subject to the terms and procedures of Google Play. Statutory consumer rights remain unaffected.'**
-  String get refundAndroidContent;
+  /// **'Requesting a refund through Google Play'**
+  String get refundAndroidRequestTitle;
+
+  /// No description provided for @refundAndroidRequestContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For purchases through the Android app using Google Play billing, you can request a refund through Google Play Help. Use the Google account used for the purchase and the corresponding receipt. Information and request procedures are available at support.google.com/googleplay.'**
+  String get refundAndroidRequestContent;
+
+  /// No description provided for @refundAndroidTermsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions and time limits'**
+  String get refundAndroidTermsTitle;
+
+  /// No description provided for @refundAndroidTermsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play distinguishes, among other things, between digital content and digital services. Depending on the reason for the refund, purchase timing may be relevant. Whether you have a statutory entitlement to a refund or may receive a discretionary refund depends on the particular purchase, applicable law and provider terms. This policy neither promises refunds in all cases nor excludes withdrawal rights in general.'**
+  String get refundAndroidTermsContent;
 
   /// No description provided for @refundCancellationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Subscription Cancellation'**
+  /// **'Cancellation and partial refunds'**
   String get refundCancellationTitle;
 
-  /// No description provided for @refundCancellationContent.
+  /// No description provided for @refundOrdinaryCancellationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancelling a subscription stops its automatic renewal. Amounts already paid are not automatically refunded when a subscription is cancelled. Any potential refund is assessed separately from the cancellation.'**
-  String get refundCancellationContent;
+  /// **'Ordinary subscription cancellation'**
+  String get refundOrdinaryCancellationTitle;
+
+  /// No description provided for @refundOrdinaryCancellationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation at the end of the paid period generally prevents further automatic renewals. It does not by itself result in a refund of amounts already paid. Statutory rights to earlier termination or a partial refund remain unaffected. Deleting your FilaLog account or uninstalling the app does not automatically cancel an existing subscription or trigger a refund.'**
+  String get refundOrdinaryCancellationContent;
+
+  /// No description provided for @refundGooglePartialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Special partial refund option through Google Play'**
+  String get refundGooglePartialTitle;
+
+  /// No description provided for @refundGooglePartialContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible users in Germany may request immediate cancellation and a partial refund through Google Play if the subscription was purchased on or after 1 March 2022, the billing period is longer than one month, and the original subscription term has ended. Check this option in your Google Play subscription management. The associated entitlement ends upon immediate termination. Statutory withdrawal rights remain unaffected.'**
+  String get refundGooglePartialContent;
+
+  /// No description provided for @refundPaddlePartialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier termination through Paddle'**
+  String get refundPaddlePartialTitle;
+
+  /// No description provided for @refundPaddlePartialContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you wish to assert a right to earlier termination or a partial refund for a web subscription, contact Paddle buyer support. FilaLog support can assist with purchase-linking issues. A refund required by law does not depend on a discretionary decision.'**
+  String get refundPaddlePartialContent;
+
+  /// No description provided for @refundRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statutory consumer rights'**
+  String get refundRightsTitle;
 
   /// No description provided for @refundWithdrawalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Right of Withdrawal'**
+  /// **'Withdrawal'**
   String get refundWithdrawalTitle;
 
   /// No description provided for @refundWithdrawalContent.
   ///
   /// In en, this message translates to:
-  /// **'This refund policy does not restrict any statutory rights of withdrawal or other consumer rights. Further information is available in FilaLog\'s separate Right of Withdrawal notice.'**
+  /// **'Consumers generally have a statutory right of withdrawal for distance contracts. For relevant contracts, the standard withdrawal period is 14 days. The start of the period, possible exceptions, conditions for early commencement of performance and refund consequences depend on applicable law. See the separate withdrawal notice and seller information for details. Requesting a discretionary refund is not a substitute for exercising your right of withdrawal.'**
   String get refundWithdrawalContent;
+
+  /// No description provided for @refundDefectsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failure to supply and defects'**
+  String get refundDefectsTitle;
+
+  /// No description provided for @refundDefectsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If FilaLog is not supplied in conformity with the contract or has defects, consumers may have rights under applicable law. Depending on the conditions, these may include supply or bringing the product into conformity, a price reduction, termination and other statutory remedies. An effective price reduction or termination may give rise to repayment obligations. These rights are not limited to the discretionary 14-day request period.'**
+  String get refundDefectsContent;
+
+  /// No description provided for @refundProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing and effects'**
+  String get refundProcessingTitle;
+
+  /// No description provided for @refundPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund amount and payment'**
+  String get refundPaymentTitle;
+
+  /// No description provided for @refundPaymentContent.
+  ///
+  /// In en, this message translates to:
+  /// **'A full or partial refund may be due, depending on the legal basis and the seller’s decision for discretionary requests. Payment is handled through the relevant seller. Statutory refunds are subject to legal time limits and payment-method requirements. For discretionary refunds and their processing status, consult the seller; the time until a credit appears may also depend on the payment method.'**
+  String get refundPaymentContent;
+
+  /// No description provided for @refundEntitlementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect on Premium access'**
+  String get refundEntitlementTitle;
+
+  /// No description provided for @refundEntitlementContent.
+  ///
+  /// In en, this message translates to:
+  /// **'A refund may be associated with termination or a change to the relevant subscription. FilaLog takes the actual subscription status into account when checking access; any other entitlement that remains valid is unaffected. After a refund, check whether your subscription has ended as intended if you do not want further renewals.'**
+  String get refundEntitlementContent;
 
   /// No description provided for @refundSupportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Questions and Support'**
+  /// **'Questions and support'**
   String get refundSupportTitle;
 
-  /// No description provided for @refundSupportContent.
+  /// No description provided for @refundContactTitle.
   ///
   /// In en, this message translates to:
-  /// **'If you have questions about a purchase or refund, you can contact support@filalog.de.'**
-  String get refundSupportContent;
+  /// **'Help with a purchase or refund'**
+  String get refundContactTitle;
+
+  /// No description provided for @refundContactContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddle: paddle.net or help@paddle.com. Google Play: support.google.com/googleplay. FilaLog: support@filalog.de for technical issues, missing activation or questions about the service. To assert statutory entitlements, contact the contracting party responsible for the claim. These instructions do not restrict your statutory rights.'**
+  String get refundContactContent;
+
+  /// No description provided for @refundReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Information to identify a purchase'**
+  String get refundReceiptTitle;
+
+  /// No description provided for @refundReceiptContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the order or transaction ID and, if needed, the purchase date available for enquiries. Describe the issue so that the relevant purchase or error can be identified. Do not send passwords, full card details or other full payment details. Retain purchase receipts and refund confirmations.'**
+  String get refundReceiptContent;
 
   /// No description provided for @consumerInformation.
   ///
@@ -2090,79 +3086,253 @@ abstract class AppLocalizations {
   /// No description provided for @consumerProviderTitle.
   ///
   /// In en, this message translates to:
-  /// **'Provider'**
+  /// **'Provider and contracting parties'**
   String get consumerProviderTitle;
 
   /// No description provided for @consumerResponsibleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Responsible Party'**
+  /// **'Provider of the FilaLog application'**
   String get consumerResponsibleTitle;
-
-  /// No description provided for @consumerResponsibleContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Information about the provider can be found in the legal notice.'**
-  String get consumerResponsibleContent;
 
   /// No description provided for @consumerContactTitle.
   ///
   /// In en, this message translates to:
-  /// **'Contact'**
+  /// **'Contact for questions and complaints'**
   String get consumerContactTitle;
 
   /// No description provided for @consumerContactContent.
   ///
   /// In en, this message translates to:
-  /// **'Questions can be submitted at any time using the contact details provided in the legal notice.'**
+  /// **'For questions about the app, technical problems or complaints, you can contact FilaLog support. The provider’s address appears above and in the legal notice. For purchase-related issues, you can also contact the relevant seller.'**
   String get consumerContactContent;
 
-  /// No description provided for @consumerContractTitle.
+  /// No description provided for @consumerPaddleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Contract Information'**
-  String get consumerContractTitle;
+  /// **'Purchase through Paddle (web)'**
+  String get consumerPaddleTitle;
+
+  /// No description provided for @consumerPaddleContent.
+  ///
+  /// In en, this message translates to:
+  /// **'For web subscriptions, Paddle sells access as a reseller (merchant of record); FilaLog is supplied by the app provider. Under Paddle’s buyer terms, purchases from Germany are made with Paddle.com Market Limited, 30 Old Bailey, London, EC4M 7AU, United Kingdom. Purchases from other countries may involve another Paddle entity. See the buyer terms and your purchase documents for the details applicable to your purchase. Purchase and payment support: help@paddle.com or paddle.net.'**
+  String get consumerPaddleContent;
+
+  /// No description provided for @consumerGooglePlayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase through Google Play (Android)'**
+  String get consumerGooglePlayTitle;
+
+  /// No description provided for @consumerGooglePlayContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases made through Google Play’s billing system are governed by the Google Play terms. In the European Economic Area, Google Commerce Limited, Gordon House, Barrow Street, Dublin 4, Ireland is the contracting party for digital products purchased through this billing system. FilaLog remains the app provider. See the purchase screen and receipt for the details applicable to your purchase. Purchase support: support.google.com/googleplay.'**
+  String get consumerGooglePlayContent;
+
+  /// No description provided for @consumerProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service features and trial'**
+  String get consumerProductTitle;
+
+  /// No description provided for @consumerFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital service'**
+  String get consumerFeaturesTitle;
+
+  /// No description provided for @consumerFeaturesContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog is an app for managing filaments and individual spools, analysing stock and consumption, calculating print costs and documenting print jobs. Registered users can synchronise their inventory data with the cloud. The service does not include delivery of filament, printers or other physical products.'**
+  String get consumerFeaturesContent;
+
+  /// No description provided for @consumerTrialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free seven-day trial'**
+  String get consumerTrialTitle;
+
+  /// No description provided for @consumerTrialContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible new users can try FilaLog free of charge for seven days, including in guest mode. A trial already used may be taken into account upon registration. The FilaLog trial does not start a paid subscription. Once the trial ends, Premium is required for continued regular use unless a valid entitlement already exists. Only a separate paid purchase triggers a charge.'**
+  String get consumerTrialContent;
+
+  /// No description provided for @consumerCompatibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical requirements'**
+  String get consumerCompatibilityTitle;
+
+  /// No description provided for @consumerEnvironmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices, browsers and connection'**
+  String get consumerEnvironmentTitle;
+
+  /// No description provided for @consumerEnvironmentContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog is available as a web application and Android app. Android requires a device shown as compatible with the app in Google Play. The web version requires a suitable up-to-date browser with JavaScript and working web storage. An internet connection is required in particular for sign-in, cloud synchronisation, subscription purchases and online entitlement checks. A standalone iOS app is not currently offered.'**
+  String get consumerEnvironmentContent;
+
+  /// No description provided for @consumerAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access and data formats'**
+  String get consumerAccessTitle;
+
+  /// No description provided for @consumerAccessContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The trial can be used without a registered account. Premium requires a signed-in FilaLog account to which the purchase can be linked. Purchases via Google Play also require access to Google Play billing. Use depends on a valid trial or Premium entitlement. Filaments and print jobs can be backed up in JSON format and imported into FilaLog using the backup feature. FilaLog does not control printers or require a connection to a particular printer model.'**
+  String get consumerAccessContent;
+
+  /// No description provided for @consumerPricingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices and billing'**
+  String get consumerPricingTitle;
 
   /// No description provided for @consumerPremiumTitle.
   ///
   /// In en, this message translates to:
-  /// **'Premium Membership'**
+  /// **'Premium plans'**
   String get consumerPremiumTitle;
 
   /// No description provided for @consumerPremiumContent.
   ///
   /// In en, this message translates to:
-  /// **'Before completing a Premium membership, all essential information regarding the price, duration and payment method is provided.'**
+  /// **'Indicative prices in Germany: web annual subscription via Paddle: €19.99 per year (equivalent to about €1.67 per month). Android via Google Play: €2.49 per month or €19.99 per year (equivalent to about €1.67 per month). With an annual subscription the annual amount is billed, not the monthly equivalent. The prices shown in the checkout may differ by country, currency or offer. Before completing the purchase, check the displayed total including applicable taxes and the billing period.'**
   String get consumerPremiumContent;
+
+  /// No description provided for @consumerPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment and activation'**
+  String get consumerPaymentTitle;
+
+  /// No description provided for @consumerPaymentContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The available payment methods and purchase details are shown in the relevant Paddle or Google Play checkout. FilaLog links the subscription to your signed-in account. Premium access is activated after successful verification of the purchase and subscription data. If activation does not take place, please contact support.'**
+  String get consumerPaymentContent;
+
+  /// No description provided for @consumerContractTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering and contract documents'**
+  String get consumerContractTitle;
 
   /// No description provided for @consumerContractConclusionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Conclusion of Contract'**
+  /// **'Ordering process'**
   String get consumerContractConclusionTitle;
 
   /// No description provided for @consumerContractConclusionContent.
   ///
   /// In en, this message translates to:
-  /// **'The contract is concluded only after the respective purchase process has been successfully completed.'**
+  /// **'Sign in to FilaLog, choose a Premium plan available on your platform and open the checkout. Check the plan, price, payment method and terms there. A paid order is placed only upon final confirmation in the checkout. Formation of the contract is governed by the relevant seller’s terms and statutory requirements. Opening the checkout alone does not start a paid subscription.'**
   String get consumerContractConclusionContent;
+
+  /// No description provided for @consumerCorrectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order details and contract language'**
+  String get consumerCorrectionTitle;
+
+  /// No description provided for @consumerCorrectionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your selection and details before final confirmation. As long as you have not submitted a binding order, you can abandon the checkout, correct your details if necessary and restart the purchase. The FilaLog interface and these notices are available in German and English. The contract languages available in the checkout depend on the relevant seller.'**
+  String get consumerCorrectionContent;
+
+  /// No description provided for @consumerConfirmationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase confirmation and contract documents'**
+  String get consumerConfirmationTitle;
+
+  /// No description provided for @consumerConfirmationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase confirmations and receipts are provided by the relevant seller. Paddle provides confirmation in particular by email; for Google Play, receipts can also be found in your Google account’s order history. Keep the purchase confirmation and the terms applicable when you purchased. FilaLog does not provide its own complete purchase contract history. Your statutory rights to contract confirmation and access to contract documents remain unaffected.'**
+  String get consumerConfirmationContent;
+
+  /// No description provided for @consumerSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract duration and termination'**
+  String get consumerSubscriptionTitle;
+
+  /// No description provided for @consumerRenewalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration and renewal'**
+  String get consumerRenewalTitle;
+
+  /// No description provided for @consumerRenewalContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is offered as a subscription with monthly or annual billing, depending on the purchase channel. A subscription that has not been cancelled may renew automatically for a charge. Check the terms and cancellation conditions shown in the checkout. Mandatory statutory cancellation rights, including any applicable shorter notice periods, remain unaffected.'**
+  String get consumerRenewalContent;
+
+  /// No description provided for @consumerCancellationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation and account deletion'**
+  String get consumerCancellationTitle;
+
+  /// No description provided for @consumerCancellationContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions are managed with the relevant seller: web purchases through the Paddle customer portal and Android purchases through Google Play subscription management. Deleting your FilaLog account does not automatically end an existing subscription. Cancel it separately if you want to prevent further renewals. Statutory cancellation rights and your right to account deletion remain unaffected.'**
+  String get consumerCancellationContent;
 
   /// No description provided for @consumerSupportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Support'**
+  /// **'Consumer rights and support'**
   String get consumerSupportTitle;
+
+  /// No description provided for @consumerWithdrawalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal and refunds'**
+  String get consumerWithdrawalTitle;
+
+  /// No description provided for @consumerWithdrawalContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumers generally have a statutory withdrawal right for distance contracts. The conditions, time limit, exercise and possible consequences of beginning performance early are governed by applicable law. Withdrawal, cancellation and refunds are different processes. Further information is available in the withdrawal notice, refund information and the seller’s purchase documents. Statutory rights are not limited by the seller’s voluntary refund terms.'**
+  String get consumerWithdrawalContent;
+
+  /// No description provided for @consumerDefectsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statutory rights for defects and updates'**
+  String get consumerDefectsTitle;
+
+  /// No description provided for @consumerDefectsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the statutory conditions are met, digital products are subject to rights to supply in conformity with the contract, required updates including security updates, and remedies for defects. Depending on the circumstances, remedies may include bringing the product into conformity, a price reduction, termination of the contract or damages. This consumer information does not limit those rights.'**
+  String get consumerDefectsContent;
 
   /// No description provided for @consumerHelpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Help'**
+  /// **'Help with a problem'**
   String get consumerHelpTitle;
 
   /// No description provided for @consumerHelpContent.
   ///
   /// In en, this message translates to:
-  /// **'If you have any questions or problems, support is available through the official contact options.'**
+  /// **'For app questions or technical issues, contact FilaLog support. For concerns about a payment or conclusion of a purchase contract, also contact the relevant seller. You can address a complaint to the party responsible for your claim. Contact details are shown above. Information about out-of-court dispute resolution for the FilaLog provider is available in the legal notice.'**
   String get consumerHelpContent;
 
   /// No description provided for @liability.
@@ -2180,68 +3350,170 @@ abstract class AppLocalizations {
   /// No description provided for @liabilityContentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Liability for Content'**
+  /// **'Filament and inventory data'**
   String get liabilityContentTitle;
 
-  /// No description provided for @liabilityCareTitle.
+  /// No description provided for @liabilityCatalogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Due Care'**
-  String get liabilityCareTitle;
+  /// **'Catalogue and material information'**
+  String get liabilityCatalogTitle;
 
-  /// No description provided for @liabilityCareContent.
+  /// No description provided for @liabilityCatalogContent.
   ///
   /// In en, this message translates to:
-  /// **'The content provided by FilaLog is created with due care and reviewed regularly.'**
-  String get liabilityCareContent;
+  /// **'The filament catalogue includes manufacturer and product information, material densities and printing temperatures. These values may vary or change depending on the product, material composition, batch and data source. When selecting and using filament, check the manufacturer’s current product-specific information. Catalogue values do not replace checks on the actual material.'**
+  String get liabilityCatalogContent;
 
-  /// No description provided for @liabilityNoWarrantyTitle.
+  /// No description provided for @liabilityStockTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Warranty'**
-  String get liabilityNoWarrantyTitle;
+  /// **'Remaining weight and consumption'**
+  String get liabilityStockTitle;
 
-  /// No description provided for @liabilityNoWarrantyContent.
+  /// No description provided for @liabilityStockContent.
   ///
   /// In en, this message translates to:
-  /// **'Despite careful preparation, no guarantee can be given regarding the accuracy, completeness or timeliness of all information provided.'**
-  String get liabilityNoWarrantyContent;
+  /// **'FilaLog manages filaments, individual spools and print jobs using the stored information. Calculated remaining weights and consumption may differ from the actual material available, for example due to weighing differences, failed prints, waste or unrecorded consumption. Where necessary, check the actual stock by weighing it and taking the empty spool weight into account.'**
+  String get liabilityStockContent;
 
-  /// No description provided for @liabilityExternalContentTitle.
+  /// No description provided for @liabilityCalculationTitle.
   ///
   /// In en, this message translates to:
-  /// **'External Content'**
-  String get liabilityExternalContentTitle;
+  /// **'Print costs and calculations'**
+  String get liabilityCalculationTitle;
 
-  /// No description provided for @liabilityExternalLinksTitle.
+  /// No description provided for @liabilityCostEstimateTitle.
   ///
   /// In en, this message translates to:
-  /// **'Links and External Services'**
-  String get liabilityExternalLinksTitle;
+  /// **'Calculation inputs'**
+  String get liabilityCostEstimateTitle;
 
-  /// No description provided for @liabilityExternalLinksContent.
+  /// No description provided for @liabilityCostEstimateContent.
   ///
   /// In en, this message translates to:
-  /// **'The respective operators are responsible for the content of external websites or services referenced within FilaLog.'**
-  String get liabilityExternalLinksContent;
+  /// **'The print cost calculator uses your inputs and the selected calculation parameters, such as material quantity, density, spool price, print duration, power consumption, electricity price and optional additional costs. The results are intended for planning and depend on these values. Actual material and energy consumption and other costs may differ.'**
+  String get liabilityCostEstimateContent;
+
+  /// No description provided for @liabilityPricingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price and profit'**
+  String get liabilityPricingTitle;
+
+  /// No description provided for @liabilityPricingContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated selling prices, fees, VAT amounts and profits are planning aids based on the entered values. They are not a promise of actual profit or a substitute for tax or business advice. Before making business decisions, check the actual costs, fees and tax requirements that apply to you.'**
+  String get liabilityPricingContent;
 
   /// No description provided for @liabilityUsageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Notice on Use'**
+  /// **'3D printing and safety'**
   String get liabilityUsageTitle;
 
   /// No description provided for @liabilityGeneralInformationTitle.
   ///
   /// In en, this message translates to:
-  /// **'General Information'**
+  /// **'Intended use of FilaLog'**
   String get liabilityGeneralInformationTitle;
 
   /// No description provided for @liabilityGeneralInformationContent.
   ///
   /// In en, this message translates to:
-  /// **'The information provided in FilaLog is intended to support the management and organization of filament and 3D printing-related data.'**
+  /// **'FilaLog helps you manage filament and inventory, calculate print costs and document print jobs. The app does not control your 3D printer or verify whether a printing process, material or finished part is safe or suitable for a particular use.'**
   String get liabilityGeneralInformationContent;
+
+  /// No description provided for @liabilityPrintSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer instructions and printing conditions'**
+  String get liabilityPrintSafetyTitle;
+
+  /// No description provided for @liabilityPrintSafetyContent.
+  ///
+  /// In en, this message translates to:
+  /// **'When 3D printing, follow the printer and material manufacturers’ operating and safety instructions, especially regarding temperatures, ventilation and safe operation. Suitable settings depend on the specific printer, material and intended use. FilaLog does not replace safety checks, material testing or professional assessment of safety-critical parts.'**
+  String get liabilityPrintSafetyContent;
+
+  /// No description provided for @liabilityDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability and data backups'**
+  String get liabilityDataTitle;
+
+  /// No description provided for @liabilityAvailabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local data and synchronisation'**
+  String get liabilityAvailabilityTitle;
+
+  /// No description provided for @liabilityAvailabilityContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Depending on how you use FilaLog, data is stored locally and synchronised with cloud services for registered accounts. Synchronisation may be delayed or interrupted, for example by a lost internet connection, technical issues or maintenance. If a disruption occurs, check whether your changes were saved and synchronised after the connection was restored. Statutory and contractual obligations to provide the service remain unaffected.'**
+  String get liabilityAvailabilityContent;
+
+  /// No description provided for @liabilityBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own backups'**
+  String get liabilityBackupTitle;
+
+  /// No description provided for @liabilityBackupContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular use of the backup export function is recommended, especially before changing devices, reinstalling the app or making major changes to your records. Keep backup files in a secure location and check them when necessary. This recommendation does not limit the provider’s obligations or your statutory rights in the event of data loss.'**
+  String get liabilityBackupContent;
+
+  /// No description provided for @liabilityExternalContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'External content'**
+  String get liabilityExternalContentTitle;
+
+  /// No description provided for @liabilityExternalLinksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Links and external services'**
+  String get liabilityExternalLinksTitle;
+
+  /// No description provided for @liabilityExternalLinksContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog may link to manufacturers’ websites and other providers. Those operators provide their own content and may change it. A link does not automatically mean that FilaLog endorses all statements made there. The provider’s statutory responsibility for its own services and its handling of external content and services remains in place.'**
+  String get liabilityExternalLinksContent;
+
+  /// No description provided for @liabilityLegalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Liability and statutory rights'**
+  String get liabilityLegalTitle;
+
+  /// No description provided for @liabilityScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statutory liability'**
+  String get liabilityScopeTitle;
+
+  /// No description provided for @liabilityScopeContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Liability is governed by applicable law. These notices do not exclude liability or limit claims for damages. In particular, claims relating to intentional misconduct, gross negligence, death, bodily injury or harm to health, and claims under other mandatory liability provisions remain unaffected.'**
+  String get liabilityScopeContent;
+
+  /// No description provided for @liabilityConsumerRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumer rights for digital products'**
+  String get liabilityConsumerRightsTitle;
+
+  /// No description provided for @liabilityConsumerRightsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statutory consumer rights remain unaffected. Where the rules on digital products apply, this includes rights relating to failure to supply, defects and required updates. If the statutory conditions are met, remedies may include bringing the product into conformity, a price reduction, termination of the contract or damages.'**
+  String get liabilityConsumerRightsContent;
 
   /// No description provided for @copyright.
   ///
@@ -2264,7 +3536,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyrightAppContent.
   ///
   /// In en, this message translates to:
-  /// **'FilaLog and all associated content, designs and source code are protected by copyright.'**
+  /// **'The components of FilaLog developed by me, particularly my own source code, are protected under sections 69a et seq. of the German Copyright Act (UrhG). Third-party rights remain unaffected.'**
   String get copyrightAppContent;
 
   /// No description provided for @copyrightUsageTitle.
@@ -2276,7 +3548,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyrightUsageContent.
   ///
   /// In en, this message translates to:
-  /// **'Reproduction, publication or distribution is not permitted without express permission.'**
+  /// **'Use of the app is governed by the terms of service and applicable law. Reproduction, modification and distribution of protected components require permission unless permitted by law or a licence. In particular, statutory rights under sections 69d and 69e UrhG remain unaffected.'**
   String get copyrightUsageContent;
 
   /// No description provided for @copyrightGraphicsContentTitle.
@@ -2294,7 +3566,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyrightOwnContentContent.
   ///
   /// In en, this message translates to:
-  /// **'Original graphics, texts and logos are protected by the developer\'s copyright.'**
+  /// **'Original texts, graphics, logos and design elements are protected where the statutory requirements, particularly under section 2 UrhG, are met.'**
   String get copyrightOwnContentContent;
 
   /// No description provided for @copyrightThirdPartyTitle.
@@ -2306,8 +3578,50 @@ abstract class AppLocalizations {
   /// No description provided for @copyrightThirdPartyContent.
   ///
   /// In en, this message translates to:
-  /// **'Third-party content is used in accordance with the respective applicable licenses.'**
+  /// **'Rights to third-party content remain with the respective rights holders. Its use is subject to applicable licence terms or statutory permissions. See Image Credits for further information.'**
   String get copyrightThirdPartyContent;
+
+  /// No description provided for @copyrightCatalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filament Catalogue and Trademarks'**
+  String get copyrightCatalogTitle;
+
+  /// No description provided for @copyrightDatabaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue and Database'**
+  String get copyrightDatabaseTitle;
+
+  /// No description provided for @copyrightDatabaseContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The filament catalogue includes manufacturer, product and material information. Rights in the original compilation may arise under sections 87a et seq. UrhG where the statutory requirements are met. Individual factual information is not thereby automatically protected as original content. Rights and licence terms of external data sources remain unaffected.'**
+  String get copyrightDatabaseContent;
+
+  /// No description provided for @copyrightTrademarksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer and Product Names'**
+  String get copyrightTrademarksTitle;
+
+  /// No description provided for @copyrightTrademarksContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer and product names are used to identify and classify filaments. Rights to third-party trademarks remain with their respective owners. Their use is governed in particular by sections 14 and 23 of the German Trade Mark Act (MarkenG). Mention alone does not imply a partnership or endorsement by the manufacturer.'**
+  String get copyrightTrademarksContent;
+
+  /// No description provided for @copyrightUserDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User Content'**
+  String get copyrightUserDataTitle;
+
+  /// No description provided for @copyrightUserDataContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog claims no exclusive copyright in content you enter yourself, such as your own filament information and print jobs. Existing rights remain with their respective holders. Processing of your data is governed by the terms of service and privacy policy.'**
+  String get copyrightUserDataContent;
 
   /// No description provided for @copyrightLicenseNoticeTitle.
   ///
@@ -2324,7 +3638,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyrightOpenSourceContent.
   ///
   /// In en, this message translates to:
-  /// **'Open-source components are used in accordance with their respective licenses.'**
+  /// **'Open-source components are subject to their respective licence terms, which remain unaffected by the above notices. This page does not restrict statutory or licensed rights of use.'**
   String get copyrightOpenSourceContent;
 
   /// No description provided for @imageCredits.
@@ -2348,7 +3662,7 @@ abstract class AppLocalizations {
   /// No description provided for @imageCreditsOwnGraphicsContent.
   ///
   /// In en, this message translates to:
-  /// **'All self-created graphics, logos and illustrations are protected by the developer\'s copyright.'**
+  /// **'The FilaLog logo was created with the assistance of artificial intelligence. The filament and spool graphics were created for FilaLog or designed with AI assistance, and some were further edited independently. Rights exist where the applicable legal requirements are met.'**
   String get imageCreditsOwnGraphicsContent;
 
   /// No description provided for @imageCreditsAppIconsTitle.
@@ -2360,7 +3674,7 @@ abstract class AppLocalizations {
   /// No description provided for @imageCreditsAppIconsContent.
   ///
   /// In en, this message translates to:
-  /// **'The icons used are from the official Flutter Material Icons.'**
+  /// **'The user interface uses, in particular, the Material Icons provided with Flutter. The respective licence terms apply to the icons and software libraries used.'**
   String get imageCreditsAppIconsContent;
 
   /// No description provided for @imageCreditsColorsDesignTitle.
@@ -2390,7 +3704,7 @@ abstract class AppLocalizations {
   /// No description provided for @imageCreditsBrandsContent.
   ///
   /// In en, this message translates to:
-  /// **'Brand names and manufacturer designations remain the property of their respective owners.'**
+  /// **'Manufacturer and product names are used to identify and classify filaments. Trademark rights remain with their respective holders. Their mention does not imply a partnership or manufacturer endorsement.'**
   String get imageCreditsBrandsContent;
 
   /// No description provided for @imageCreditsNoticeTitle.
@@ -2408,8 +3722,80 @@ abstract class AppLocalizations {
   /// No description provided for @imageCreditsUpdateContent.
   ///
   /// In en, this message translates to:
-  /// **'If additional images or external graphics are used in the future, the corresponding image credits will be added here.'**
+  /// **'Information about images, data sources and licences is updated when the service changes.'**
   String get imageCreditsUpdateContent;
+
+  /// No description provided for @imageCreditsFlagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language selection flags'**
+  String get imageCreditsFlagsTitle;
+
+  /// No description provided for @imageCreditsFlagsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The German and British flags identify the language options. The PNG graphics are sourced from Flagpedia (Flagcdn), which identifies them as public domain and permits commercial use.'**
+  String get imageCreditsFlagsContent;
+
+  /// No description provided for @imageCreditsFlagsSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Flagpedia – source and terms of use'**
+  String get imageCreditsFlagsSource;
+
+  /// No description provided for @imageCreditsGoogleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in'**
+  String get imageCreditsGoogleTitle;
+
+  /// No description provided for @imageCreditsGoogleContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The Google symbol identifies sign-in using a Google Account. The rights to the trademark and logo remain with their respective holder. Use is subject to Google’s branding guidelines.'**
+  String get imageCreditsGoogleContent;
+
+  /// No description provided for @imageCreditsCatalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filament catalogue and data sources'**
+  String get imageCreditsCatalogTitle;
+
+  /// No description provided for @imageCreditsCatalogContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The filament catalogue was compiled largely independently and supplemented with data from the open filament database SpoolmanDB. This source is provided under the MIT License. Its original licence and copyright notice are retained.'**
+  String get imageCreditsCatalogContent;
+
+  /// No description provided for @imageCreditsMitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SpoolmanDB – MIT License (original text)'**
+  String get imageCreditsMitTitle;
+
+  /// No description provided for @imageCreditsSoftwareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Software and open-source licences'**
+  String get imageCreditsSoftwareTitle;
+
+  /// No description provided for @imageCreditsSoftwareContent.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog uses Flutter and other software libraries. The licence notices supplied with the application can be viewed here.'**
+  String get imageCreditsSoftwareContent;
+
+  /// No description provided for @imageCreditsGoogleSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Google branding guidelines'**
+  String get imageCreditsGoogleSource;
+
+  /// No description provided for @imageCreditsCatalogSource.
+  ///
+  /// In en, this message translates to:
+  /// **'SpoolmanDB – source project and licence'**
+  String get imageCreditsCatalogSource;
 
   /// No description provided for @account.
   ///
@@ -4300,6 +5686,528 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The account deletion page could not be opened. Please try again.'**
   String get accountDeletionOpenFailed;
+
+  /// No description provided for @subscriptionCancellationLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel subscription'**
+  String get subscriptionCancellationLink;
+
+  /// No description provided for @subscriptionCancellationOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the cancellation page. Open filalog.de/cancellation/ in your browser.'**
+  String get subscriptionCancellationOpenError;
+
+  /// No description provided for @monitoringV2DashboardScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get monitoringV2DashboardScreen;
+
+  /// No description provided for @monitoringV2FilamentsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Filaments'**
+  String get monitoringV2FilamentsScreen;
+
+  /// No description provided for @monitoringV2CalculatorScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Print cost calculator'**
+  String get monitoringV2CalculatorScreen;
+
+  /// No description provided for @monitoringV2HistoryScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Print history'**
+  String get monitoringV2HistoryScreen;
+
+  /// No description provided for @monitoringV2StatisticsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get monitoringV2StatisticsScreen;
+
+  /// No description provided for @monitoringV2SettingsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get monitoringV2SettingsScreen;
+
+  /// No description provided for @monitoringV2AppStartedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'App started'**
+  String get monitoringV2AppStartedEvent;
+
+  /// No description provided for @monitoringV2AppResumedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'App resumed'**
+  String get monitoringV2AppResumedEvent;
+
+  /// No description provided for @monitoringV2GuestStartedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest mode started'**
+  String get monitoringV2GuestStartedEvent;
+
+  /// No description provided for @monitoringV2ScreenViewedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen opened'**
+  String get monitoringV2ScreenViewedEvent;
+
+  /// No description provided for @monitoringV2RegistrationOpenedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration opened'**
+  String get monitoringV2RegistrationOpenedEvent;
+
+  /// No description provided for @monitoringV2RegistrationAttemptedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration attempted'**
+  String get monitoringV2RegistrationAttemptedEvent;
+
+  /// No description provided for @monitoringV2RegistrationCompletedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration completed'**
+  String get monitoringV2RegistrationCompletedEvent;
+
+  /// No description provided for @monitoringV2EmailVerifiedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get monitoringV2EmailVerifiedEvent;
+
+  /// No description provided for @monitoringV2LoginOpenedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Login opened'**
+  String get monitoringV2LoginOpenedEvent;
+
+  /// No description provided for @monitoringV2LoginCompletedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Login completed'**
+  String get monitoringV2LoginCompletedEvent;
+
+  /// No description provided for @monitoringV2FilamentAddedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Filament added'**
+  String get monitoringV2FilamentAddedEvent;
+
+  /// No description provided for @monitoringV2FilamentUpdatedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Filament updated'**
+  String get monitoringV2FilamentUpdatedEvent;
+
+  /// No description provided for @monitoringV2FilamentDeletedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Filament deleted'**
+  String get monitoringV2FilamentDeletedEvent;
+
+  /// No description provided for @monitoringV2SpoolAddedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spool added'**
+  String get monitoringV2SpoolAddedEvent;
+
+  /// No description provided for @monitoringV2SpoolDeletedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spool deleted'**
+  String get monitoringV2SpoolDeletedEvent;
+
+  /// No description provided for @monitoringV2CalculationCompletedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation completed'**
+  String get monitoringV2CalculationCompletedEvent;
+
+  /// No description provided for @monitoringV2PrintJobSaveAttemptedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Print job save attempted'**
+  String get monitoringV2PrintJobSaveAttemptedEvent;
+
+  /// No description provided for @monitoringV2PrintJobSavedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Print job saved'**
+  String get monitoringV2PrintJobSavedEvent;
+
+  /// No description provided for @monitoringV2PrintJobSaveFailedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Print job save failed'**
+  String get monitoringV2PrintJobSaveFailedEvent;
+
+  /// No description provided for @monitoringV2PrintJobUpdatedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Print job updated'**
+  String get monitoringV2PrintJobUpdatedEvent;
+
+  /// No description provided for @monitoringV2PrintJobDeletedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Print job deleted'**
+  String get monitoringV2PrintJobDeletedEvent;
+
+  /// No description provided for @monitoringV2TrialStartedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial started'**
+  String get monitoringV2TrialStartedEvent;
+
+  /// No description provided for @monitoringV2TrialExpiredEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial expired'**
+  String get monitoringV2TrialExpiredEvent;
+
+  /// No description provided for @monitoringV2PremiumPageOpenedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium page opened'**
+  String get monitoringV2PremiumPageOpenedEvent;
+
+  /// No description provided for @monitoringV2PremiumPurchaseStartedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium purchase started'**
+  String get monitoringV2PremiumPurchaseStartedEvent;
+
+  /// No description provided for @monitoringV2PremiumPurchaseCompletedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium purchase completed'**
+  String get monitoringV2PremiumPurchaseCompletedEvent;
+
+  /// No description provided for @monitoringV2Label0.
+  ///
+  /// In en, this message translates to:
+  /// **'No function usage recorded yet.'**
+  String get monitoringV2Label0;
+
+  /// No description provided for @monitoringV2Label1.
+  ///
+  /// In en, this message translates to:
+  /// **'No screen views recorded yet.'**
+  String get monitoringV2Label1;
+
+  /// No description provided for @monitoringV2Label2.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get monitoringV2Label2;
+
+  /// No description provided for @monitoringV2Label3.
+  ///
+  /// In en, this message translates to:
+  /// **'Web'**
+  String get monitoringV2Label3;
+
+  /// No description provided for @monitoringV2Label4.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get monitoringV2Label4;
+
+  /// No description provided for @monitoringV2Label5.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen / function'**
+  String get monitoringV2Label5;
+
+  /// No description provided for @monitoringV2Label6.
+  ///
+  /// In en, this message translates to:
+  /// **'Show used functions only'**
+  String get monitoringV2Label6;
+
+  /// No description provided for @monitoringV2Label7.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all functions'**
+  String get monitoringV2Label7;
+
+  /// No description provided for @monitoringV2Label8.
+  ///
+  /// In en, this message translates to:
+  /// **'FilaLog – Usage statistics'**
+  String get monitoringV2Label8;
+
+  /// No description provided for @monitoringV2Label9.
+  ///
+  /// In en, this message translates to:
+  /// **'No statistics available.'**
+  String get monitoringV2Label9;
+
+  /// No description provided for @monitoringV2Label10.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics are disabled.'**
+  String get monitoringV2Label10;
+
+  /// No description provided for @monitoringV2Label11.
+  ///
+  /// In en, this message translates to:
+  /// **'App usage and guests'**
+  String get monitoringV2Label11;
+
+  /// No description provided for @monitoringV2Label12.
+  ///
+  /// In en, this message translates to:
+  /// **'App starts today'**
+  String get monitoringV2Label12;
+
+  /// No description provided for @monitoringV2Label13.
+  ///
+  /// In en, this message translates to:
+  /// **'App starts total'**
+  String get monitoringV2Label13;
+
+  /// No description provided for @monitoringV2Label14.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest starts today'**
+  String get monitoringV2Label14;
+
+  /// No description provided for @monitoringV2Label15.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest starts total'**
+  String get monitoringV2Label15;
+
+  /// No description provided for @monitoringV2Label16.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded events total'**
+  String get monitoringV2Label16;
+
+  /// No description provided for @monitoringV2Label17.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered accounts'**
+  String get monitoringV2Label17;
+
+  /// No description provided for @monitoringV2Label18.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently registered accounts'**
+  String get monitoringV2Label18;
+
+  /// No description provided for @monitoringV2Label19.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts registered today'**
+  String get monitoringV2Label19;
+
+  /// No description provided for @monitoringV2Label20.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered in the last 7 days'**
+  String get monitoringV2Label20;
+
+  /// No description provided for @monitoringV2Label21.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts with filaments'**
+  String get monitoringV2Label21;
+
+  /// No description provided for @monitoringV2Label22.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get monitoringV2Label22;
+
+  /// No description provided for @monitoringV2Label23.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts with active paid subscriptions'**
+  String get monitoringV2Label23;
+
+  /// No description provided for @monitoringV2Label24.
+  ///
+  /// In en, this message translates to:
+  /// **'Active monthly subscriptions (Android)'**
+  String get monitoringV2Label24;
+
+  /// No description provided for @monitoringV2Label25.
+  ///
+  /// In en, this message translates to:
+  /// **'Active annual subscriptions (Android)'**
+  String get monitoringV2Label25;
+
+  /// No description provided for @monitoringV2Label26.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Paddle subscriptions'**
+  String get monitoringV2Label26;
+
+  /// No description provided for @monitoringV2Label27.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual or unverified premium'**
+  String get monitoringV2Label27;
+
+  /// No description provided for @monitoringV2Label28.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded payments and purchases'**
+  String get monitoringV2Label28;
+
+  /// No description provided for @monitoringV2Label29.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddle live transactions'**
+  String get monitoringV2Label29;
+
+  /// No description provided for @monitoringV2Label30.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded Google Play purchases'**
+  String get monitoringV2Label30;
+
+  /// No description provided for @monitoringV2Label31.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddle payments less refunds'**
+  String get monitoringV2Label31;
+
+  /// No description provided for @monitoringV2Label32.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Google Play purchase amount'**
+  String get monitoringV2Label32;
+
+  /// No description provided for @monitoringV2Label33.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform usage'**
+  String get monitoringV2Label33;
+
+  /// No description provided for @monitoringV2Label34.
+  ///
+  /// In en, this message translates to:
+  /// **'Web events'**
+  String get monitoringV2Label34;
+
+  /// No description provided for @monitoringV2Label35.
+  ///
+  /// In en, this message translates to:
+  /// **'Android events'**
+  String get monitoringV2Label35;
+
+  /// No description provided for @monitoringV2Label36.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen views'**
+  String get monitoringV2Label36;
+
+  /// No description provided for @monitoringV2Label37.
+  ///
+  /// In en, this message translates to:
+  /// **'Function usage'**
+  String get monitoringV2Label37;
+
+  /// No description provided for @monitoringV2Note0.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts: Firebase Authentication. Inventory and premium: Firestore. Usage events: since monitoring rollout. Day boundaries: UTC.'**
+  String get monitoringV2Note0;
+
+  /// No description provided for @monitoringV2Note1.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest starts and app starts are events, not distinct people.'**
+  String get monitoringV2Note1;
+
+  /// No description provided for @monitoringV2Note2.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted accounts are excluded. Accounts with filaments refer to existing app records.'**
+  String get monitoringV2Note2;
+
+  /// No description provided for @monitoringV2Note3.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddle amounts include recorded live payments and renewals less recorded refunds. Google Play amounts are estimates based on recorded purchases and configured prices. Neither represents complete revenue or payouts.'**
+  String get monitoringV2Note3;
+
+  /// No description provided for @monitoringV2Note4.
+  ///
+  /// In en, this message translates to:
+  /// **'Events are counted, not distinct users. Other platforms may be included in the total.'**
+  String get monitoringV2Note4;
+
+  /// No description provided for @monitoringV2ResumesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'App resumes today'**
+  String get monitoringV2ResumesToday;
+
+  /// No description provided for @monitoringV2ResumesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'App resumes total'**
+  String get monitoringV2ResumesTotal;
+
+  /// No description provided for @monitoringV2PremiumTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total active premium accounts'**
+  String get monitoringV2PremiumTotal;
+
+  /// No description provided for @monitoringV2Error0.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the administrator account.'**
+  String get monitoringV2Error0;
+
+  /// No description provided for @monitoringV2Error1.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics could not be read.'**
+  String get monitoringV2Error1;
+
+  /// No description provided for @monitoringV2Error2.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to administrator statistics denied.'**
+  String get monitoringV2Error2;
+
+  /// No description provided for @monitoringV2Error3.
+  ///
+  /// In en, this message translates to:
+  /// **'The statistics function has not been deployed.'**
+  String get monitoringV2Error3;
+
+  /// No description provided for @monitoringV2Error4.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring is currently disabled.'**
+  String get monitoringV2Error4;
+
+  /// No description provided for @monitoringV2Error5.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics are currently unavailable.'**
+  String get monitoringV2Error5;
+
+  /// No description provided for @monitoringV2Refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get monitoringV2Refresh;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -4,6 +4,10 @@ import 'package:filament_manager_v2/auth/pages/trial_expired_dependencies.dart';
 import 'package:filament_manager_v2/auth/pages/trial_expired_page.dart';
 import 'package:filament_manager_v2/auth/widgets/account_deletion/account_deletion_entry_dependencies.dart';
 import 'package:filament_manager_v2/l10n/app_localizations.dart';
+import 'package:filament_manager_v2/legal/consumer_information_page.dart';
+import 'package:filament_manager_v2/legal/withdrawal_page.dart';
+import 'package:filament_manager_v2/widgets/withdrawal_access_link.dart';
+import 'package:filament_manager_v2/widgets/subscription_cancellation_link.dart';
 import 'package:filament_manager_v2/services/firestore_service.dart';
 import 'package:filament_manager_v2/services/google_play_subscription_service.dart';
 import 'package:flutter/material.dart';
@@ -110,6 +114,93 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
   }
+  Future<void> checkConsumerInformation(WidgetTester tester) async {
+    await show(tester);
+    await tap(tester, l10n.consumerInformation);
+    final information = find.byType(ConsumerInformationPage);
+    expect(information, findsOneWidget);
+    expect(fake.calls, isEmpty);
+    Navigator.of(tester.element(information)).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(TrialExpiredPage), findsOneWidget);
+    expect(information, findsNothing);
+    expect(fake.calls, isEmpty);
+    expect(tester.takeException(), isNull);
+  }
+
+  Future<void> checkWithdrawalAccess(WidgetTester tester) async {
+    await show(tester);
+    final access = find.byType(WithdrawalAccessLink);
+    expect(access, findsOneWidget);
+    await tester.ensureVisible(access);
+    await tester.tap(access);
+    await tester.pumpAndSettle();
+    final page = find.byType(WithdrawalPage);
+    expect(page, findsOneWidget);
+    expect(find.text(l10n.withdrawalGoogleFormLink), findsOneWidget);
+    expect(fake.calls, isEmpty);
+    Navigator.of(tester.element(page)).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(TrialExpiredPage), findsOneWidget);
+    expect(fake.calls, isEmpty);
+    expect(tester.takeException(), isNull);
+  }
+
+  Future<void> checkCancellationAccess(WidgetTester tester) async {
+    await show(tester);
+    final access = find.byType(SubscriptionCancellationLink);
+    expect(access, findsOneWidget);
+    expect(find.descendant(
+      of: access,
+      matching: find.text(l10n.subscriptionCancellationLink),
+    ), findsOneWidget);
+    final button = find.descendant(
+      of: access,
+      matching: find.byType(TextButton),
+    );
+    expect(button, findsOneWidget);
+    await tester.ensureVisible(button);
+    expect(button.hitTestable(), findsOneWidget);
+    expect(tester.widget<TextButton>(button).onPressed, isNotNull);
+    expect(fake.calls, isEmpty);
+    expect(tester.takeException(), isNull);
+  }
+
+  testWidgets('guest has enabled cancellation access without login', (tester) async {
+    fake.currentSession = null;
+    await checkCancellationAccess(tester);
+  });
+  testWidgets('web user has enabled cancellation access without buying', (tester) async {
+    await checkCancellationAccess(tester);
+  });
+  testWidgets('Android user has enabled cancellation access without buying', (tester) async {
+    fake.isWeb = false;
+    await checkCancellationAccess(tester);
+  });
+
+  testWidgets('guest can access withdrawal without login', (tester) async {
+    fake.currentSession = null;
+    await checkWithdrawalAccess(tester);
+  });
+  testWidgets('web user can access withdrawal without purchasing', (tester) async {
+    await checkWithdrawalAccess(tester);
+  });
+  testWidgets('Android user can access withdrawal without purchasing', (tester) async {
+    fake.isWeb = false;
+    await checkWithdrawalAccess(tester);
+  });
+
+  testWidgets('guest can read consumer information without login', (tester) async {
+    fake.currentSession = null;
+    await checkConsumerInformation(tester);
+  });
+  testWidgets('web user can read consumer information without buying', (tester) async {
+    await checkConsumerInformation(tester);
+  });
+  testWidgets('Android user can read consumer information without buying', (tester) async {
+    fake.isWeb = false;
+    await checkConsumerInformation(tester);
+  });
   testWidgets('guest sees login and registration without deletion', (tester) async {
     fake.currentSession = null;
     await show(tester);

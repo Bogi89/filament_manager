@@ -13,7 +13,8 @@ class ImprintPage extends StatelessWidget {
 
     return LegalPageTemplate(
       title: localizations.imprint,
-      lastUpdated: 'August 2026',
+      lastUpdated: localizations.imprintUpdated,
+      description: localizations.imprintLegalBasis,
       child: Column(
         children: [
           LegalInfoCard(
@@ -85,8 +86,22 @@ class ImprintPage extends StatelessWidget {
                   title: Text(localizations.imprintBusinessPurposeLabel),
                   subtitle: Text(localizations.imprintBusinessPurposeValue),
                 ),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(localizations.imprintTaxStatusLabel),
+                  subtitle: Text(localizations.imprintTaxStatusValue),
+                ),
               ],
             ),
+          ),
+
+          const SizedBox(height: 20),
+
+          LegalInfoCard(
+            icon: Icons.handshake_outlined,
+            title: localizations.imprintDisputeTitle,
+            child: Text(localizations.imprintDisputeContent),
           ),
 
           const SizedBox(height: 20),

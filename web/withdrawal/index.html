@@ -3,14 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta
-    name="description"
-    content="Widerrufsbelehrung / Right of Withdrawal für FilaLog Premium."
-  >
-
+  <meta name="description" content="FilaLog – Widerrufsbelehrung / Right of Withdrawal.">
   <title>Widerrufsbelehrung / Right of Withdrawal – FilaLog</title>
-
   <style>
     body {
       margin: 0;
@@ -74,6 +68,50 @@
       background: #e9eef5;
     }
 
+    .provider-link {
+      display: inline-block;
+      margin: 0 0 18px;
+      padding: 10px 14px;
+      border: 1px solid #1666c5;
+      border-radius: 6px;
+      color: #155caf;
+      font-weight: bold;
+    }
+
+    .withdrawal-access {
+      padding: 20px;
+      margin-bottom: 32px;
+      border: 1px solid #b7c9e6;
+      border-radius: 12px;
+      background: #eef4ff;
+    }
+
+    .withdrawal-access h2 {
+      margin-top: 0;
+    }
+
+    .withdrawal-access .primary-provider-link {
+      display: block;
+      box-sizing: border-box;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border: 1px solid #1666c5;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #155caf;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .withdrawal-access a:focus-visible {
+      outline: 3px solid #1666c5;
+      outline-offset: 3px;
+    }
+
+    .model-form {
+      white-space: pre-line;
+    }
+
     nav {
       margin-top: 48px;
       padding-top: 24px;
@@ -86,87 +124,91 @@
       margin-bottom: 10px;
     }
 
-    .english {
-      display: none;
+    [hidden] {
+      display: none !important;
+    }
+
+    .language-switcher button[aria-pressed="true"] {
+      border-color: #1666c5;
+      font-weight: bold;
     }
   </style>
 </head>
-
 <body>
   <main>
     <div class="language-switcher">
-      <button type="button" onclick="showLanguage('de')">
-        Deutsch
-      </button>
-
-      <button type="button" onclick="showLanguage('en')">
-        English
-      </button>
+      <button id="language-de" type="button" lang="de" aria-pressed="true" onclick="showLanguage('de')">Deutsch</button>
+      <button id="language-en" type="button" lang="en" aria-pressed="false" onclick="showLanguage('en')">English</button>
     </div>
 
-    <section id="content-de" class="german">
+    <section id="content-de" lang="de">
       <h1>Widerrufsbelehrung</h1>
+      <p class="updated">Stand: 18.12.2026</p>
 
-      <p class="updated">
-        Stand: August 2026
-      </p>
+      <div class="withdrawal-access">
+        <h2>Vertrag widerrufen</h2>
+        <p>Wähle den Anbieter, bei dem du den Vertrag abgeschlossen hast. Für den Zugang über FilaLog musst du dich nicht anmelden. Beim jeweiligen Anbieter kann eine Anmeldung oder Identifizierung des Kaufs erforderlich sein. Das Öffnen eines Links übermittelt noch keinen Widerruf.</p>
+        <a class="primary-provider-link" href="https://customer-portal.paddle.com/cpl_01m1czw1hmjh7vwj8q9vfcfek8">Paddle-Kundenportal öffnen</a>
+        <a class="primary-provider-link" href="https://support.google.com/googleplay/contact/withdrawal_form?ctx=7659581&amp;hl=de">Google Play – Widerrufsformular öffnen</a>
+        <a class="provider-link" href="https://support.google.com/googleplay/answer/15576634?hl=de">Google Play – Widerrufsinformationen</a>
+        <p>Für unmittelbar mit FilaLog geschlossene Verträge kannst du eine eindeutige Widerrufserklärung per E-Mail oder Brief abgeben. Der E-Mail-Link ist kein elektronisches Bestätigungsformular.</p>
+        <a class="provider-link" href="mailto:support@filalog.de">E-Mail an FilaLog öffnen</a>
+      </div>
 
-      <h2>Widerrufsrecht</h2>
 
-      <h3>Widerrufsfrist</h3>
-      <p>
-        Verbraucher haben grundsätzlich das Recht, einen Vertrag
-        innerhalb von vierzehn Tagen zu widerrufen.
-      </p>
-
-      <h3>Keine Begründung erforderlich</h3>
-      <p>
-        Das Widerrufsrecht kann innerhalb der gesetzlichen
-        Widerrufsfrist ohne Angabe von Gründen ausgeübt werden.
-      </p>
-
-      <h2>Ausübung des Widerrufsrechts</h2>
-
+      <h2>Widerruf erklären</h2>
       <h3>Eindeutige Erklärung</h3>
-      <p>
-        Zur Ausübung des Widerrufsrechts ist eine eindeutige Erklärung
-        erforderlich, aus der die Entscheidung hervorgeht, den Vertrag
-        zu widerrufen.
-      </p>
+      <p>Wenn dir ein gesetzliches Widerrufsrecht zusteht, kannst du den Vertrag ohne Angabe von Gründen widerrufen. Teile deinen Entschluss der für diesen Vertrag verantwortlichen Vertragspartei eindeutig mit, beispielsweise per E-Mail oder Brief. Du kannst auch die dafür vorgesehene elektronische Widerrufsfunktion nutzen, soweit sie für deinen Vertrag verfügbar ist. Eine Rückerstattungsanfrage oder gewöhnliche Abonnementkündigung ist nicht automatisch ein Widerruf.</p>
+      <h3>Elektronischer Widerruf</h3>
+      <p>Bei einem elektronischen Widerruf gibst du die Angaben zur Person, zum betreffenden Vertrag und zum elektronischen Empfang der Bestätigung an oder bestätigst diese. Erst das Absenden deiner Widerrufserklärung über die Bestätigungsfunktion übermittelt sie. Bei Nutzung der gesetzlichen elektronischen Widerrufsfunktion erhältst du unverzüglich eine Eingangsbestätigung auf einem dauerhaften Datenträger mit dem Inhalt der Erklärung sowie Datum und Uhrzeit des Eingangs. Das bloße Öffnen eines Links erklärt noch keinen Widerruf.</p>
 
-      <h3>Einhaltung der Frist</h3>
-      <p>
-        Zur Wahrung der Widerrufsfrist genügt es, die Erklärung vor
-        Ablauf der Widerrufsfrist abzusenden.
-      </p>
+      <h2>Vertragspartner und Widerrufswege</h2>
+      <h3>Web-Abonnement über Paddle</h3>
+      <p>Paddle ist Wiederverkäufer (Merchant of Record). Für Käufe aus Deutschland ist nach den Paddle-Käuferbedingungen Paddle.com Market Limited, 30 Old Bailey, London, EC4M 7AU, Vereinigtes Königreich, Kaufvertragspartner. Für berechtigte EU-Transaktionen beschreibt Paddle eine Widerrufsfunktion im Kundenportal während der Widerrufsfrist. Öffne das Portal über den Link in deinem Kaufbeleg oder paddle.net und wähle die Widerrufsoption, sofern sie angezeigt wird. Du kannst deinen Widerruf auch eindeutig gegenüber dem Verkäufer erklären, etwa über help@paddle.com. Für andere Länder beachte den Verkäufer in deinem Kaufbeleg.</p>
+      <h3>Android-Abonnement über Google Play</h3>
+      <p>Bei Käufen über das Google-Play-Abrechnungssystem ist im Europäischen Wirtschaftsraum Google Commerce Limited, Gordon House, Barrow Street, Dublin 4, Irland, Kaufvertragspartner. Google Play informiert über den Widerruf digitaler Dienste und die Erstattungsverfahren. Verwende das Google-Konto des Kaufs und die Bestell-ID. Erkläre ausdrücklich deinen Widerruf gegenüber dem Verkäufer über dessen Widerrufswege oder durch eine andere eindeutige Erklärung. Google Play stellt für digitale Dienste ein Widerrufsformular bereit. Verwende das verlinkte Formular oder die Google-Play-Hilfe, falls das Formular nicht erreichbar ist. Das Öffnen eines Links übermittelt noch keinen Widerruf. Die Angaben zum konkreten Verkäufer findest du in deinen Kaufunterlagen.</p>
+      <h3>Verträge unmittelbar mit FilaLog</h3>
+      <p>FilaLog wird von Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Deutschland, bereitgestellt. Soweit ein Vertrag unmittelbar mit FilaLog besteht und dir dafür ein Widerrufsrecht zusteht, kannst du deinen Widerruf an diese Anschrift oder support@filalog.de richten. Bei einem über Paddle oder Google Play geschlossenen Kaufvertrag wende dich für den Widerruf des Kaufs an den betreffenden Verkäufer. FilaLog unterstützt dich bei Fragen zur Zuordnung.</p>
 
-      <h2>Premium &amp; digitale Dienstleistungen</h2>
+      <h2>Widerrufsrecht und Frist</h2>
+      <h3>Widerrufsfrist</h3>
+      <p>Bei Fernabsatzverträgen über Dienstleistungen oder nicht auf einem körperlichen Datenträger bereitgestellte digitale Inhalte beträgt die reguläre gesetzliche Widerrufsfrist für Verbraucher 14 Tage ab Vertragsschluss. Sie beginnt nicht vor der gesetzlich erforderlichen Unterrichtung über das Widerrufsrecht. Bei unterbliebener ordnungsgemäßer Belehrung kann sie sich nach den gesetzlichen Vorschriften verlängern.</p>
+      <h3>Wahrung der Frist</h3>
+      <p>Zur Wahrung der Widerrufsfrist genügt die rechtzeitige Absendung deiner eindeutigen Widerrufserklärung an den verantwortlichen Vertragspartner. Bei Nutzung der gesetzlichen elektronischen Widerrufsfunktion genügt das Absenden über die Bestätigungsfunktion vor Ablauf der Frist. Bewahre die Erklärung und die Eingangsbestätigung auf.</p>
+      <h3>Kostenloser 7-Tage-Test</h3>
+      <p>Der kostenlose FilaLog-Test begründet kein kostenpflichtiges Abonnement und wird nicht automatisch in ein solches umgewandelt. Ein kostenpflichtiger Vertrag entsteht erst durch einen gesonderten bestätigten Kauf. Etwaige gesetzliche Widerrufsrechte für einen unentgeltlichen Vertrag bleiben unberührt.</p>
 
-      <h3>Digitale Dienstleistung</h3>
-      <p>
-        Die Premium-Mitgliedschaft ermöglicht den Zugriff auf
-        zusätzliche digitale Funktionen und Dienstleistungen von
-        FilaLog.
-      </p>
+      <h2>Digitale Leistungen und Leistungsbeginn</h2>
+      <h3>Art der Leistung</h3>
+      <p>FilaLog bietet digitale Funktionen zur Verwaltung und Auswertung von Filamenten sowie Druckaufträgen; mit einem registrierten Konto ist eine Cloud-Synchronisierung möglich. Für das Widerrufsrecht gelten unterschiedliche Voraussetzungen bei digitalen Dienstleistungen und digitalen Inhalten. Die rechtliche Einordnung richtet sich nach dem konkreten Vertragsgegenstand und nicht allein nach der Bezeichnung einer App oder eines Abonnements.</p>
+      <h3>Digitale Dienstleistungen</h3>
+      <p>Bei einer entgeltlichen Dienstleistung erlischt das gesetzliche Widerrufsrecht vorzeitig wegen der Leistungserbringung nur bei vollständiger Erbringung und Erfüllung der dafür vorgeschriebenen gesetzlichen Voraussetzungen, insbesondere der erforderlichen ausdrücklichen Zustimmung zum vorzeitigen Beginn und der Bestätigung der Kenntnis vom Erlöschen bei vollständiger Vertragserfüllung. Die bloße Freischaltung einer laufenden Dienstleistung führt nicht allein zum Verlust des Widerrufsrechts.</p>
+      <h3>Nicht körperliche digitale Inhalte</h3>
+      <p>Bei entgeltlichen digitalen Inhalten, die nicht auf einem körperlichen Datenträger bereitgestellt werden, kann das Widerrufsrecht mit dem Beginn der Vertragserfüllung erlöschen, wenn die dafür vorgeschriebenen gesetzlichen Voraussetzungen vorliegen. Dazu gehören die erforderliche ausdrückliche Zustimmung zum vorzeitigen Beginn, die Bestätigung der Kenntnis vom dadurch eintretenden Verlust des Widerrufsrechts und die gesetzlich erforderliche Vertragsbestätigung. Ein pauschaler Verzicht wird hier nicht unterstellt.</p>
 
-      <h3>Vorzeitiger Beginn der Leistung</h3>
-      <p>
-        Ein vorzeitiger Beginn der Bereitstellung digitaler
-        Dienstleistungen oder ein möglicher Verlust des
-        Widerrufsrechts richtet sich nach den geltenden gesetzlichen
-        Voraussetzungen und den beim Vertragsschluss bereitgestellten
-        Informationen.
-      </p>
+      <h2>Folgen eines wirksamen Widerrufs</h2>
+      <h3>Rückzahlung</h3>
+      <p>Nach einem wirksamen Widerruf sind erhaltene Zahlungen nach den gesetzlichen Vorgaben grundsätzlich spätestens binnen 14 Tagen ab Eingang der Widerrufserklärung zurückzuzahlen. Für die Rückzahlung ist grundsätzlich dasselbe Zahlungsmittel zu verwenden, außer es wurde ausdrücklich etwas anderes vereinbart und dir entstehen dadurch keine Kosten. Maßgeblich sind der konkrete Vertrag und die gesetzlichen Vorschriften.</p>
+      <h3>Wertersatz bei Dienstleistungen</h3>
+      <p>Hast du ausdrücklich verlangt, dass eine entgeltliche Dienstleistung vor Ablauf der Widerrufsfrist beginnt, kann bei einem Widerruf unter den gesetzlichen Voraussetzungen ein angemessener Betrag für die bis dahin erbrachte Leistung geschuldet sein. Dies setzt insbesondere die gesetzlich erforderliche vorherige Information voraus. Günstigere Bedingungen und zwingende Verbraucherrechte bleiben unberührt.</p>
+      <h3>Premium-Zugang und Konto</h3>
+      <p>Ein wirksamer Widerruf eines Premium-Vertrags kann die zugehörige Nutzungsberechtigung beenden. Andere weiterhin gültige Berechtigungen bleiben unberührt. Ein Widerruf ist nicht mit der Löschung deines FilaLog-Kontos gleichzusetzen. Die gesetzlichen Rechte hinsichtlich deiner Daten und bereitgestellter Inhalte bleiben bestehen.</p>
+
+      <h2>Muster-Widerrufsformular</h2>
+      <h3>Freiwillig nutzbare Vorlage</h3>
+      <p class="model-form">An: [Name und Anschrift oder E-Mail-Adresse des zuständigen Vertragspartners]
+Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über folgende Dienstleistung bzw. digitale Leistung: [Vertrag bezeichnen]
+Bestellt am / Vertrag geschlossen am: [Datum]
+Name: [Name des Verbrauchers]
+Anschrift: [Anschrift des Verbrauchers]
+Unterschrift (nur bei Mitteilung auf Papier):
+Datum:
+
+Du kannst diese Vorlage verwenden, musst es aber nicht. Sende die ausgefüllte Erklärung an den zuständigen Vertragspartner.</p>
 
       <h2>Weitere Informationen</h2>
-
-      <h3>Informationen beim Kauf</h3>
-      <p>
-        Vor Abschluss einer Premium-Mitgliedschaft werden die
-        gesetzlich erforderlichen Informationen zum Widerrufsrecht
-        und zur Vertragsabwicklung für den jeweiligen Kauf
-        bereitgestellt.
-      </p>
+      <h3>Kaufunterlagen und Unterstützung</h3>
+      <p>Beachte die für deinen Kauf geltenden Vertragsunterlagen und die Widerrufsinformationen des Verkäufers. Bei Schwierigkeiten mit dem Widerrufsweg oder der Kaufzuordnung kannst du dich auch an support@filalog.de wenden. Halte die Bestell- oder Transaktions-ID bereit. Sende keine Passwörter oder vollständigen Zahlungsdaten. Deine gesetzlichen Rechte werden durch diese Hinweise nicht eingeschränkt.</p>
 
       <nav aria-label="Rechtliche Informationen">
         <a href="/">FilaLog</a>
@@ -177,67 +219,74 @@
       </nav>
     </section>
 
-    <section id="content-en" class="english">
+    <section id="content-en" lang="en" hidden>
       <h1>Right of Withdrawal</h1>
+      <p class="updated">Last updated: 18.12.2026</p>
 
-      <p class="updated">
-        Last updated: August 2026
-      </p>
+      <div class="withdrawal-access">
+        <h2>Withdraw from contract</h2>
+        <p>Choose the provider with whom you concluded the contract. You do not need to sign in to FilaLog to access these options. The respective provider may require you to sign in or identify the purchase. Opening a link does not submit a withdrawal.</p>
+        <a class="primary-provider-link" href="https://customer-portal.paddle.com/cpl_01m1czw1hmjh7vwj8q9vfcfek8">Open Paddle customer portal</a>
+        <a class="primary-provider-link" href="https://support.google.com/googleplay/contact/withdrawal_form?ctx=7659581&amp;hl=en">Google Play – open withdrawal form</a>
+        <a class="provider-link" href="https://support.google.com/googleplay/answer/15576634?hl=en">Google Play – withdrawal information</a>
+        <p>For contracts concluded directly with FilaLog, you can send a clear withdrawal declaration by email or letter. The email link is not an electronic confirmation form.</p>
+        <a class="provider-link" href="mailto:support@filalog.de">Open email to FilaLog</a>
+      </div>
 
-      <h2>Right of Withdrawal</h2>
 
-      <h3>Withdrawal Period</h3>
-      <p>
-        Consumers generally have the right to withdraw from a
-        contract within fourteen days.
-      </p>
+      <h2>Exercising your right of withdrawal</h2>
+      <h3>Clear declaration</h3>
+      <p>If you have a statutory right of withdrawal, you can withdraw from the contract without giving a reason. Clearly communicate your decision to the party responsible for the contract, for example by email or letter. You may also use the electronic withdrawal function where available for your contract. A refund request or ordinary subscription cancellation is not automatically a withdrawal.</p>
+      <h3>Electronic withdrawal</h3>
+      <p>For electronic withdrawal, provide or confirm your name, the contract concerned and the electronic contact details for receiving confirmation. Your declaration is transmitted only when you submit it using the confirmation function. When using the statutory electronic withdrawal function, you receive prompt confirmation of receipt on a durable medium, including the contents of the declaration and the date and time of receipt. Merely opening a link does not declare withdrawal.</p>
 
-      <h3>No Reason Required</h3>
-      <p>
-        The right of withdrawal may be exercised within the
-        statutory withdrawal period without stating any reason.
-      </p>
+      <h2>Contracting parties and withdrawal channels</h2>
+      <h3>Web subscription through Paddle</h3>
+      <p>Paddle acts as the reseller (merchant of record). Under Paddle’s buyer terms, for purchases from Germany the contracting party is Paddle.com Market Limited, 30 Old Bailey, London, EC4M 7AU, United Kingdom. For eligible EU transactions, Paddle describes a withdrawal function in its customer portal during the withdrawal period. Open the portal using the link in your purchase receipt or paddle.net and select the withdrawal option if shown. You may also clearly declare withdrawal to the seller, for example via help@paddle.com. For other countries, check the seller identified in your receipt.</p>
+      <h3>Android subscription through Google Play</h3>
+      <p>For purchases through Google Play billing in the European Economic Area, the contracting party is Google Commerce Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Google Play provides information on withdrawal from digital services and refund procedures. Use the Google account used for the purchase and the order ID. Clearly declare withdrawal to the seller using its withdrawal channels or another unambiguous declaration. Google Play provides a withdrawal form for digital services. Use the linked form or Google Play Help if the form is not accessible. Opening a link does not submit a withdrawal. The seller applicable to your purchase is identified in your purchase documents.</p>
+      <h3>Contracts directly with FilaLog</h3>
+      <p>FilaLog is provided by Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Germany. Where you have a contract directly with FilaLog and a right to withdraw from it, you can send your withdrawal to that postal address or support@filalog.de. To withdraw from a purchase contract concluded through Paddle or Google Play, contact the respective seller. FilaLog can help identify your purchase.</p>
 
-      <h2>Exercising the Right of Withdrawal</h2>
+      <h2>Right of withdrawal and time limit</h2>
+      <h3>Withdrawal period</h3>
+      <p>For distance contracts for services or digital content not supplied on a tangible medium, the standard statutory withdrawal period for consumers is 14 days from conclusion of the contract. It does not start before the legally required withdrawal information has been provided. If proper notice was not given, the period may be extended in accordance with the law.</p>
+      <h3>Meeting the deadline</h3>
+      <p>To meet the withdrawal deadline, it is sufficient to send your clear withdrawal declaration to the responsible contracting party before the period expires. When using the statutory electronic withdrawal function, submission via the confirmation function before the deadline is sufficient. Keep the declaration and confirmation of receipt.</p>
+      <h3>Free seven-day trial</h3>
+      <p>The free FilaLog trial does not create a paid subscription and does not automatically convert into one. A paid purchase contract starts only through a separate confirmed purchase. Any statutory withdrawal rights relating to a contract without payment remain unaffected.</p>
 
-      <h3>Clear Declaration</h3>
-      <p>
-        To exercise the right of withdrawal, a clear declaration
-        expressing the decision to withdraw from the contract is
-        required.
-      </p>
+      <h2>Digital services and commencement of performance</h2>
+      <h3>Type of service</h3>
+      <p>FilaLog provides digital features for managing and analysing filaments and print jobs; a registered account allows cloud synchronisation. Withdrawal rules differ for digital services and digital content. Legal classification depends on the subject matter of the actual contract, not simply on the description of an app or subscription.</p>
+      <h3>Digital services</h3>
+      <p>For a paid service, the statutory right of withdrawal expires early due to performance only if the service has been fully performed and the applicable statutory conditions have been met, including the necessary express consent to early commencement and acknowledgement that withdrawal rights will expire on full performance. Merely activating an ongoing service does not in itself extinguish withdrawal rights.</p>
+      <h3>Digital content without a tangible medium</h3>
+      <p>For paid digital content not supplied on a tangible medium, the right of withdrawal may expire when performance begins if the applicable statutory conditions are met. These include the required express consent to early commencement, acknowledgement of the resulting loss of withdrawal rights and the legally required contract confirmation. No blanket waiver is assumed here.</p>
 
-      <h3>Meeting the Deadline</h3>
-      <p>
-        To meet the withdrawal deadline, it is sufficient to send
-        the declaration before the withdrawal period expires.
-      </p>
+      <h2>Effects of a valid withdrawal</h2>
+      <h3>Repayment</h3>
+      <p>Following a valid withdrawal, payments received must generally be repaid under the statutory rules no later than 14 days after receipt of the withdrawal declaration. The original payment method must generally be used unless another method was expressly agreed and entails no cost to you. The actual contract and statutory provisions apply.</p>
+      <h3>Compensation for services</h3>
+      <p>If you expressly requested that a paid service begin before the end of the withdrawal period, a reasonable amount for the service already provided may be due upon withdrawal if the statutory conditions are met, including the required prior information. More favourable terms and mandatory consumer rights remain unaffected.</p>
+      <h3>Premium access and account</h3>
+      <p>A valid withdrawal from a Premium contract may terminate the associated access entitlement. Other valid entitlements remain unaffected. Withdrawal is not the same as deleting your FilaLog account. Statutory rights relating to your data and supplied content remain in place.</p>
 
-      <h2>Premium &amp; Digital Services</h2>
+      <h2>Model withdrawal form</h2>
+      <h3>Optional template</h3>
+      <p class="model-form">To: [Name and postal or email address of the responsible contracting party]
+I hereby give notice that I withdraw from my contract for the following service or digital supply: [Identify the contract]
+Ordered on / contract concluded on: [Date]
+Name of consumer: [Name]
+Address of consumer: [Address]
+Signature (only if notified on paper):
+Date:
 
-      <h3>Digital Service</h3>
-      <p>
-        The Premium membership provides access to additional digital
-        features and services offered by FilaLog.
-      </p>
+You may use this template, but you are not required to do so. Send the completed declaration to the responsible contracting party.</p>
 
-      <h3>Early Start of the Service</h3>
-      <p>
-        An early start of the provision of digital services or a
-        possible loss of the right of withdrawal is subject to the
-        applicable legal requirements and the information provided
-        when the contract is concluded.
-      </p>
-
-      <h2>Further Information</h2>
-
-      <h3>Information at Checkout</h3>
-      <p>
-        Before completing a Premium membership, the legally required
-        information regarding the right of withdrawal and the
-        processing of the contract is provided for the respective
-        purchase.
-      </p>
+      <h2>Further information</h2>
+      <h3>Purchase documents and support</h3>
+      <p>Check the contract documents and withdrawal information applicable to your purchase. If you have difficulty using a withdrawal channel or identifying a purchase, you can also contact support@filalog.de. Have the order or transaction ID available. Do not send passwords or full payment details. These instructions do not restrict your statutory rights.</p>
 
       <nav aria-label="Legal information">
         <a href="/">FilaLog</a>
@@ -248,33 +297,40 @@
       </nav>
     </section>
   </main>
-
   <script>
-    function showLanguage(language) {
-      const german = document.getElementById('content-de');
-      const english = document.getElementById('content-en');
-
-      if (language === 'en') {
-        german.style.display = 'none';
-        english.style.display = 'block';
-        document.documentElement.lang = 'en';
-        localStorage.setItem('filalog-language', 'en');
-      } else {
-        german.style.display = 'block';
-        english.style.display = 'none';
-        document.documentElement.lang = 'de';
-        localStorage.setItem('filalog-language', 'de');
+    function showLanguage(language, remember = true) {
+      const current = language === 'en' ? 'en' : 'de';
+      document.getElementById('content-de').hidden = current !== 'de';
+      document.getElementById('content-en').hidden = current !== 'en';
+      document.documentElement.lang = current;
+      document.getElementById('language-de').setAttribute('aria-pressed', String(current === 'de'));
+      document.getElementById('language-en').setAttribute('aria-pressed', String(current === 'en'));
+      if (remember) {
+        try {
+          localStorage.setItem('filalog-language', current);
+        } catch (_) {
+          // The page remains readable even when browser storage is blocked.
+        }
       }
     }
 
-    const savedLanguage = localStorage.getItem('filalog-language');
+    const requestedLanguage = new URLSearchParams(location.search).get('lang');
+    let savedLanguage;
+    try {
+      savedLanguage = localStorage.getItem('filalog-language');
+    } catch (_) {
+      // Use browser language when storage is not available.
+    }
     const browserLanguage =
-      navigator.language &&
-      navigator.language.toLowerCase().startsWith('de')
+      navigator.language && navigator.language.toLowerCase().startsWith('de')
         ? 'de'
         : 'en';
-
-    showLanguage(savedLanguage || browserLanguage);
+    const isLanguage = (value) => value === 'de' || value === 'en';
+    showLanguage(
+      isLanguage(requestedLanguage) ? requestedLanguage
+        : isLanguage(savedLanguage) ? savedLanguage : browserLanguage,
+      false
+    );
   </script>
 </body>
 </html>

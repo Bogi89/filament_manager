@@ -2,9 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/consumer_information_link.dart';
+import '../../widgets/withdrawal_access_link.dart';
+import '../../widgets/subscription_cancellation_link.dart';
 
 import '../../pages/main_navigation.dart';
 import '../../state/app_state.dart';
+import '../../services/optional_monitoring_event.dart';
 import '../services/guest_service.dart';
 import '../widgets/guest_card.dart';
 import '../widgets/login_card.dart';
@@ -96,6 +100,8 @@ class _WelcomePageState extends State<WelcomePage> {
                       ),
                       const SizedBox(height: 32),
                       _TrialAndPricingCard(texts: texts),
+                      const ConsumerInformationLink(),
+                      const WithdrawalAccessLink(),
                       const SizedBox(height: 32),
                       GuestCard(
                         isLoading: _isStartingGuest,
@@ -112,6 +118,7 @@ class _WelcomePageState extends State<WelcomePage> {
 
                           try {
                             await GuestService.enableGuestMode();
+                            trackOptionalMonitoringEvent('guest_started');
 
                             if (!mounted) {
                               return;
@@ -189,6 +196,7 @@ class _WelcomePageState extends State<WelcomePage> {
                             },
                             child: Text(texts.termsOfService),
                           ),
+                          const SubscriptionCancellationLink(),
                         ],
                       ),
                     ],

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../pages/main_navigation.dart';
 import '../../services/access_service.dart';
+import '../../services/firestore_service.dart';
 import 'splash_page.dart';
 import 'trial_expired_page.dart';
 import 'verify_email_page.dart';
@@ -17,7 +18,7 @@ class AuthGate extends StatefulWidget {
   State<AuthGate> createState() => _AuthGateState();
 }
 
-class _AuthGateState extends State<AuthGate> {
+class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   static const Duration _minimumSplashDuration = Duration(milliseconds: 1200);
 
   bool _loading = true;
@@ -27,11 +28,65 @@ class _AuthGateState extends State<AuthGate> {
   AccessStatus _accessStatus = AccessStatus.noAccess;
 
   StreamSubscription<User?>? _authSubscription;
+  StreamSubscription<UserAccessStatus?>? _accessSubscription;
+  int _sessionGeneration = 0;
+  int _loadGeneration = 0;
+
+  void _observeAccess(User? user) {
+    if (!mounted) return;
+    if (_firebaseUser?.uid != user?.uid) {
+      _loadGeneration++;
+      setState(() {
+        _firebaseUser = user;
+        _accessStatus = AccessStatus.noAccess;
+      });
+    }
+    final generation = ++_sessionGeneration;
+    unawaited(_accessSubscription?.cancel());
+    _accessSubscription = null;
+    if (user == null) return;
+    _accessSubscription = FirestoreService.watchUserAccessStatus().listen(
+      (status) {
+        if (mounted && generation == _sessionGeneration &&
+            FirebaseAuth.instance.currentUser?.uid == user.uid) {
+          if (status != null &&
+              (status.manualPremium || status.premiumActive || status.trialUsed)) {
+            _loadGeneration++;
+            final trialStart = status.trialStart;
+            final trialActive = trialStart != null &&
+                DateTime.now().isBefore(trialStart.add(AccessService.trialDuration));
+            setState(() {
+              _firebaseUser = FirebaseAuth.instance.currentUser;
+              _accessStatus = status.manualPremium || status.premiumActive
+                  ? AccessStatus.premiumActive
+                  : trialActive
+                      ? AccessStatus.accountTrialActive
+                      : AccessStatus.accountTrialExpired;
+            });
+          } else {
+            unawaited(_loadState());
+          }
+        }
+      },
+      onError: (Object error, StackTrace stack) {
+        // A failed snapshot is not a confirmed cancellation.
+        debugPrint('Access status stream unavailable.');
+      },
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(_loadState());
+    }
+  }
 
   @override
   void initState() {
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
     _initialize();
   }
 
@@ -49,8 +104,9 @@ class _AuthGateState extends State<AuthGate> {
      * Zugriffsstatus ausgewertet wird.
      */
     _authSubscription = FirebaseAuth.instance.authStateChanges().listen((
-      _,
+      user,
     ) async {
+      _observeAccess(user);
       await _loadState();
     });
 
@@ -81,9 +137,19 @@ class _AuthGateState extends State<AuthGate> {
   Future<void> _loadState() async {
     final firebaseUser = FirebaseAuth.instance.currentUser;
 
-    final accessStatus = await AccessService.getAccessStatus();
+    final generation = ++_loadGeneration;
+    final AccessStatus accessStatus;
+    try {
+      accessStatus = await AccessService.getAccessStatus();
+    } catch (_) {
+      if (mounted && generation == _loadGeneration) {
+        debugPrint('Access status could not be refreshed.');
+      }
+      return;
+    }
 
-    if (!mounted) {
+    if (!mounted || generation != _loadGeneration ||
+        FirebaseAuth.instance.currentUser?.uid != firebaseUser?.uid) {
       return;
     }
 
@@ -95,6 +161,10 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sessionGeneration++;
+    _loadGeneration++;
+    _accessSubscription?.cancel();
     _authSubscription?.cancel();
 
     super.dispose();

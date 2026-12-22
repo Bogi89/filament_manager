@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:convert';
-import 'package:file_picker/file_picker.dart';
 import '../widgets/common/page_header.dart';
+import '../widgets/common/app_version_label.dart';
 import '../widgets/common/app_hover_card.dart';
 import '../widgets/settings/expandable_settings_card.dart';
+import '../widgets/settings/backup_settings_card.dart';
 import '../widgets/settings/premium_settings_card.dart';
+import '../widgets/settings/refund_policy_link.dart';
+import '../widgets/withdrawal_access_link.dart';
+import '../services/optional_monitoring_event.dart';
 import '../widgets/settings/account_settings_card.dart';
 import '../legal/privacy_policy_page.dart';
 import '../legal/imprint_page.dart';
@@ -19,9 +22,6 @@ import '../legal/image_credits_page.dart';
 import 'help_first_steps_page.dart';
 
 import '../state/app_state.dart';
-import '../models/filament.dart';
-import '../models/print_job.dart';
-import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'help_add_filament_page.dart';
 import 'help_print_job_page.dart';
@@ -36,83 +36,6 @@ import 'dart:async';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
-
-  /// 🔹 EXPORT BACKUP
-
-  Future<void> _exportBackup(BuildContext context, AppState appState) async {
-    final Map<String, dynamic> backupData = {
-      "filaments": appState.filaments.map((f) => f.toJson()).toList(),
-      "jobs": appState.jobs.map((j) => j.toJson()).toList(),
-      "exportDate": DateTime.now().toIso8601String(),
-    };
-
-    final jsonString = const JsonEncoder.withIndent('  ').convert(backupData);
-    final bytes = Uint8List.fromList(utf8.encode(jsonString));
-
-    await FilePicker.saveFile(
-      dialogTitle: AppLocalizations.of(context)!.backupSaveDialog,
-      fileName: 'filament_backup.json',
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-      bytes: bytes,
-    );
-  }
-
-  /// 🔹 IMPORT BACKUP
-
-  Future<void> _importBackup(BuildContext context, AppState appState) async {
-    try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-        withData: true,
-      );
-
-      if (result == null || result.files.isEmpty) {
-        return;
-      }
-
-      final file = result.files.first;
-      final bytes = file.bytes;
-
-      if (bytes == null) {
-        throw Exception('Datei konnte nicht gelesen werden.');
-      }
-
-      final jsonString = utf8.decode(bytes);
-      final jsonData = jsonDecode(jsonString);
-
-      final List<Filament> loadedFilaments = (jsonData["filaments"] as List)
-          .map((e) => Filament.fromJson(e))
-          .toList();
-
-      final List<PrintJob> loadedJobs = (jsonData["jobs"] as List)
-          .map((e) => PrintJob.fromJson(e))
-          .toList();
-
-      appState.filaments
-        ..clear()
-        ..addAll(loadedFilaments);
-
-      appState.jobs
-        ..clear()
-        ..addAll(loadedJobs);
-
-      appState.saveData();
-
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.backupLoaded)),
-      );
-    } catch (e) {
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.backupLoadError)),
-      );
-    }
-  }
 
   Future<void> _openUrl(String url) async {
     final uri = Uri.parse(url);
@@ -135,6 +58,12 @@ class SettingsPage extends StatelessWidget {
 
         children: [
           PageHeader(title: l10n.settings),
+
+          const SizedBox(height: 12),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: WithdrawalAccessLink(),
+          ),
 
           const SizedBox(height: 24),
 
@@ -243,53 +172,18 @@ class SettingsPage extends StatelessWidget {
           ),
 
           AppHoverCard(
-            child: ExpandableSettingsCard(
-              title: AppLocalizations.of(context)!.backup,
-              icon: Icons.backup_outlined,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.download),
-                    label: Text(AppLocalizations.of(context)!.backupExport),
-                    onPressed: () {
-                      _exportBackup(context, appState);
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            AppLocalizations.of(context)!.backupCreated,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.upload),
-                    label: Text(AppLocalizations.of(context)!.backupImport),
-                    onPressed: () {
-                      _importBackup(context, appState);
-                    },
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Text(
-                    AppLocalizations.of(context)!.backupDescription,
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
+            child: BackupSettingsCard(appState: appState),
           ),
 
           AppHoverCard(
             child: ExpandableSettingsCard(
               title: l10n.premiumSettingsTitle,
               icon: Icons.workspace_premium_outlined,
+              onExpansionChanged: (expanded) {
+                if (expanded) {
+                  trackOptionalMonitoringEvent('premium_page_opened');
+                }
+              },
               child: const PremiumSettingsCard(),
             ),
           ),
@@ -558,6 +452,8 @@ class SettingsPage extends StatelessWidget {
                     },
                   ),
 
+                  const RefundPolicyLink(),
+
                   ListTile(
                     leading: const Icon(Icons.assignment_return_outlined),
                     title: Text(AppLocalizations.of(context)!.withdrawal),
@@ -645,7 +541,7 @@ class SettingsPage extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.apps),
                     title: const Text("FilaLog"),
-                    subtitle: Text(l10n.version("1.0.0")),
+                    subtitle: const AppVersionLabel(),
                   ),
 
                   const Divider(),

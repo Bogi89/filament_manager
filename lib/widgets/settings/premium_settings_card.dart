@@ -5,7 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../consumer_information_link.dart';
+import '../withdrawal_access_link.dart';
+import '../subscription_cancellation_link.dart';
 import '../../services/firestore_service.dart';
+import '../../services/optional_monitoring_event.dart';
 import '../../services/google_play_subscription_service.dart';
 import '../../services/paddle_subscription_service.dart';
 
@@ -21,7 +25,8 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
   StreamSubscription<void>? _googlePlayCompletedSubscription;
   StreamSubscription<GooglePlaySubscriptionException>?
   _googlePlayFailedSubscription;
-  StreamSubscription<void>? _paddleCompletedSubscription;
+  String? _sessionUid;
+  bool _awaitingPaddlePremium = false;
 
   UserAccessStatus? _accessStatus;
 
@@ -45,16 +50,22 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
       return;
     }
 
+    _sessionUid = user.uid;
     _accessSubscription = FirestoreService.watchUserAccessStatus().listen(
       (status) {
         if (!mounted) {
           return;
         }
 
+        if (FirebaseAuth.instance.currentUser?.uid != _sessionUid) return;
+        final confirmed = kIsWeb && _awaitingPaddlePremium &&
+            status?.premiumActive == true;
         setState(() {
           _accessStatus = status;
           _statusLoading = false;
+          if (confirmed) _awaitingPaddlePremium = false;
         });
+        if (confirmed) _showPurchaseSuccess();
       },
       onError: (_) {
         if (!mounted) {
@@ -67,20 +78,7 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
       },
     );
 
-    if (kIsWeb) {
-      _paddleCompletedSubscription = PaddleSubscriptionService.checkoutCompleted
-          .listen((_) {
-            if (!mounted) {
-              return;
-            }
-
-            setState(() {
-              _yearlyLoading = false;
-            });
-
-            _showPurchaseSuccess();
-          });
-    } else {
+    if (!kIsWeb) {
       _googlePlayCompletedSubscription = GooglePlaySubscriptionService
           .purchaseCompleted
           .listen((_) {
@@ -172,6 +170,7 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
     });
 
     try {
+      trackOptionalMonitoringEvent('premium_purchase_started');
       await GooglePlaySubscriptionService.purchaseMonthly();
     } on GooglePlaySubscriptionException catch (error) {
       if (!mounted) {
@@ -216,7 +215,19 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
 
     try {
       if (kIsWeb) {
-        await PaddleSubscriptionService.startYearlySubscription();
+        if (FirebaseAuth.instance.currentUser?.uid != _sessionUid) {
+          throw const PaddleSubscriptionException('Die Anmeldung hat sich geändert.');
+        }
+        _awaitingPaddlePremium = true;
+        try {
+          trackOptionalMonitoringEvent('premium_purchase_started');
+          await PaddleSubscriptionService.startYearlySubscription();
+        } catch (_) {
+          _awaitingPaddlePremium = false;
+          rethrow;
+        } finally {
+          if (mounted) setState(() => _yearlyLoading = false);
+        }
       } else {
         if (_yearlyProduct == null) {
           setState(() {
@@ -225,6 +236,7 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
           return;
         }
 
+        trackOptionalMonitoringEvent('premium_purchase_started');
         await GooglePlaySubscriptionService.purchaseYearly();
       }
     } on PaddleSubscriptionException catch (error) {
@@ -317,7 +329,6 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
     _accessSubscription?.cancel();
     _googlePlayCompletedSubscription?.cancel();
     _googlePlayFailedSubscription?.cancel();
-    _paddleCompletedSubscription?.cancel();
 
     super.dispose();
   }
@@ -349,10 +360,18 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
         _accessStatus?.manualPremium == true;
 
     if (premiumActive) {
-      return _InfoBox(
-        icon: Icons.workspace_premium_outlined,
-        title: l10n.premiumSettingsActive,
-        message: l10n.premiumSettingsActiveInfo,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _InfoBox(
+            icon: Icons.workspace_premium_outlined,
+            title: l10n.premiumSettingsActive,
+            message: l10n.premiumSettingsActiveInfo,
+          ),
+          const ConsumerInformationLink(),
+          const WithdrawalAccessLink(),
+          const SubscriptionCancellationLink(),
+        ],
       );
     }
 
@@ -366,6 +385,9 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
         ),
 
         const SizedBox(height: 20),
+        const ConsumerInformationLink(),
+        const WithdrawalAccessLink(),
+        const SizedBox(height: 8),
 
         if (kIsWeb) ...[
           _SubscriptionOption(
@@ -448,6 +470,7 @@ class _PremiumSettingsCardState extends State<PremiumSettingsCard> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
+        const SubscriptionCancellationLink(),
       ],
     );
   }

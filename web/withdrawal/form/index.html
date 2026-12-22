@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Vertrag widerrufen – FilaLog</title>
+  <link rel="stylesheet" href="form.css">
+  <script type="module" src="form.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <a class="brand" href="/withdrawal/">FilaLog</a>
+      <div class="languages" role="group" aria-label="Sprache / Language">
+        <button id="language-de" type="button" lang="de" aria-pressed="true">Deutsch</button>
+        <button id="language-en" type="button" lang="en" aria-pressed="false">English</button>
+      </div>
+    </header>
+    <h1 data-copy="title">Vertrag widerrufen</h1>
+    <p class="lead" data-copy="scope">Dieses Formular ist nur für unmittelbar mit FilaLog geschlossene Verträge bestimmt. Für Käufe über Paddle oder Google Play wähle den jeweiligen Verkäufer.</p>
+    <a id="provider-link" href="/withdrawal/" data-copy="providers">Anbieterwahl und Widerrufsbelehrung</a>
+    <div id="preview-notice" class="notice warning" hidden data-copy="preview">TESTUMGEBUNG – Nur erfundene Daten verwenden, z. B. test@example.test. Es wird kein echter Widerruf erfasst und keine E-Mail versendet.</div>
+    <section id="unavailable" class="card" aria-labelledby="unavailable-title">
+      <h2 id="unavailable-title" data-copy="unavailableTitle">Online-Formular nicht verfügbar</h2>
+      <p data-copy="unavailableBody">Die elektronische Übermittlung ist hier noch nicht verfügbar. Du kannst deinen Widerruf weiterhin eindeutig per E-Mail oder Brief erklären.</p>
+    </section>
+    <section id="entry" class="card" aria-labelledby="entry-title" hidden>
+      <h2 id="entry-title" tabindex="-1" data-copy="entryTitle">Deine Angaben</h2>
+      <p data-copy="entryHint">Gib die drei Angaben ein. Eine Anmeldung oder Angabe eines Widerrufsgrundes ist nicht erforderlich.</p>
+      <form id="withdrawal-form" method="post" autocomplete="off" novalidate>
+        <fieldset id="entry-fields" disabled>
+          <div class="field">
+            <label for="person-name" data-copy="nameLabel">Dein Name</label>
+            <input id="person-name" type="text" autocomplete="off" maxlength="320" required aria-describedby="name-error">
+            <p id="name-error" class="error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="contract" data-copy="contractLabel">Vertrag oder Vertragsteil</label>
+            <textarea id="contract" rows="4" maxlength="1200" required autocomplete="off" aria-describedby="contract-help contract-error"></textarea>
+            <p id="contract-help" class="hint" data-copy="contractHelp">Beschreibe, welchen direkten FilaLog-Vertrag du widerrufen möchtest, z. B. das FilaLog-Konto. Keine Passwörter oder Zahlungsdaten angeben.</p>
+            <p id="contract-error" class="error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="confirmation-email" data-copy="emailLabel">E-Mail für die Eingangsbestätigung</label>
+            <input id="confirmation-email" type="text" inputmode="email" autocomplete="off" maxlength="512" required aria-describedby="email-help email-error">
+            <p id="email-help" class="hint" data-copy="emailHelp">An diese Adresse soll die Bestätigung gesendet werden.</p>
+            <p id="email-error" class="error" hidden></p>
+          </div>
+          <p class="hint"><span data-copy="privacyHint">Die Angaben dienen der Bearbeitung deiner Widerrufserklärung.</span> <a id="privacy-link" href="/privacy/" data-copy="privacy">Datenschutzerklärung</a></p>
+          <button class="primary" id="continue-button" type="submit" data-copy="continue">Weiter zur Bestätigung</button>
+        </fieldset>
+      </form>
+    </section>
+    <section id="review" class="card" aria-labelledby="review-title" hidden>
+      <h2 id="review-title" tabindex="-1" data-copy="reviewTitle">Widerruf prüfen und bestätigen</h2>
+      <p data-copy="reviewHint">Bitte prüfe deine Angaben. Bis hier wurde noch keine Widerrufserklärung übermittelt.</p>
+      <dl class="details">
+        <dt data-copy="nameLabel">Dein Name</dt><dd id="review-name"></dd>
+        <dt data-copy="contractLabel">Vertrag oder Vertragsteil</dt><dd id="review-contract"></dd>
+        <dt data-copy="emailLabel">E-Mail für die Eingangsbestätigung</dt><dd id="review-email"></dd>
+      </dl>
+      <p class="declaration" data-copy="declaration">Hiermit widerrufe ich den angegebenen Vertrag bzw. Vertragsteil.</p>
+      <p id="review-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="confirm-button" type="button" class="primary" disabled data-copy="confirm">Widerruf bestätigen</button>
+        <button id="edit-button" type="button" class="secondary" data-copy="edit">Angaben bearbeiten</button>
+      </div>
+    </section>
+    <section id="result" class="card" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p id="result-description" role="status" aria-live="polite"></p>
+      <div id="receipt-details" hidden>
+        <dl class="details">
+          <dt data-copy="referenceLabel">Vorgangsnummer</dt><dd id="receipt-id" class="reference"></dd>
+          <dt data-copy="receivedLabel">Eingang (Datum und Uhrzeit, UTC)</dt><dd id="receipt-time" class="reference"></dd>
+          <dt data-copy="nameLabel">Dein Name</dt><dd id="receipt-name"></dd>
+          <dt data-copy="contractLabel">Vertrag oder Vertragsteil</dt><dd id="receipt-contract"></dd>
+          <dt data-copy="emailLabel">E-Mail für die Eingangsbestätigung</dt><dd id="receipt-email"></dd>
+        </dl>
+        <p class="declaration" data-copy="declaration">Hiermit widerrufe ich den angegebenen Vertrag bzw. Vertragsteil.</p>
+        <p id="receipt-mail" class="notice"></p>
+        <p class="hint" data-copy="receiptCaveat">Dies bestätigt den Eingang, nicht die rechtliche Prüfung oder eine Rückzahlung.</p>
+      </div>
+      <p id="pending-reference" hidden><span data-copy="referenceLabel">Vorgangsnummer</span>: <span id="pending-id" class="reference"></span></p>
+      <p id="result-issue" class="error" role="status" aria-live="polite" hidden></p>
+      <p id="retry-hint" class="hint" hidden></p>
+      <div class="actions">
+        <button id="download-button" class="secondary" type="button" hidden data-copy="download">Eingangsnachweis speichern</button>
+        <button id="retry-button" class="primary" type="button" hidden></button>
+        <button id="correct-button" class="secondary" type="button" hidden data-copy="edit">Angaben bearbeiten</button>
+      </div>
+    </section>
+    <section class="fallback" aria-labelledby="fallback-title">
+      <h2 id="fallback-title" data-copy="fallbackTitle">Widerruf per E-Mail oder Brief</h2>
+      <p data-copy="fallbackBody">Du kannst deinen Widerruf auch eindeutig per E-Mail oder Brief an den zuständigen Vertragspartner erklären. Bei direktem Vertrag mit FilaLog:</p>
+      <p><a href="mailto:support@filalog.de">support@filalog.de</a></p>
+      <address>Robin Pniok<br>Diebesweg 8b<br>58507 Lüdenscheid<br><span data-copy="country">Deutschland</span></address>
+    </section>
+  </main>
+</body>
+</html>

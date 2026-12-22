@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../widgets/subscription_cancellation_link.dart';
 import '../../services/account_deletion_dependencies.dart';
 import '../../services/account_deletion_service.dart';
 import '../controllers/account_deletion_controller.dart';
@@ -156,6 +157,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                     title: l10n.accountDeletionPremiumTitle,
                     message: l10n.accountDeletionPremiumNotice,
                   ),
+                  SubscriptionCancellationLink(enabled: enabled),
                   const SizedBox(height: 24),
                   if (controller == null) ...[
                     DeletionProgressSection(

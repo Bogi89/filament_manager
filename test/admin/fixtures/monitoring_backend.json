@@ -1,0 +1,609 @@
+{
+  "enabled": {
+    "enabled": true,
+    "version": 2,
+    "generation": "test-generation",
+    "timezone": "UTC",
+    "calculatedAt": "2026-11-16T12:00:00.000Z",
+    "scope": "aggregate_events_only",
+    "accounts": {
+      "source": "firebase_auth",
+      "timezone": "UTC",
+      "total": 1,
+      "newToday": 1,
+      "newLast7Days": 1,
+      "newLast30Days": 1,
+      "anonymousAuthAccounts": 0
+    },
+    "guests": {
+      "startsToday": 1,
+      "startsTotal": 2
+    },
+    "usage": {
+      "totalEvents": 4,
+      "appStartsToday": 1,
+      "appResumesToday": 0,
+      "events": {
+        "app_started": 1,
+        "app_resumed": 0,
+        "guest_started": 2,
+        "screen_viewed": 1,
+        "registration_opened": 0,
+        "registration_attempted": 0,
+        "registration_completed": 0,
+        "email_verified": 0,
+        "login_opened": 0,
+        "login_completed": 0,
+        "filament_added": 0,
+        "filament_updated": 0,
+        "filament_deleted": 0,
+        "spool_added": 0,
+        "spool_deleted": 0,
+        "calculation_completed": 0,
+        "print_job_save_attempted": 0,
+        "print_job_saved": 0,
+        "print_job_save_failed": 0,
+        "print_job_updated": 0,
+        "print_job_deleted": 0,
+        "trial_started": 0,
+        "trial_expired": 0,
+        "premium_page_opened": 0,
+        "premium_purchase_started": 0,
+        "premium_purchase_completed": 0
+      },
+      "screenViews": {
+        "dashboard": 1
+      }
+    },
+    "platforms": {
+      "web": {
+        "usage": {
+          "totalEvents": 2,
+          "events": {
+            "app_started": 1,
+            "screen_viewed": 1
+          },
+          "screenViews": {
+            "dashboard": 1
+          }
+        }
+      },
+      "android": {
+        "usage": {
+          "totalEvents": 1,
+          "events": {
+            "guest_started": 1
+          },
+          "screenViews": {}
+        }
+      },
+      "ios": {
+        "usage": {
+          "totalEvents": 0,
+          "events": {},
+          "screenViews": {}
+        }
+      },
+      "windows": {
+        "usage": {
+          "totalEvents": 0,
+          "events": {},
+          "screenViews": {}
+        }
+      },
+      "macos": {
+        "usage": {
+          "totalEvents": 0,
+          "events": {},
+          "screenViews": {}
+        }
+      },
+      "linux": {
+        "usage": {
+          "totalEvents": 0,
+          "events": {},
+          "screenViews": {}
+        }
+      },
+      "fuchsia": {
+        "usage": {
+          "totalEvents": 0,
+          "events": {},
+          "screenViews": {}
+        }
+      }
+    },
+    "dailySeries": [
+      {
+        "date": "2026-11-15",
+        "totalEvents": 1,
+        "events": {
+          "guest_started": 1
+        },
+        "screenViews": {},
+        "platforms": {},
+        "unclassifiedEvents": 1
+      },
+      {
+        "date": "2026-11-16",
+        "totalEvents": 3,
+        "events": {
+          "app_started": 1,
+          "screen_viewed": 1,
+          "guest_started": 1
+        },
+        "screenViews": {
+          "dashboard": 1
+        },
+        "platforms": {
+          "web": {
+            "totalEvents": 2,
+            "events": {
+              "app_started": 1,
+              "screen_viewed": 1
+            },
+            "screenViews": {
+              "dashboard": 1
+            }
+          },
+          "android": {
+            "totalEvents": 1,
+            "events": {
+              "guest_started": 1
+            },
+            "screenViews": {}
+          }
+        },
+        "unclassifiedEvents": 0
+      }
+    ],
+    "periods": {
+      "today": {
+        "from": "2026-11-16",
+        "to": "2026-11-16",
+        "observedDays": 1,
+        "totalEvents": 3,
+        "events": {
+          "app_started": 1,
+          "screen_viewed": 1,
+          "guest_started": 1
+        },
+        "screenViews": {
+          "dashboard": 1
+        },
+        "platforms": {
+          "web": {
+            "totalEvents": 2,
+            "events": {
+              "app_started": 1,
+              "screen_viewed": 1
+            },
+            "screenViews": {
+              "dashboard": 1
+            }
+          },
+          "android": {
+            "totalEvents": 1,
+            "events": {
+              "guest_started": 1
+            },
+            "screenViews": {}
+          }
+        },
+        "unclassifiedEvents": 0
+      },
+      "yesterday": {
+        "from": "2026-11-15",
+        "to": "2026-11-15",
+        "observedDays": 1,
+        "totalEvents": 1,
+        "events": {
+          "guest_started": 1
+        },
+        "screenViews": {},
+        "platforms": {},
+        "unclassifiedEvents": 1
+      },
+      "last7Days": {
+        "from": "2026-11-10",
+        "to": "2026-11-16",
+        "observedDays": 2,
+        "totalEvents": 4,
+        "events": {
+          "guest_started": 2,
+          "app_started": 1,
+          "screen_viewed": 1
+        },
+        "screenViews": {
+          "dashboard": 1
+        },
+        "platforms": {
+          "web": {
+            "totalEvents": 2,
+            "events": {
+              "app_started": 1,
+              "screen_viewed": 1
+            },
+            "screenViews": {
+              "dashboard": 1
+            }
+          },
+          "android": {
+            "totalEvents": 1,
+            "events": {
+              "guest_started": 1
+            },
+            "screenViews": {}
+          }
+        },
+        "unclassifiedEvents": 1
+      },
+      "last30Days": {
+        "from": "2026-10-18",
+        "to": "2026-11-16",
+        "observedDays": 2,
+        "totalEvents": 4,
+        "events": {
+          "guest_started": 2,
+          "app_started": 1,
+          "screen_viewed": 1
+        },
+        "screenViews": {
+          "dashboard": 1
+        },
+        "platforms": {
+          "web": {
+            "totalEvents": 2,
+            "events": {
+              "app_started": 1,
+              "screen_viewed": 1
+            },
+            "screenViews": {
+              "dashboard": 1
+            }
+          },
+          "android": {
+            "totalEvents": 1,
+            "events": {
+              "guest_started": 1
+            },
+            "screenViews": {}
+          }
+        },
+        "unclassifiedEvents": 1
+      }
+    },
+    "unclassifiedEvents": 1,
+    "operational": {
+      "source": "existing_firestore_collections",
+      "registered": {
+        "withFilaments": 1,
+        "withoutFilaments": 0,
+        "totalWithAppData": 1
+      },
+      "inventory": {
+        "filaments": 1,
+        "spools": 2,
+        "printJobs": 1
+      },
+      "premium": {
+        "activeTotal": 1,
+        "activePaid": 1,
+        "activeManualOrUnverified": 0,
+        "paddleLiveActive": 0,
+        "googlePlayActive": 1,
+        "googlePlayMonthlyActive": 0,
+        "googlePlayYearlyActive": 0,
+        "googlePlayTestActive": 1,
+        "googlePlayNonTestActive": 0,
+        "googlePlayUnclassifiedActive": 0,
+        "paddleYearlyActive": 0,
+        "manualActive": 0,
+        "legacyPayPalActive": 0,
+        "legacyUnverifiedActive": 0,
+        "recordedTrialActive": 0,
+        "recordedTrialExpired": 0,
+        "trialUnclassified": 0
+      },
+      "purchases": {
+        "source": "purchaseAnalytics_recorded_paddle_payments_and_google_play_purchases",
+        "paddleLive": {
+          "count": 1,
+          "amountCents": 1499
+        },
+        "googlePlay": {
+          "count": 2,
+          "amountCents": 498,
+          "monthly": 2,
+          "yearly": 0
+        },
+        "financial": {
+          "currency": "EUR",
+          "dateBasis": "server_purchase_recorded_at_utc",
+          "refundDateAvailable": false,
+          "googlePlayRefundDataAvailable": false,
+          "totals": {
+            "paddleLive": {
+              "count": 1,
+              "grossAmountCents": 1999,
+              "recordedRefundAmountCents": 500,
+              "refundedPurchaseCount": 1,
+              "recordedRefundAdjustmentCount": 0,
+              "refundAdjustmentCountUnknownPurchases": 1,
+              "amountAfterRecordedRefundsCents": 1499,
+              "monthly": 0,
+              "yearly": 1,
+              "unclassifiedPlan": 0
+            },
+            "googlePlayNonTest": {
+              "count": 1,
+              "grossAmountCents": 249,
+              "recordedRefundAmountCents": null,
+              "refundedPurchaseCount": null,
+              "recordedRefundAdjustmentCount": null,
+              "refundAdjustmentCountUnknownPurchases": null,
+              "amountAfterRecordedRefundsCents": null,
+              "monthly": 1,
+              "yearly": 0,
+              "unclassifiedPlan": 0
+            },
+            "googlePlayUnclassified": {
+              "count": 1,
+              "grossAmountCents": 249,
+              "recordedRefundAmountCents": null,
+              "refundedPurchaseCount": null,
+              "recordedRefundAdjustmentCount": null,
+              "refundAdjustmentCountUnknownPurchases": null,
+              "amountAfterRecordedRefundsCents": null,
+              "monthly": 1,
+              "yearly": 0,
+              "unclassifiedPlan": 0
+            },
+            "combinedGrossAmountCents": 2248
+          },
+          "undated": {
+            "paddleLive": {
+              "count": 0,
+              "grossAmountCents": 0,
+              "recordedRefundAmountCents": 0,
+              "refundedPurchaseCount": 0,
+              "recordedRefundAdjustmentCount": 0,
+              "refundAdjustmentCountUnknownPurchases": 0,
+              "amountAfterRecordedRefundsCents": 0,
+              "monthly": 0,
+              "yearly": 0,
+              "unclassifiedPlan": 0
+            },
+            "googlePlayNonTest": {
+              "count": 0,
+              "grossAmountCents": 0,
+              "recordedRefundAmountCents": null,
+              "refundedPurchaseCount": null,
+              "recordedRefundAdjustmentCount": null,
+              "refundAdjustmentCountUnknownPurchases": null,
+              "amountAfterRecordedRefundsCents": null,
+              "monthly": 0,
+              "yearly": 0,
+              "unclassifiedPlan": 0
+            },
+            "googlePlayUnclassified": {
+              "count": 0,
+              "grossAmountCents": 0,
+              "recordedRefundAmountCents": null,
+              "refundedPurchaseCount": null,
+              "recordedRefundAdjustmentCount": null,
+              "refundAdjustmentCountUnknownPurchases": null,
+              "amountAfterRecordedRefundsCents": null,
+              "monthly": 0,
+              "yearly": 0,
+              "unclassifiedPlan": 0
+            },
+            "combinedGrossAmountCents": 0
+          },
+          "purchaseCohorts": {
+            "today": {
+              "paddleLive": {
+                "count": 0,
+                "grossAmountCents": 0,
+                "recordedRefundAmountCents": 0,
+                "refundedPurchaseCount": 0,
+                "recordedRefundAdjustmentCount": 0,
+                "refundAdjustmentCountUnknownPurchases": 0,
+                "amountAfterRecordedRefundsCents": 0,
+                "monthly": 0,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayNonTest": {
+                "count": 1,
+                "grossAmountCents": 249,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 1,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayUnclassified": {
+                "count": 1,
+                "grossAmountCents": 249,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 1,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "combinedGrossAmountCents": 249
+            },
+            "yesterday": {
+              "paddleLive": {
+                "count": 1,
+                "grossAmountCents": 1999,
+                "recordedRefundAmountCents": 500,
+                "refundedPurchaseCount": 1,
+                "recordedRefundAdjustmentCount": 0,
+                "refundAdjustmentCountUnknownPurchases": 1,
+                "amountAfterRecordedRefundsCents": 1499,
+                "monthly": 0,
+                "yearly": 1,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayNonTest": {
+                "count": 0,
+                "grossAmountCents": 0,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 0,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayUnclassified": {
+                "count": 0,
+                "grossAmountCents": 0,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 0,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "combinedGrossAmountCents": 1999
+            },
+            "last7Days": {
+              "paddleLive": {
+                "count": 1,
+                "grossAmountCents": 1999,
+                "recordedRefundAmountCents": 500,
+                "refundedPurchaseCount": 1,
+                "recordedRefundAdjustmentCount": 0,
+                "refundAdjustmentCountUnknownPurchases": 1,
+                "amountAfterRecordedRefundsCents": 1499,
+                "monthly": 0,
+                "yearly": 1,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayNonTest": {
+                "count": 1,
+                "grossAmountCents": 249,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 1,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayUnclassified": {
+                "count": 1,
+                "grossAmountCents": 249,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 1,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "combinedGrossAmountCents": 2248
+            },
+            "last30Days": {
+              "paddleLive": {
+                "count": 1,
+                "grossAmountCents": 1999,
+                "recordedRefundAmountCents": 500,
+                "refundedPurchaseCount": 1,
+                "recordedRefundAdjustmentCount": 0,
+                "refundAdjustmentCountUnknownPurchases": 1,
+                "amountAfterRecordedRefundsCents": 1499,
+                "monthly": 0,
+                "yearly": 1,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayNonTest": {
+                "count": 1,
+                "grossAmountCents": 249,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 1,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayUnclassified": {
+                "count": 1,
+                "grossAmountCents": 249,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 1,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "combinedGrossAmountCents": 2248
+            },
+            "currentMonth": {
+              "paddleLive": {
+                "count": 1,
+                "grossAmountCents": 1999,
+                "recordedRefundAmountCents": 500,
+                "refundedPurchaseCount": 1,
+                "recordedRefundAdjustmentCount": 0,
+                "refundAdjustmentCountUnknownPurchases": 1,
+                "amountAfterRecordedRefundsCents": 1499,
+                "monthly": 0,
+                "yearly": 1,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayNonTest": {
+                "count": 1,
+                "grossAmountCents": 249,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 1,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "googlePlayUnclassified": {
+                "count": 1,
+                "grossAmountCents": 249,
+                "recordedRefundAmountCents": null,
+                "refundedPurchaseCount": null,
+                "recordedRefundAdjustmentCount": null,
+                "refundAdjustmentCountUnknownPurchases": null,
+                "amountAfterRecordedRefundsCents": null,
+                "monthly": 1,
+                "yearly": 0,
+                "unclassifiedPlan": 0
+              },
+              "combinedGrossAmountCents": 2248
+            }
+          }
+        }
+      }
+    }
+  },
+  "disabled": {
+    "enabled": false,
+    "version": 2,
+    "reason": "monitoring_disabled"
+  }
+}

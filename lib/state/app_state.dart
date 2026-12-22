@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -11,10 +12,30 @@ import '../services/settings_service.dart';
 import '../services/storage_service.dart';
 import '../services/filament_catalog_service.dart';
 import '../services/filament_density_migration_service.dart';
-import '../services/guest_analytics_service.dart';
+import '../services/inventory_backup_codec.dart';
+import '../services/inventory_backup_cloud_limits.dart';
 import 'app_state_dependencies.dart';
 
 enum _AccountDeletionPhase { preparing, ready, confirmed, cleaning }
+
+/// Binds an import confirmation to one AppState, authentication session and
+/// inventory. Capture it before opening the file picker, not afterwards.
+class InventoryBackupImportTicket {
+  InventoryBackupImportTicket._(
+    this._owner,
+    this._sessionGeneration,
+    this._deletionGeneration,
+    this._uid,
+    this._fingerprint,
+  );
+
+  final Object _owner;
+  final int _sessionGeneration;
+  final int _deletionGeneration;
+  final String? _uid;
+  final String _fingerprint;
+  bool _used = false;
+}
 
 class AppState extends ChangeNotifier {
   final AppStateDependencies _dependencies;
@@ -42,6 +63,11 @@ class AppState extends ChangeNotifier {
   bool _reloadRequested = false;
   Future<void> _pendingSave = Future<void>.value();
   Completer<void>? _activeSyncCompletion;
+  final Object _backupImportOwner = Object();
+  int _inventorySessionGeneration = 0;
+  bool _backupImportInProgress = false;
+
+  bool get backupImportInProgress => _backupImportInProgress;
 
   String? _accountDeletionUid;
   _AccountDeletionPhase? _accountDeletionPhase;
@@ -203,12 +229,17 @@ class AppState extends ChangeNotifier {
   /// authorized for cloud writes. Guest changes remain permitted.
   bool get inventoryEditingBlocked {
     if (_isDisposed || isRetiring || !isInitialized || _isSyncing ||
-        accountDeletionInProgress) {
+        accountDeletionInProgress || _backupImportInProgress) {
       return true;
     }
     final uid = _dependencies.currentUid;
-    return uid != null &&
-        (_cloudLoadFailed || _cloudWriteAuthorizedUid != uid);
+    if (uid == null) {
+      // Firebase can update currentUser before the auth stream callback
+      // starts a reload. Do not treat the still-visible cloud inventory as
+      // guest data during that transition (including after a cloud error).
+      return _cloudWriteAuthorizedUid != null || _cloudLoadFailed;
+    }
+    return _cloudLoadFailed || _cloudWriteAuthorizedUid != uid;
   }
 
   AppState({AppStateDependencies? dependencies})
@@ -224,6 +255,7 @@ class AppState extends ChangeNotifier {
     await _dependencies.loadCatalog();
 
     _authSubscription = _dependencies.authStateChanges().listen((user) {
+      _inventorySessionGeneration++;
       _reloadRequested = true;
       if (isInitialized) {
         unawaited(_handleAuthStateChanged(user));
@@ -262,6 +294,7 @@ class AppState extends ChangeNotifier {
       return;
     }
 
+    _inventorySessionGeneration++;
     _isSyncing = true;
     final syncCompletion = Completer<void>();
     _activeSyncCompletion = syncCompletion;
@@ -539,8 +572,8 @@ class AppState extends ChangeNotifier {
         if (_isDisposed || _dependencies.currentUid != user) {
           throw StateError('Benutzerwechsel nach Gastdaten-Bereinigung.');
         }
-        filaments = cloudData.filaments;
-        jobs = cloudData.jobs;
+        filaments = List<Filament>.of(cloudData.filaments);
+        jobs = List<PrintJob>.of(cloudData.jobs);
         _cloudWriteAuthorizedUid = user;
         return;
       }
@@ -552,8 +585,8 @@ class AppState extends ChangeNotifier {
 
       if (!hasLocalData) {
         if (cloudData != null) {
-          filaments = cloudData.filaments;
-          jobs = cloudData.jobs;
+          filaments = List<Filament>.of(cloudData.filaments);
+          jobs = List<PrintJob>.of(cloudData.jobs);
         } else {
           filaments = [];
           jobs = [];
@@ -661,11 +694,6 @@ class AppState extends ChangeNotifier {
         }
         _cloudWriteAuthorizedUid = user;
 
-        // Gastbestand nach erfolgreicher Filamentübernahme zurücksetzen.
-        if (!accountDeletionInProgress && localFilaments.isNotEmpty) {
-          unawaited(GuestAnalyticsService.completeGuestAccountTransfer());
-        }
-
         return;
       }
 
@@ -754,11 +782,6 @@ class AppState extends ChangeNotifier {
       }
       _cloudWriteAuthorizedUid = user;
 
-      // Gastbestand nach erfolgreicher Filamentübernahme zurücksetzen.
-      if (!accountDeletionInProgress && localFilaments.isNotEmpty) {
-        unawaited(GuestAnalyticsService.completeGuestAccountTransfer());
-      }
-
       filaments = mergedFilaments;
       jobs = mergedJobs;
     } catch (error, stackTrace) {
@@ -797,11 +820,11 @@ class AppState extends ChangeNotifier {
           if (!_isDisposed &&
               _dependencies.currentUid == loadingUid) {
             if (latest != null) {
-              filaments = latest.filaments;
-              jobs = latest.jobs;
+              filaments = List<Filament>.of(latest.filaments);
+              jobs = List<PrintJob>.of(latest.jobs);
             } else if (pending != null) {
-              filaments = pending.filaments;
-              jobs = pending.jobs;
+              filaments = List<Filament>.of(pending.filaments);
+              jobs = List<PrintJob>.of(pending.jobs);
             }
             notifyListeners();
           }
@@ -889,8 +912,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> _loadLocalData() async {
     final localInventory = await StorageService.loadInventory();
-    filaments = localInventory.filaments;
-    jobs = localInventory.jobs;
+    filaments = List<Filament>.of(localInventory.filaments);
+    jobs = List<PrintJob>.of(localInventory.jobs);
 
     /// Fehlende Dichten im Gastbestand ergänzen.
     final updatedCount = FilamentDensityMigrationService.migrate(filaments);
@@ -898,17 +921,6 @@ class AppState extends ChangeNotifier {
     /// Nur geänderte Filamente erneut speichern.
     if (updatedCount > 0) {
       await StorageService.saveFilaments(filaments);
-    }
-
-    // Bereits vorhandenen Gastbestand beim Laden erfassen.
-    // Nur melden, wenn tatsächlich kein Firebase-Benutzer angemeldet ist.
-    if (!accountDeletionInProgress &&
-        _dependencies.currentUid == null) {
-      unawaited(
-        GuestAnalyticsService.trackGuestFilamentStatus(
-          hasFilaments: filaments.isNotEmpty,
-        ),
-      );
     }
   }
 
@@ -945,10 +957,99 @@ class AppState extends ChangeNotifier {
 
   /// ================= DATENSPEICHERUNG =================
 
+  /// Captures the inventory that the user is about to replace. A ticket is
+  /// single-use and becomes invalid after a session or inventory change.
+  InventoryBackupImportTicket beginInventoryBackupImport() {
+    if (inventoryEditingBlocked || _reloadRequested) {
+      throw StateError('Backup-Import momentan gesperrt.');
+    }
+    return InventoryBackupImportTicket._(
+      _backupImportOwner,
+      _inventorySessionGeneration,
+      _accountDeletionGeneration,
+      _dependencies.currentUid,
+      _inventoryFingerprint(filaments, jobs),
+    );
+  }
+
+  bool _backupImportSessionCurrent(InventoryBackupImportTicket ticket) =>
+      identical(ticket._owner, _backupImportOwner) &&
+      ticket._sessionGeneration == _inventorySessionGeneration &&
+      ticket._deletionGeneration == _accountDeletionGeneration &&
+      ticket._uid == _dependencies.currentUid &&
+      !_isDisposed &&
+      !isRetiring &&
+      isInitialized &&
+      !_isSyncing &&
+      !_reloadRequested &&
+      !accountDeletionInProgress &&
+      (ticket._uid == null ||
+          (!_cloudLoadFailed &&
+              _cloudWriteAuthorizedUid == ticket._uid &&
+              _cloudInventoryRevision != null));
+
+  void _requireBackupImportSession(InventoryBackupImportTicket ticket) {
+    if (!_backupImportSessionCurrent(ticket) ||
+        ticket._fingerprint != _inventoryFingerprint(filaments, jobs)) {
+      throw StateError('Backup-Import: Sitzung oder Bestand wurde verändert.');
+    }
+  }
+
+  /// Replace inventory and history only after confirmed persistence.
+  /// The bytes are independently validated here; a UI preview alone is not
+  /// sufficient. Existing recovery handles uncertain cloud write results.
+  Future<void> restoreInventoryBackup({
+    required Uint8List bytes,
+    required InventoryBackupImportTicket ticket,
+  }) async {
+    if (ticket._used || inventoryEditingBlocked) {
+      throw StateError('Backup-Import bereits verwendet oder gesperrt.');
+    }
+    _requireBackupImportSession(ticket);
+    final backup = InventoryBackupCodec.decode(bytes);
+    if (ticket._uid != null) InventoryBackupCloudLimits.validate(backup);
+    ticket._used = true;
+    _backupImportInProgress = true;
+    try {
+      notifyListeners();
+      // Finish previously accepted saves before choosing the base revision.
+      // No new regular inventory saves can be accepted while this lock holds.
+      await _pendingSave;
+      _requireBackupImportSession(ticket);
+
+      await _enqueueInventorySave(
+        uid: ticket._uid,
+        savedFilaments: backup.filaments,
+        savedJobs: backup.jobs,
+        importSessionCurrent: () =>
+            _backupImportSessionCurrent(ticket) &&
+            ticket._fingerprint == _inventoryFingerprint(filaments, jobs),
+      );
+
+      // A late completion must not publish the inventory in another session
+      // or during account deletion. The persistence result may already exist.
+      if (_backupImportSessionCurrent(ticket) &&
+          ticket._fingerprint != _inventoryFingerprint(filaments, jobs) &&
+          ticket._uid != null) {
+        _cloudWriteAuthorizedUid = null;
+        _cloudLoadFailed = true;
+      }
+      _requireBackupImportSession(ticket);
+      filaments = List<Filament>.of(backup.filaments);
+      jobs = List<PrintJob>.of(backup.jobs);
+    } finally {
+      _backupImportInProgress = false;
+      if (!_isDisposed) notifyListeners();
+    }
+  }
+
   /// Ein Auftrag speichert einen unveränderlichen Snapshot. Firestore-Aufträge
   /// werden in der Reihenfolge ihrer Erstellung ausgeführt. Nach einem Fehler
   /// werden weitere Cloud-Schreibvorgänge bis zum erneuten Laden blockiert.
   Future<void> saveData() {
+    if (_backupImportInProgress) {
+      return Future<void>.error(StateError('Backup-Import läuft.'));
+    }
     if (_isDisposed || isRetiring || accountDeletionInProgress) {
       return Future<void>.error(
         StateError('Speicherung während Kontolöschung blockiert.'),
@@ -964,7 +1065,19 @@ class AppState extends ChangeNotifier {
     final savedJobs = jobs
         .map((j) => PrintJob.fromJson(j.toJson()))
         .toList(growable: false);
-    final uid = user;
+    return _enqueueInventorySave(
+      uid: user,
+      savedFilaments: savedFilaments,
+      savedJobs: savedJobs,
+    );
+  }
+
+  Future<void> _enqueueInventorySave({
+    required String? uid,
+    required List<Filament> savedFilaments,
+    required List<PrintJob> savedJobs,
+    bool Function()? importSessionCurrent,
+  }) {
     // Die Ausgangsrevision gehört zum Zeitpunkt der Auftragserstellung.
     // Spätere Anmeldungen dürfen sie nicht durch eine andere ersetzen.
     final queuedRevision = uid == null ? null : _cloudInventoryRevision;
@@ -1021,7 +1134,8 @@ class AppState extends ChangeNotifier {
               _dependencies.currentUid != uid ||
               _cloudWriteAuthorizedUid != uid ||
               _cloudLoadFailed ||
-              _cloudInventoryRevision != revision) {
+              _cloudInventoryRevision != revision ||
+              (importSessionCurrent != null && !importSessionCurrent())) {
             throw StateError(
               'Cloud-Schreibvorgang nach lokaler Sicherung abgebrochen: '
               'Benutzersitzung oder Synchronisierungsstatus verändert.',
@@ -1033,13 +1147,15 @@ class AppState extends ChangeNotifier {
             expectedUid: uid,
             expectedRevision: revision,
           );
-          if (_dependencies.currentUid == uid) {
+          if (_dependencies.currentUid == uid &&
+              (importSessionCurrent == null || importSessionCurrent())) {
             _cloudInventoryRevision = nextRevision;
           }
           // Der Server kann bereits geschrieben haben, obwohl sich die
           // Anmeldung inzwischen geändert hat. In diesem Fall bleibt die
           // lokale Sicherung für einen späteren Abgleich erhalten.
-          if (_isDisposed || _dependencies.currentUid != uid) {
+          if (_isDisposed || _dependencies.currentUid != uid ||
+              (importSessionCurrent != null && !importSessionCurrent())) {
             throw StateError(
               'Benutzerwechsel nach Cloud-Schreibung: '
               'lokale Sicherung bleibt zur Prüfung erhalten.',
@@ -1067,6 +1183,9 @@ class AppState extends ChangeNotifier {
             jobs: savedJobs,
           );
           if (!latestCleared) {
+            if (importSessionCurrent != null) {
+              throw StateError('Lokaler Backup-Snapshot wurde verändert.');
+            }
             // Ein neuerer, bereits lokal gesicherter Auftrag kann noch in
             // _pendingSave warten. Der gerade erfolgreich bestätigte Auftrag
             // darf diesen Nachfolger nicht blockieren: dessen eigene
@@ -1080,32 +1199,29 @@ class AppState extends ChangeNotifier {
             );
           }
         } catch (_) {
-          if (_dependencies.currentUid == uid) {
+          if (_dependencies.currentUid == uid &&
+              (importSessionCurrent == null || !_isSyncing)) {
             _cloudWriteAuthorizedUid = null;
             _cloudLoadFailed = true;
           }
           rethrow;
         }
       } else {
-        final savedForGuest = await StorageService.saveGuestInventoryIfCurrent(
+        final savedForGuest = await _dependencies.saveGuestInventoryIfCurrent(
           filaments: savedFilaments,
           jobs: savedJobs,
           // Der Snapshot wurde im Gastmodus erstellt. Die Anmeldung
           // wartet auf _pendingSave, bevor sie den Gastbestand importiert.
           // Eine inzwischen begonnene Anmeldung darf diesen Auftrag nicht
           // verwerfen, sonst fehlen die letzten Gaständerungen beim Import.
-          isCurrentGuest: () => !_isDisposed,
+          isCurrentGuest: () =>
+              !_isDisposed &&
+              (importSessionCurrent == null || importSessionCurrent()),
         );
         if (!savedForGuest) {
           throw StateError(
             'Gast-Speicherauftrag wegen Benutzerwechsel abgebrochen.',
           );
-        }
-        if (!accountDeletionInProgress &&
-            _dependencies.currentUid == null) {
-          unawaited(GuestAnalyticsService.trackGuestFilamentStatus(
-            hasFilaments: savedFilaments.isNotEmpty,
-          ));
         }
       }
     });
@@ -1183,7 +1299,8 @@ class AppState extends ChangeNotifier {
 
     try {
       await _dependencies.trackEvent(eventName);
-      for (var i = 0; i < spoolsAdded; i++) {
+      // Count one spool action per successful save, not one event per spool.
+      if (spoolsAdded > 0) {
         if (_isDisposed || isRetiring || accountDeletionInProgress ||
             deletionGeneration != _accountDeletionGeneration ||
             _dependencies.currentUid != uidAtStart) {
@@ -1191,7 +1308,7 @@ class AppState extends ChangeNotifier {
         }
         await _dependencies.trackEvent('spool_added');
       }
-      for (var i = 0; i < spoolsDeleted; i++) {
+      if (spoolsDeleted > 0) {
         if (_isDisposed || isRetiring || accountDeletionInProgress ||
             deletionGeneration != _accountDeletionGeneration ||
             _dependencies.currentUid != uidAtStart) {

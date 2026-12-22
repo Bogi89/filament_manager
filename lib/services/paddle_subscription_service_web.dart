@@ -5,6 +5,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../config/app_environment.dart';
+import 'paddle_checkout_state.dart';
 
 @JS('Paddle.Environment.set')
 external void _setPaddleEnvironment(String environment);
@@ -44,9 +45,43 @@ class PaddleSubscriptionService {
   static const String _liveYearlyPriceId = 'pri_01m25gb3x18a0n7h758facnr3f';
 
   static final StreamController<void> _checkoutCompletedController =
-      StreamController<void>.broadcast();
+      StreamController<void>.broadcast(sync: true);
 
   static bool _initialized = false;
+  static final _checkout = PaddleCheckoutState();
+  static StreamSubscription<User?>? _authSubscription;
+
+  static String? get _currentUid {
+    final user = FirebaseAuth.instance.currentUser;
+    return user == null || user.isAnonymous ? null : user.uid;
+  }
+
+  static bool get _sameSession => _checkout.matches(_currentUid);
+
+  static void _closeOverlay() {
+    try {
+      _closePaddleCheckout();
+    } catch (_) {
+      // Local state is independent of the SDK overlay.
+    }
+  }
+
+  static void _observeAuth() {
+    _authSubscription ??= FirebaseAuth.instance.authStateChanges().listen(
+      (user) {
+        final wasOpen = _checkout.hasReference;
+        if (_checkout.observe(user == null || user.isAnonymous ? null : user.uid)
+            && wasOpen) {
+          _closeOverlay();
+        }
+      },
+      onError: (Object _) {
+        final wasOpen = _checkout.hasReference;
+        _checkout.invalidate();
+        if (wasOpen) _closeOverlay();
+      },
+    );
+  }
 
   static Stream<void> get checkoutCompleted =>
       _checkoutCompletedController.stream;
@@ -68,17 +103,12 @@ class PaddleSubscriptionService {
   }
 
   static void _handlePaddleEvent(JSAny? event) {
-    final eventData = event?.dartify();
-
-    if (eventData is! Map) {
-      return;
-    }
-
-    final eventName = eventData['name'];
-
-    if (eventName == 'checkout.completed') {
-      _closePaddleCheckout();
+    final outcome = _checkout.handle(_currentUid, event?.dartify());
+    if (outcome == PaddleCheckoutOutcome.completed) {
+      _closeOverlay();
       _checkoutCompletedController.add(null);
+    } else if (outcome == PaddleCheckoutOutcome.failed) {
+      _closeOverlay();
     }
   }
 
@@ -91,7 +121,7 @@ class PaddleSubscriptionService {
 
     final user = FirebaseAuth.instance.currentUser;
 
-    if (user == null) {
+    if (user == null || user.isAnonymous) {
       throw const PaddleSubscriptionException(
         'Du bist nicht angemeldet. Melde dich zuerst mit deinem '
         'FilaLog-Konto an und versuche es anschließend erneut.',
@@ -104,13 +134,24 @@ class PaddleSubscriptionService {
       );
     }
 
+    if (!_checkout.begin(user.uid)) {
+      throw const PaddleSubscriptionException(
+        'Ein Checkout läuft bereits.',
+      );
+    }
     try {
+      _observeAuth();
       final functions = FirebaseFunctions.instanceFor(region: 'europe-west1');
 
       final callable = functions.httpsCallable('createPaddleCheckoutReference');
 
       final result = await callable.call();
 
+      if (!_sameSession) {
+        throw const PaddleSubscriptionException(
+          'Die Anmeldung hat sich geändert. Bitte starte den Checkout erneut.',
+        );
+      }
       final data = Map<String, dynamic>.from(result.data as Map);
 
       final checkoutReference = data['checkoutReference'] as String?;
@@ -151,18 +192,28 @@ class PaddleSubscriptionService {
               }.jsify()
               as JSObject;
 
+      if (!_sameSession) {
+        throw const PaddleSubscriptionException(
+          'Die Anmeldung hat sich geändert.',
+        );
+      }
+      _checkout.setReference(checkoutReference);
       _openPaddleCheckout(checkoutOptions);
-    } on FirebaseFunctionsException catch (error) {
-      throw PaddleSubscriptionException(
-        'Die sichere Paddle-Checkout-Referenz konnte '
-        'nicht erstellt werden: ${error.message ?? error.code}',
+    } on FirebaseFunctionsException {
+      _checkout.clear();
+      throw const PaddleSubscriptionException(
+        'Die sichere Paddle-Checkout-Referenz konnte nicht erstellt werden.',
       );
     } on PaddleSubscriptionException {
+      _checkout.clear();
       rethrow;
-    } catch (error) {
-      throw PaddleSubscriptionException(
-        'Der Paddle-Checkout konnte nicht geöffnet werden: $error',
+    } catch (_) {
+      _checkout.clear();
+      throw const PaddleSubscriptionException(
+        'Der Paddle-Checkout konnte nicht geöffnet werden.',
       );
+    } finally {
+      _checkout.finishStart();
     }
   }
 }

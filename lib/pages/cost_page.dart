@@ -20,11 +20,16 @@ class CostPage extends StatefulWidget {
   final bool Function(PrintJob, bool) onSaveJob;
   final Function(Filament) onUpdateFilament;
 
+  final Future<bool> Function(String)? trackMonitoringEvent;
+  final Future<List<Printer>> Function()? loadAvailablePrinters;
+
   const CostPage({
     super.key,
     required this.filaments,
     required this.onSaveJob,
     required this.onUpdateFilament,
+    this.trackMonitoringEvent,
+    this.loadAvailablePrinters,
   });
 
   @override
@@ -32,7 +37,6 @@ class CostPage extends StatefulWidget {
 }
 
 class _CostPageState extends State<CostPage> {
-  final MonitoringV2Service _monitoring = MonitoringV2Service();
 
   @override
   void initState() {
@@ -262,14 +266,29 @@ class _CostPageState extends State<CostPage> {
   }
 
   void _calculateFromButton() {
-    calculate();
-    if (_calculationIsCurrent) {
-      unawaited(_monitoring.trackEvent('calculation_completed'));
+    if (calculate()) {
+      unawaited(_trackCalculationCompleted());
     }
   }
 
-  void calculate() {
-    if (selectedFilament == null) return;
+  Future<void> _trackCalculationCompleted() async {
+    try {
+      final track = widget.trackMonitoringEvent;
+      if (track != null) {
+        await track('calculation_completed');
+      } else {
+        await MonitoringV2Service().trackEvent('calculation_completed');
+      }
+    } catch (_) {
+      // Optional monitoring must never interrupt a calculation.
+    }
+  }
+
+  bool calculate() {
+    if (selectedFilament == null) {
+      _invalidateCalculation();
+      return false;
+    }
 
     final watt = double.tryParse(wattController.text.replaceAll(',', '.')) ?? 0;
 
@@ -302,7 +321,7 @@ class _CostPageState extends State<CostPage> {
         !electricityPrice.isFinite ||
         electricityPrice < 0) {
       _invalidateCalculation();
-      return;
+      return false;
     }
 
     filamentCost = (spoolPrice / spoolWeight) * objectWeight;
@@ -325,6 +344,7 @@ class _CostPageState extends State<CostPage> {
         totalCost = result.productionCost;
         _calculationIsCurrent = true;
       });
+      return true;
     } on ArgumentError {
       setState(() {
         extendedResult = null;
@@ -336,6 +356,7 @@ class _CostPageState extends State<CostPage> {
           content: Text(AppLocalizations.of(context)!.v12InvalidSellingFees),
         ),
       );
+      return false;
     }
   }
 
@@ -356,7 +377,8 @@ class _CostPageState extends State<CostPage> {
   }
 
   Future<void> loadPrinters() async {
-    printers = await PrinterService.getAllPrinters();
+    final load = widget.loadAvailablePrinters ?? PrinterService.getAllPrinters;
+    printers = await load();
 
     if (mounted) {
       setState(() {});
@@ -930,7 +952,9 @@ class _CostPageState extends State<CostPage> {
                         : Colors.black.withValues(alpha: 0.05),
                   ),
                 ),
-                child: SwitchListTile(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 4,
@@ -945,6 +969,7 @@ class _CostPageState extends State<CostPage> {
                       subtractFromStock = val;
                     });
                   },
+                ),
                 ),
               ),
 
@@ -1351,7 +1376,9 @@ class _CostPageState extends State<CostPage> {
                       : Colors.black.withValues(alpha: 0.05),
                 ),
               ),
-              child: SwitchListTile(
+              child: Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 4,
@@ -1367,6 +1394,7 @@ class _CostPageState extends State<CostPage> {
                   });
                 },
               ),
+                ),
             ),
             const SizedBox(height: 16),
 

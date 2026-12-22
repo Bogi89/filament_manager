@@ -233,13 +233,16 @@ test("operational metrics count inventory and active subscriptions",
         appData: [
           {id: "main", uid: "u1", data: {filaments: [{}], premiumActive: true,
             premiumProvider: "paddle", paddleEnvironment: "live",
-            paddleSubscriptionStatus: "active"}},
+            paddleSubscriptionStatus: "active",
+            paddleCurrentPeriodEnd: "2026-12-01T00:00:00Z"}},
           {id: "main", uid: "u2", data: {filaments: [], premiumActive: true,
             premiumProvider: "google_play", premiumPlan: "monthly",
-            googlePlaySubscriptionState: "SUBSCRIPTION_STATE_ACTIVE"}},
+            googlePlaySubscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+            googlePlayExpiryTime: "2026-12-01T00:00:00Z"}},
           {id: "main", uid: "u3", data: {filaments: [], premiumActive: true,
             premiumProvider: "paddle", paddleEnvironment: "sandbox",
-            paddleSubscriptionStatus: "active"}},
+            paddleSubscriptionStatus: "active",
+            paddleCurrentPeriodEnd: "2026-12-01T00:00:00Z"}},
         ],
         purchases: [
           {id: "p1", data: {provider: "paddle", environment: "live",
@@ -255,7 +258,7 @@ test("operational metrics count inventory and active subscriptions",
       assert.equal(result.operational.registered.withFilaments, 1);
       assert.equal(result.operational.registered.withoutFilaments, 2);
       assert.equal(result.operational.premium.activePaid, 2);
-      assert.equal(result.operational.premium.activeManualOrUnverified, 1);
+      assert.equal(result.operational.premium.activeManualOrUnverified, 0);
       assert.equal(result.operational.purchases.paddleLive.count, 1);
       assert.equal(result.operational.purchases.paddleLive.amountCents, 1999);
       assert.equal(result.operational.purchases.googlePlay.monthly, 1);
@@ -266,7 +269,8 @@ test("administrator inventory and purchases are excluded", async () => {
     appData: [
       {id: "main", uid: ADMIN, data: {filaments: [{}], premiumActive: true,
         premiumProvider: "paddle", paddleEnvironment: "live",
-        paddleSubscriptionStatus: "active"}},
+        paddleSubscriptionStatus: "active",
+            paddleCurrentPeriodEnd: "2026-12-01T00:00:00Z"}},
       {id: "main", uid: "u1", data: {filaments: [], premiumActive: false}},
     ],
     purchases: [
@@ -329,4 +333,268 @@ test("unauthorized requests never call Firebase Auth", async () => {
   await assert.rejects(handler(fake, {auth: trackAuth})({auth: {uid: "other"}}),
       (error) => error.code === "permission-denied");
   assert.equal(calls, 0);
+});
+
+test("premium overview evaluates expiry, manual access and overlapping providers",
+    async () => {
+      const paddle = {paddleEnvironment: "live",
+        paddleSubscriptionStatus: "active",
+        paddleCurrentPeriodEnd: "2026-12-01T00:00:00Z"};
+      const google = {googlePlaySubscriptionState: "SUBSCRIPTION_STATE_CANCELED",
+        googlePlayExpiryTime: "2026-12-01T00:00:00Z",
+        googlePlayBasePlanId: "monthly"};
+      const rows = [
+        {...paddle, ...google, premiumActive: false},
+        {...paddle, premiumActive: true, paddleCurrentPeriodEnd: NOW.toISOString()},
+        {...google, premiumActive: true, googlePlayExpiryTime: "invalid"},
+        {...paddle, paddleEnvironment: "sandbox", premiumActive: true},
+        {manualPremium: true},
+        {premiumActive: true, premiumProvider: "paypal"},
+        {premiumActive: true},
+        {...google, googlePlaySubscriptionState: "SUBSCRIPTION_STATE_ON_HOLD"},
+      ];
+      const fake = fakeFirestore({appData: rows.map((data, i) => ({
+        id: "main", uid: `user-${i}`, data,
+      }))});
+      const {premium} = (await handler(fake)(adminRequest())).operational;
+      assert.equal(premium.activeTotal, 4);
+      assert.equal(premium.activePaid, 1);
+      assert.equal(premium.activeManualOrUnverified, 3);
+      assert.equal(premium.paddleLiveActive, 1);
+      assert.equal(premium.googlePlayActive, 1);
+      assert.equal(premium.googlePlayMonthlyActive, 1);
+    });
+
+test("overview reports today's resumes separately from starts and historical resumes",
+    async () => {
+      const fake = fakeFirestore({daily: [
+        day("2026-11-15", 5, {app_resumed: 5}),
+        day("2026-11-16", 4, {app_started: 1, app_resumed: 3}),
+      ]});
+      const result = await handler(fake)(adminRequest());
+      assert.equal(result.usage.appStartsToday, 1);
+      assert.equal(result.usage.appResumesToday, 3);
+      assert.equal(result.usage.events.app_resumed, 8);
+    });
+
+
+test("UTC periods use inclusive calendar dates and existing reads", async () => {
+  const fake = fakeFirestore({daily: [
+    day("2026-10-17", 9, {app_started: 9}),
+    day("2026-10-18", 4, {app_started: 4}),
+    day("2026-11-10", 2, {app_started: 2}),
+    day("2026-11-15", 3, {app_started: 3}),
+    day("2026-11-16", 1, {app_started: 1}),
+  ]});
+  const result = await handler(fake)(adminRequest());
+  assert.equal(result.periods.today.totalEvents, 1);
+  assert.equal(result.periods.yesterday.totalEvents, 3);
+  assert.equal(result.periods.last7Days.totalEvents, 6);
+  assert.equal(result.periods.last30Days.totalEvents, 10);
+  assert.equal(result.periods.last7Days.observedDays, 3);
+  assert.equal(fake.counters.reads, 3);
+});
+
+test("daily series exposes only allowed aggregate fields", async () => {
+  const fake = fakeFirestore({daily: [
+    day("2026-11-17", 9), day("2026-02-30", 9),
+    day("2026-11-16", 3, {app_started: 2, privateField: 1},
+        {dashboard: 1, privateField: 9}, {
+          web: {totalEvents: 2, events: {app_started: 2}, uid: "private"},
+          privatePlatform: {totalEvents: 1},
+        }),
+  ]});
+  const result = await handler(fake)(adminRequest());
+  assert.equal(result.dailySeries.length, 1);
+  assert.equal(result.dailySeries[0].date, "2026-11-16");
+  assert.equal(result.periods.today.platforms.web.events.app_started, 2);
+  assert.equal(result.periods.today.unclassifiedEvents, 1);
+  assert.equal(JSON.stringify(result.dailySeries).includes("private"), false);
+});
+
+test("missing daily documents are not represented as observed zero days", async () => {
+  const result = await handler(fakeFirestore())(adminRequest());
+  assert.deepEqual(result.dailySeries, []);
+  assert.equal(result.periods.last30Days.observedDays, 0);
+  assert.equal(result.periods.last30Days.totalEvents, 0);
+});
+
+const inventoryFilament = (extra = {}) => ({
+  brand: "private brand", material: "PLA", diameter: 1.75,
+  totalWeight: 1000, remainingWeight: 500, price: 20,
+  nozzleTemp: 200, bedTemp: 60, ...extra,
+});
+const inventoryJob = {projectName: "private project", color: 0,
+  weightUsed: 20, totalCost: 1, date: "2026-11-15T00:00:00Z"};
+
+test("inventory totals count multiple spools and legacy fallback", async () => {
+  const fake = fakeFirestore({appData: [
+    {id: "main", uid: "u1", data: {filaments: [
+      inventoryFilament({spools: [{weight: 0}, {weight: 500}]}),
+      inventoryFilament(), inventoryFilament({spools: []}),
+    ], jobs: [inventoryJob]}},
+    {id: "main", uid: "u2", data: {filaments: [], jobs: [inventoryJob]}},
+  ]});
+  const result = await handler(fake)(adminRequest());
+  assert.deepEqual(result.operational.inventory,
+      {filaments: 3, spools: 4, printJobs: 2});
+  assert.equal(JSON.stringify(result).includes("private project"), false);
+  assert.equal(JSON.stringify(result).includes("private brand"), false);
+  assert.equal(fake.counters.reads, 3);
+});
+
+test("inventory excludes malformed entries and invalid spool weights", async () => {
+  const fake = fakeFirestore({appData: [
+    {id: "main", uid: "u1", data: {filaments: [null, {},
+      inventoryFilament({spools: [{weight: -1}, {weight: "500"}, {weight: 5}]}),
+    ], jobs: [null, {}, inventoryJob]}},
+    {id: "main", uid: "u2", data: {filaments: {}, jobs: "invalid"}},
+  ]});
+  const result = await handler(fake)(adminRequest());
+  assert.deepEqual(result.operational.inventory,
+      {filaments: 1, spools: 1, printJobs: 1});
+});
+
+test("inventory excludes admin and duplicate or non-main documents", async () => {
+  const data = {filaments: [inventoryFilament()], jobs: [inventoryJob]};
+  const fake = fakeFirestore({appData: [
+    {id: "main", uid: ADMIN, data}, {id: "other", uid: "u2", data},
+    {id: "main", uid: "u1", data}, {id: "main", uid: "u1", data},
+  ]});
+  const result = await handler(fake)(adminRequest());
+  assert.deepEqual(result.operational.inventory,
+      {filaments: 1, spools: 1, printJobs: 1});
+});
+
+
+test("premium classifies selected Google tokens without exposing identifiers", async () => {
+  const google = {googlePlaySubscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+    googlePlayExpiryTime: "2027-01-01T00:00:00Z"};
+  const fake = fakeFirestore({appData: [true, false, null, null].map((v, i) =>
+    ({id: "main", uid: `u${i}`, data: {...google,
+      googlePlayPurchaseTokenHash: `token${i}`}})), purchases: [
+    {data: {provider: "google_play", uid: "u0", purchaseTokenHash: "token0", testPurchase: true}},
+    {data: {provider: "google_play", uid: "u1", purchaseTokenHash: "token1", testPurchase: false}},
+    {data: {provider: "google_play", uid: "u2", purchaseTokenHash: "token2"}},
+    {data: {provider: "google_play", uid: "other", purchaseTokenHash: "token3", testPurchase: false}},
+  ]});
+  const {operational} = await handler(fake)(adminRequest());
+  assert.equal(operational.premium.googlePlayTestActive, 1);
+  assert.equal(operational.premium.googlePlayNonTestActive, 1);
+  assert.equal(operational.premium.googlePlayUnclassifiedActive, 2);
+  assert.equal(operational.premium.activeTotal, 4);
+  assert.equal(fake.counters.reads, 3);
+  assert.ok(!JSON.stringify(operational).includes("token0"));
+});
+
+test("recorded trials expire at seven days and premium takes precedence", async () => {
+  const active = {trialUsed: true, trialStart: "2026-11-10T12:00:00Z"};
+  const fake = fakeFirestore({appData: [active,
+    {trialUsed: true, trialStart: "2026-11-09T12:00:00Z"},
+    {...active, manualPremium: true}, {trialUsed: true},
+    {trialUsed: true, trialStart: "2026-11-17T12:00:00Z"}, {},
+  ].map((data, i) => ({id: "main", uid: `u${i}`, data}))});
+  const {premium} = (await handler(fake)(adminRequest())).operational;
+  assert.equal(premium.recordedTrialActive, 1);
+  assert.equal(premium.recordedTrialExpired, 1);
+  assert.equal(premium.trialUnclassified, 3);
+  assert.equal(premium.manualActive, 1);
+});
+
+test("premium separates legacy and manual access while deduplicating totals", async () => {
+  const fake = fakeFirestore({appData: [
+    {premiumActive: true, premiumProvider: "paypal", manualPremium: true},
+    {premiumActive: true},
+    {paddleEnvironment: "live", paddleSubscriptionStatus: "active",
+      paddleCurrentPeriodEnd: "2027-01-01T00:00:00Z", manualPremium: true},
+  ].map((data, i) => ({id: "main", uid: `u${i}`, data}))});
+  const {premium} = (await handler(fake)(adminRequest())).operational;
+  assert.equal(premium.activeTotal, 3);
+  assert.equal(premium.manualActive, 2);
+  assert.equal(premium.legacyPayPalActive, 1);
+  assert.equal(premium.legacyUnverifiedActive, 1);
+  assert.equal(premium.paddleYearlyActive, 1);
+});
+
+test("financial totals separate classified purchases and recorded refunds", async () => {
+  const paddle = {provider: "paddle", environment: "live", currency: "EUR", amount: 1999};
+  const google = {provider: "google_play", currency: "EUR", amount: 249, plan: "monthly"};
+  const fake = fakeFirestore({purchases: [
+    {...paddle, refundedAmount: 500, refundAdjustments: [{id: "private", amount: 500}]},
+    {...paddle, refundedAmount: 100}, {...paddle, environment: "sandbox"},
+    {...google, testPurchase: false}, {...google, testPurchase: true}, google,
+    {...google, uid: ADMIN, testPurchase: false},
+  ].map((data) => ({data}))});
+  const financial = (await handler(fake)(adminRequest())).operational.purchases.financial;
+  const totals = financial.totals;
+  assert.equal(totals.paddleLive.grossAmountCents, 3998);
+  assert.equal(totals.paddleLive.recordedRefundAmountCents, 600);
+  assert.equal(totals.paddleLive.amountAfterRecordedRefundsCents, 3398);
+  assert.equal(totals.paddleLive.refundedPurchaseCount, 2);
+  assert.equal(totals.paddleLive.recordedRefundAdjustmentCount, 1);
+  assert.equal(totals.paddleLive.refundAdjustmentCountUnknownPurchases, 1);
+  assert.equal(totals.googlePlayNonTest.count, 1);
+  assert.equal(totals.googlePlayUnclassified.count, 1);
+  assert.equal(totals.googlePlayNonTest.recordedRefundAmountCents, null);
+  assert.equal(totals.combinedGrossAmountCents, 4247);
+  assert.equal(JSON.stringify(financial).includes("private"), false);
+  assert.equal(fake.counters.reads, 3);
+});
+
+test("financial UTC purchase cohorts exclude missing and future timestamps", async () => {
+  const base = {provider: "google_play", currency: "EUR", amount: 249, testPurchase: false};
+  const dates = [{toDate: () => new Date("2026-11-16T00:00:00Z")},
+    "2026-11-15T23:59:59Z", "2026-11-10T00:00:00Z", "2026-11-01T00:00:00Z",
+    "2026-10-18T00:00:00Z", "2026-10-17T00:00:00Z", undefined,
+    "invalid", "2026-11-16T13:00:00Z"];
+  const fake = fakeFirestore({purchases: dates.map((purchasedAt) => ({data: {...base, purchasedAt}}))});
+  const f = (await handler(fake)(adminRequest())).operational.purchases.financial;
+  assert.equal(f.totals.googlePlayNonTest.count, 9);
+  assert.equal(f.undated.googlePlayNonTest.count, 3);
+  for (const [key, count] of Object.entries({today: 1, yesterday: 1,
+    last7Days: 3, last30Days: 5, currentMonth: 4})) {
+    assert.equal(f.purchaseCohorts[key].googlePlayNonTest.count, count);
+  }
+});
+
+test("financial refund cohorts do not imply refund dates or invent adjustment counts", async () => {
+  const data = {provider: "paddle", environment: "live", currency: "EUR", amount: 1999,
+    purchasedAt: "2026-11-15T00:00:00Z", refundedAmount: 500,
+    refundAdjustments: [{id: "same", amount: 250}, {id: "same", amount: 250}]};
+  const f = (await handler(fakeFirestore({purchases: [{data}]}))(adminRequest())).operational.purchases.financial;
+  assert.equal(f.refundDateAvailable, false);
+  assert.equal(f.googlePlayRefundDataAvailable, false);
+  assert.equal(f.purchaseCohorts.yesterday.paddleLive.recordedRefundAmountCents, 500);
+  assert.equal(f.purchaseCohorts.today.paddleLive.recordedRefundAmountCents, 0);
+  assert.equal(f.totals.paddleLive.refundAdjustmentCountUnknownPurchases, 1);
+});
+
+
+test("invalid and future days are excluded from every aggregate", async () => {
+  const invalid = (id) => day(id, 100, {guest_started: 20, app_started: 30},
+      {dashboard: 50}, {web: {totalEvents: 80, events: {app_started: 30},
+        screenViews: {dashboard: 50}}});
+  const valid = day("2026-11-16", 4, {guest_started: 1, app_started: 2},
+      {dashboard: 1}, {web: {totalEvents: 3, events: {app_started: 2},
+        screenViews: {dashboard: 1}}});
+  const baseline = await handler(fakeFirestore({daily: [valid]}))(adminRequest());
+  const fake = fakeFirestore({daily: [valid, invalid("2026-11-17"),
+    invalid("2026-02-30"), invalid("2026-13-01"), invalid("invalid"),
+    invalid("2026-1-01")]});
+  const result = await handler(fake)(adminRequest());
+  assert.deepEqual(result, baseline);
+  assert.equal(fake.counters.reads, 3);
+});
+
+test("valid historical days remain in lifetime totals outside recent periods", async () => {
+  const result = await handler(fakeFirestore({daily: [
+    day("2026-09-25", 2, {guest_started: 2}),
+    day("2026-11-16", 1, {app_started: 1}),
+    day("2026-11-17", 100, {guest_started: 100}),
+  ]}))(adminRequest());
+  assert.equal(result.usage.totalEvents, 3);
+  assert.equal(result.guests.startsTotal, 2);
+  assert.equal(result.periods.last30Days.totalEvents, 1);
+  assert.equal(result.dailySeries.length, 2);
+  assert.equal(result.unclassifiedEvents, 3);
 });

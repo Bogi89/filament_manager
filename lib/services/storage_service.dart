@@ -229,8 +229,7 @@ class StorageService {
       'uid': uid,
       'expectedRevision': expectedRevision,
       'origin': origin,
-      if (guestSourceFingerprint != null)
-        'guestSourceFingerprint': guestSourceFingerprint,
+      'guestSourceFingerprint': ?guestSourceFingerprint,
       'filaments': filaments.map((e) => e.toJson()).toList(),
       'jobs': jobs.map((e) => e.toJson()).toList(),
     });
@@ -430,10 +429,9 @@ class StorageService {
 
     final expected = jsonEncode({
       'uid': uid,
-      if (expectedRevision != null) 'expectedRevision': expectedRevision,
-      if (origin != null) 'origin': origin,
-      if (guestSourceFingerprint != null)
-        'guestSourceFingerprint': guestSourceFingerprint,
+      'expectedRevision': ?expectedRevision,
+      'origin': ?origin,
+      'guestSourceFingerprint': ?guestSourceFingerprint,
       'filaments': filaments.map((e) => e.toJson()).toList(),
       'jobs': jobs.map((e) => e.toJson()).toList(),
     });

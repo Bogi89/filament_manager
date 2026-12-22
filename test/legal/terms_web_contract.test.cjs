@@ -1,0 +1,121 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { test } = require('node:test');
+const { URLSearchParams } = require('node:url');
+
+const root = path.resolve(__dirname, '../..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const html = read('web/terms/index.html');
+const dart = read('lib/legal/terms_of_service_page.dart');
+const escapeHtml = (value) => value
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;')
+  .replaceAll("'", '&#x27;');
+
+for (const language of ['de', 'en']) {
+  test(`all terms texts agree across Flutter and static web, with public legal links (${language})`, () => {
+    const arb = JSON.parse(read(`lib/l10n/app_${language}.arb`));
+    const section = html.match(
+      new RegExp(`<section id="content-${language}" lang="${language}">([\\s\\S]*?)</section>`),
+    )?.[1];
+    assert.ok(section);
+    const keys = [...dart.matchAll(/l10n\.(termsOfService\w*)/g)].map((match) => match[1]);
+    const arbKeys = Object.keys(arb).filter((key) => key.startsWith('termsOfService'));
+    assert.equal(new Set(keys).size, keys.length, 'duplicate terms reference');
+    assert.deepEqual([...keys].sort(), arbKeys.sort());
+    assert.match(section, /18\.12\.2026/);
+    assert.ok(dart.includes("lastUpdated: '18.12.2026'"));
+    assert.deepEqual(
+      [...section.matchAll(/<(h1|h2|h3|p)>([\s\S]*?)<\/\1>/g)]
+        .map((match) => match[2]),
+      keys.map((key) => escapeHtml(arb[key])),
+      'all terms text must match in the same order',
+    );
+    assert.deepEqual(
+      [...section.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
+      [
+        '/',
+        `/premium/?lang=${language}`,
+        `/cancellation/?lang=${language}`,
+        `/withdrawal/?lang=${language}`,
+        `/refund/?lang=${language}`,
+        `/privacy/?lang=${language}`,
+        'mailto:support@filalog.de',
+      ],
+    );
+    assert.ok(!/<form\b|<input\b|<script\b/i.test(section));
+  });
+}
+
+function runLanguageScript({ search, saved, locale, blocked }) {
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script);
+  const elements = Object.fromEntries(
+    ['content-de', 'content-en', 'language-de', 'language-en'].map((id) => [
+      id,
+      {
+        hidden: false,
+        attributes: {},
+        setAttribute(name, value) { this.attributes[name] = value; },
+      },
+    ]),
+  );
+  const document = {
+    documentElement: { lang: 'de' },
+    getElementById: (id) => elements[id],
+  };
+  let stored = saved;
+  const localStorage = {
+    getItem(key) {
+      assert.equal(key, 'filalog-language');
+      if (blocked) throw new Error('Storage disabled');
+      return stored;
+    },
+    setItem(key, value) {
+      assert.equal(key, 'filalog-language');
+      if (blocked) throw new Error('Storage disabled');
+      stored = value;
+    },
+  };
+  const context = vm.createContext({
+    document, localStorage, navigator: { language: locale },
+    location: { search }, URLSearchParams,
+  });
+  vm.runInContext(script, context);
+  return {
+    document, elements,
+    show: (language) => context.showLanguage(language),
+    stored: () => stored,
+  };
+}
+
+function assertLanguage(page, language) {
+  assert.equal(page.document.documentElement.lang, language);
+  assert.equal(page.elements['content-de'].hidden, language !== 'de');
+  assert.equal(page.elements['content-en'].hidden, language !== 'en');
+  assert.equal(page.elements['language-de'].attributes['aria-pressed'], String(language === 'de'));
+  assert.equal(page.elements['language-en'].attributes['aria-pressed'], String(language === 'en'));
+}
+
+test('terms remain readable and language can be selected without a storage dependency', () => {
+  const explicit = runLanguageScript({ search: '?lang=en', saved: 'de', locale: 'de-DE' });
+  assertLanguage(explicit, 'en');
+  assert.equal(explicit.stored(), 'de');
+  explicit.show('de');
+  assertLanguage(explicit, 'de');
+  assert.equal(explicit.stored(), 'de');
+  const blocked = runLanguageScript({
+    search: '?lang=invalid', saved: 'invalid', locale: 'en-US', blocked: true,
+  });
+  assertLanguage(blocked, 'en');
+  blocked.show('de');
+  assertLanguage(blocked, 'de');
+  assert.match(html, /<section id="content-de" lang="de">/);
+  assert.match(html, /<section id="content-en" lang="en">/);
+});

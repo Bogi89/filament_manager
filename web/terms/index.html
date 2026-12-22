@@ -91,230 +91,192 @@
       margin-bottom: 10px;
     }
 
-    .english {
-      display: none;
+    [hidden] {
+      display: none !important;
+    }
+
+    .language-switcher button[aria-pressed="true"] {
+      border-color: #1666c5;
+      font-weight: bold;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid #1666c5;
+      outline-offset: 3px;
     }
   </style>
 </head>
-
 <body>
   <main>
     <div class="language-switcher">
-      <button type="button" onclick="showLanguage('de')">
-        Deutsch
-      </button>
-
-      <button type="button" onclick="showLanguage('en')">
-        English
-      </button>
+      <button id="language-de" type="button" lang="de" aria-pressed="true" onclick="showLanguage('de')">Deutsch</button>
+      <button id="language-en" type="button" lang="en" aria-pressed="false" onclick="showLanguage('en')">English</button>
     </div>
 
-    <section id="content-de" class="german">
+    <section id="content-de" lang="de">
       <h1>Nutzungsbedingungen</h1>
+      <p class="updated">Stand: 18.12.2026</p>
 
-      <p class="updated">
-        Stand: August 2026
-      </p>
+      <h2>Anbieter und Geltungsbereich</h2>
+      <h3>Anbieter</h3>
+      <p>FilaLog wird von Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Deutschland, angeboten. Du erreichst FilaLog unter support@filalog.de.</p>
+      <h3>Leistungsumfang</h3>
+      <p>FilaLog unterstützt dich bei der Verwaltung von Filamenten, Spulen und Druckaufträgen, der Bestandsauswertung und der Druckkostenberechnung. Mit einem registrierten FilaLog-Konto kannst du deine Bestandsdaten zwischen den unterstützten Plattformen synchronisieren. Maßgeblich ist der vereinbarte Leistungsumfang.</p>
+      <h3>Geltung der Bedingungen</h3>
+      <p>Diese Bedingungen regeln die Nutzung von FilaLog, soweit sie wirksam vereinbart wurden. Das bloße Öffnen der App oder dieser Seite gilt nicht als gesonderte Zustimmung zu neuen oder geänderten Vertragsbedingungen. Gesetzliche Rechte und wirksam vereinbarte individuelle Abreden haben Vorrang. Für Käufe über Paddle oder Google Play gelten zusätzlich die jeweiligen Kaufbedingungen.</p>
 
-      <h2>Anbieter</h2>
+      <h2>Testphase, Premium und Vertragsbeendigung</h2>
+      <h3>Kostenloser Test</h3>
+      <p>Neue berechtigte Nutzer können FilaLog sieben Tage kostenlos testen, auch im Gastmodus. Eine bereits genutzte Testphase kann bei der Registrierung berücksichtigt werden. Der Test wird nicht automatisch kostenpflichtig. Nach Ablauf benötigst du für die weitere reguläre Nutzung eine gültige Premium- oder sonstige Nutzungsberechtigung.</p>
+      <h3>Kauf und Freischaltung</h3>
+      <p>Ein kostenpflichtiges Abonnement entsteht erst durch einen gesonderten bestätigten Kauf. Bei Web-Käufen verkauft Paddle den Zugang als Wiederverkäufer; Android-Käufe über das Abrechnungssystem von Google Play richten sich nach den dortigen Kaufbedingungen. FilaLog bleibt Anbieter der Anwendung. Die Verkäuferangaben, der Gesamtpreis, die Abrechnungsperiode und die Kaufbedingungen ergeben sich aus dem jeweiligen Kaufvorgang. Premium wird dem zugehörigen FilaLog-Konto nach Prüfung der Kaufdaten zugeordnet.</p>
+      <h3>Laufzeit und Verlängerung</h3>
+      <p>Je nach Plattform und Tarif ist eine monatliche oder jährliche Abrechnung möglich. Abonnements können sich gemäß dem Kaufvertrag und dem anwendbaren Recht automatisch verlängern. Zwingende gesetzliche Rechte, insbesondere gegebenenfalls das Recht auf Kündigung mit kürzerer Frist nach Ablauf der Erstlaufzeit, bleiben unberührt. Weitere Tarifinformationen findest du unter „Premium &amp; Abonnement“.</p>
+      <h3>Kündigung, Widerruf und Erstattung</h3>
+      <p>Verwalte Web-Abonnements über Paddle und Android-Abonnements über Google Play. Die Kündigung zum Ende des bezahlten Zeitraums verhindert in der Regel weitere automatische Verlängerungen. Gesetzliche frühere Beendigungszeitpunkte bleiben unberührt. Widerruf und Rückerstattung sind davon zu unterscheiden. Nutze die jeweiligen Informationen und Zugänge zu Kündigung, Widerruf und Rückerstattung. Das Öffnen eines Links allein erklärt weder eine Kündigung noch einen Widerruf.</p>
 
-      <p>
-        Anbieter von FilaLog ist:
-      </p>
+      <h2>Konto, Daten und zulässige Nutzung</h2>
+      <h3>Benutzerkonto</h3>
+      <p>Schütze die Zugangsdaten zu deinem Konto. Wenn du eine unbefugte Nutzung vermutest, wende dich an den Support. Bestandsdaten im Gastmodus werden lokal verwaltet; bei der Registrierung können vorhandene Gastdaten in das Konto übernommen werden.</p>
+      <h3>Eigene Angaben und Datensicherung</h3>
+      <p>Achte auf zutreffende Eingaben, insbesondere bei Gewichten, Preisen, Materialdaten und Druckaufträgen. Berechnungen beruhen auf den gespeicherten Werten und können vom tatsächlichen Verbrauch oder den tatsächlichen Kosten abweichen. Nutze die verfügbaren Sicherungsmöglichkeiten für wichtige eigene Daten. Die gesetzlichen Pflichten von FilaLog und deine Ansprüche bei Mängeln bleiben unberührt.</p>
+      <h3>Zulässige Nutzung</h3>
+      <p>Verwende FilaLog rechtmäßig. Du darfst insbesondere keine fremden Konten ohne Berechtigung nutzen, Zugangsbeschränkungen zu fremden Daten umgehen oder die Sicherheit und den Betrieb der Anwendung absichtlich beeinträchtigen. Gesetzlich erlaubte Handlungen bleiben zulässig.</p>
+      <h3>Konto löschen</h3>
+      <p>Du kannst dein FilaLog-Konto über die dafür vorgesehene Funktion löschen. Sichere benötigte eigene Daten vorher. Die Kontolöschung oder Deinstallation beendet ein kostenpflichtiges Abonnement nicht automatisch; kündige dieses gesondert beim Verkäufer, wenn du weitere Verlängerungen verhindern möchtest. Dein Recht auf Kontolöschung wird dadurch nicht eingeschränkt. Einzelheiten zur Datenverarbeitung und Aufbewahrung stehen in der Datenschutzerklärung.</p>
 
-      <address>
-        <strong>FilaLog</strong><br>
-        Inhaber: Robin Pniok<br>
-        Diebesweg 8b<br>
-        58507 Lüdenscheid<br>
-        Deutschland<br>
-        E-Mail:
-        <a href="mailto:support@filalog.de">support@filalog.de</a>
-      </address>
+      <h2>Lizenzen und Nutzungsrechte</h2>
+      <h3>Nutzungsrecht an FilaLog</h3>
+      <p>Du darfst FilaLog im Umfang deiner wirksamen Nutzungsberechtigung für deine eigenen Zwecke nutzen. Rechte an eigenen Bestandteilen von FilaLog und Rechte Dritter bleiben bei den jeweiligen Rechteinhabern. Rechte an Herstellerangaben, Marken und externen Datenquellen werden nicht pauschal als Eigentum von FilaLog beansprucht.</p>
+      <h3>Vervielfältigung und Lizenzen</h3>
+      <p>Die Vervielfältigung, Bearbeitung und Verbreitung geschützter Bestandteile bedarf einer Erlaubnis, soweit sie nicht bereits gesetzlich oder nach einer Lizenz zulässig ist. Insbesondere bleiben gesetzliche Befugnisse zur Nutzung von Computerprogrammen und die Lizenzen von Open-Source-Komponenten unberührt.</p>
+      <h3>Deine eigenen Inhalte</h3>
+      <p>Bestehende Rechte an deinen selbst eingegebenen Inhalten verbleiben bei den jeweiligen Rechteinhabern. FilaLog beansprucht daran keine ausschließlichen Urheberrechte. Die Verarbeitung deiner Eingaben dient der Bereitstellung der vereinbarten Funktionen und den in der Datenschutzerklärung beschriebenen Zwecken; deine Daten werden durch diese Bedingungen nicht zu einer frei verwertbaren Lizenz für FilaLog.</p>
 
-      <h2>Geltungsbereich</h2>
+      <h2>Aktualisierungen und Verbraucherrechte</h2>
+      <h3>Änderungen von Leistung und Bedingungen</h3>
+      <p>Erforderliche Aktualisierungen einschließlich Sicherheitsaktualisierungen richten sich nach den gesetzlichen Pflichten. Darüber hinausgehende Änderungen digitaler Leistungen sind nur unter den anwendbaren gesetzlichen und vertraglichen Voraussetzungen zulässig. Änderungen dieser Nutzungsbedingungen werden nicht allein durch Veröffentlichung oder weitere Nutzung verbindlich. Soweit eine Zustimmung erforderlich ist, muss diese wirksam eingeholt werden.</p>
+      <h3>Gesetzliche Rechte bei digitalen Produkten</h3>
+      <p>Deine gesetzlichen Verbraucherrechte bei unterbliebener Bereitstellung, Mängeln, erforderlichen Aktualisierungen und Änderungen bleiben unberührt. Soweit die gesetzlichen Voraussetzungen erfüllt sind, kommen insbesondere Nacherfüllung, Preisminderung, Vertragsbeendigung und Schadensersatz in Betracht. Diese Rechte werden durch die Testphase oder die Nutzung eines unentgeltlichen Vertrags nicht pauschal ausgeschlossen.</p>
 
-      <h3>Nutzung der App</h3>
-      <p>
-        Diese Nutzungsbedingungen gelten für die Nutzung von FilaLog
-        auf allen unterstützten Plattformen.
-      </p>
-
-      <h3>Zustimmung</h3>
-      <p>
-        Mit der Nutzung der App erklärst du dich mit diesen
-        Nutzungsbedingungen einverstanden.
-      </p>
-
-      <h2>Pflichten des Nutzers</h2>
-
-      <h3>Verantwortung</h3>
-      <p>
-        Der Nutzer ist für die von ihm eingegebenen Daten selbst
-        verantwortlich.
-      </p>
-
-      <h3>Missbrauch</h3>
-      <p>
-        Die App darf nicht missbräuchlich oder zur Durchführung
-        rechtswidriger Handlungen verwendet werden.
-      </p>
-
-      <h2>Lizenzen &amp; Nutzungsrechte</h2>
-
-      <h3>Urheberrechte</h3>
-      <p>
-        Alle Rechte an der App, ihrem Design und ihren Inhalten
-        verbleiben beim Entwickler.
-      </p>
-
-      <h3>Keine Weitergabe</h3>
-      <p>
-        Die App darf ohne ausdrückliche Zustimmung nicht kopiert,
-        verändert oder weiterverbreitet werden, soweit dies gesetzlich
-        nicht erlaubt ist.
-      </p>
-
-      <h2>Änderungen</h2>
-
-      <h3>Aktualisierung der Bedingungen</h3>
-      <p>
-        Die Nutzungsbedingungen können bei neuen Funktionen oder
-        gesetzlichen Änderungen angepasst werden.
-      </p>
-
-      <h2>Schlussbestimmungen</h2>
-
+      <h2>Haftung, Kontakt und geltendes Recht</h2>
+      <h3>Haftung und Kalkulationshinweise</h3>
+      <p>Die Haftung richtet sich nach den gesetzlichen Vorschriften. FilaLog bietet Verwaltung und Kalkulationshilfen, steuert aber keinen 3D-Drucker und prüft nicht die Eignung von Material oder Bauteilen für einen bestimmten Einsatz. Beachte die aktuellen Herstellerangaben. Diese Hinweise schließen keine gesetzliche Haftung oder gesetzlichen Mängelrechte aus.</p>
+      <h3>Support und weitere Informationen</h3>
+      <p>Bei Fragen zur App, zum Konto oder zur Premium-Freischaltung wende dich an support@filalog.de. Für kaufbezogene Fragen stehen dir außerdem die Kontakte des jeweiligen Verkäufers zur Verfügung. Sende keine Passwörter oder vollständigen Zahlungsdaten. Weitere Informationen findest du unter Premium &amp; Abonnement, Datenschutz, Widerruf und Rückerstattung.</p>
       <h3>Geltendes Recht</h3>
-      <p>
-        Es gilt das jeweils anwendbare Recht am Sitz des Anbieters,
-        soweit gesetzlich zulässig.
-      </p>
+      <p>Für unmittelbar mit FilaLog geschlossene Verträge gilt deutsches Recht, soweit eine solche Rechtswahl zulässig ist. Als Verbraucher verlierst du dadurch nicht den Schutz zwingender Bestimmungen des Rechts, das ohne diese Rechtswahl anwendbar wäre, insbesondere des Rechts deines gewöhnlichen Aufenthalts, soweit die gesetzlichen Voraussetzungen vorliegen. Für Kaufverträge mit anderen Verkäufern gelten deren wirksam vereinbarte Bedingungen und das anwendbare Recht.</p>
 
       <nav aria-label="Rechtliche Informationen">
         <a href="/">FilaLog</a>
-        <a href="/premium">Premium &amp; Abonnement</a>
-        <a href="/privacy">Datenschutz</a>
-        <a href="/refund">Rückerstattungsrichtlinie</a>
-        <a href="/withdrawal">Widerrufsbelehrung</a>
+        <a href="/premium/?lang=de">Premium &amp; Abonnement</a>
+        <a href="/cancellation/?lang=de">Abonnement kündigen</a>
+        <a href="/withdrawal/?lang=de">Widerrufsbelehrung</a>
+        <a href="/refund/?lang=de">Rückerstattungsrichtlinie</a>
+        <a href="/privacy/?lang=de">Datenschutzerklärung</a>
+        <a href="mailto:support@filalog.de">support@filalog.de</a>
       </nav>
     </section>
 
-    <section id="content-en" class="english">
+    <section id="content-en" lang="en">
       <h1>Terms of Service</h1>
+      <p class="updated">Last updated: 18.12.2026</p>
 
-      <p class="updated">
-        Last updated: August 2026
-      </p>
+      <h2>Provider and scope</h2>
+      <h3>Provider</h3>
+      <p>FilaLog is provided by Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Germany. You can contact FilaLog at support@filalog.de.</p>
+      <h3>Scope of service</h3>
+      <p>FilaLog helps you manage filaments, spools and print jobs, analyse stock and calculate printing costs. With a registered FilaLog account, you can synchronise your inventory data across supported platforms. The agreed scope of service applies.</p>
+      <h3>Application of these terms</h3>
+      <p>These terms govern use of FilaLog to the extent that they have been validly agreed. Merely opening the app or this page does not constitute separate consent to new or amended contractual terms. Statutory rights and validly agreed individual arrangements take precedence. Purchases through Paddle or Google Play are also subject to the applicable purchase terms.</p>
 
-      <h2>Provider</h2>
+      <h2>Trial, Premium and termination</h2>
+      <h3>Free trial</h3>
+      <p>New eligible users can try FilaLog free of charge for seven days, including in guest mode. A trial already used may be taken into account upon registration. The trial does not automatically become paid. After it ends, continued regular use requires valid Premium or another entitlement.</p>
+      <h3>Purchase and activation</h3>
+      <p>A paid subscription arises only through a separately confirmed purchase. For web purchases, Paddle sells access as reseller; Android purchases through Google Play billing are subject to the applicable Google Play purchase terms. FilaLog remains the provider of the app. The seller, total price, billing period and purchase terms are specified in the relevant purchase process. Premium is assigned to the associated FilaLog account after purchase data is verified.</p>
+      <h3>Term and renewal</h3>
+      <p>Depending on the platform and plan, monthly or annual billing may be available. Subscriptions may renew automatically under the purchase agreement and applicable law. Mandatory statutory rights, including any applicable right to terminate with shorter notice after the initial term, remain unaffected. Further plan information is available under “Premium &amp; Subscription”.</p>
+      <h3>Cancellation, withdrawal and refunds</h3>
+      <p>Manage web subscriptions through Paddle and Android subscriptions through Google Play. Cancellation at the end of the paid period generally stops further automatic renewals. Statutory rights to earlier termination remain unaffected. Withdrawal and refunds are separate matters. Use the relevant cancellation, withdrawal and refund information and access options. Opening a link alone does not submit a cancellation or withdrawal.</p>
 
-      <p>
-        FilaLog is provided by:
-      </p>
+      <h2>Account, data and permitted use</h2>
+      <h3>User account</h3>
+      <p>Protect your account credentials. If you suspect unauthorised use, contact support. Inventory data in guest mode is managed locally; existing guest data can be transferred to your account when you register.</p>
+      <h3>Your input and backups</h3>
+      <p>Take care to enter accurate information, particularly weights, prices, material data and print jobs. Calculations are based on stored values and may differ from actual consumption or costs. Use the available backup options for important data. FilaLog’s statutory obligations and your rights in the event of defects remain unaffected.</p>
+      <h3>Permitted use</h3>
+      <p>Use FilaLog lawfully. In particular, do not access other people’s accounts without authorisation, bypass access restrictions to other people’s data or deliberately interfere with the security or operation of the app. Actions permitted by law remain permitted.</p>
+      <h3>Deleting your account</h3>
+      <p>You can delete your FilaLog account using the designated function. Back up any data you need beforehand. Deleting your account or uninstalling the app does not automatically end a paid subscription; cancel it separately with the seller if you wish to prevent further renewals. This does not restrict your right to delete your account. Details on data processing and retention are provided in the privacy policy.</p>
 
-      <address>
-        <strong>FilaLog</strong><br>
-        Owner: Robin Pniok<br>
-        Diebesweg 8b<br>
-        58507 Lüdenscheid<br>
-        Germany<br>
-        Email:
-        <a href="mailto:support@filalog.de">support@filalog.de</a>
-      </address>
+      <h2>Licences and usage rights</h2>
+      <h3>Right to use FilaLog</h3>
+      <p>You may use FilaLog for your own purposes within the scope of your valid entitlement. Rights in FilaLog’s own components and third-party rights remain with their respective holders. Manufacturer information, trademarks and external data sources are not claimed wholesale as FilaLog’s property.</p>
+      <h3>Copying and licences</h3>
+      <p>Copying, modifying and distributing protected components requires permission unless already permitted by law or by a licence. In particular, statutory rights relating to the use of computer programs and the licences of open-source components remain unaffected.</p>
+      <h3>Your own content</h3>
+      <p>Existing rights in content you enter remain with the respective rights holders. FilaLog claims no exclusive copyright in that content. Your input is processed to provide the agreed functions and for the purposes described in the privacy policy; these terms do not grant FilaLog an unrestricted licence to exploit your data.</p>
 
-      <h2>Scope</h2>
+      <h2>Updates and consumer rights</h2>
+      <h3>Changes to the service and terms</h3>
+      <p>Required updates, including security updates, are governed by statutory obligations. Further changes to digital services are permissible only under the applicable statutory and contractual conditions. Changes to these terms do not become binding merely through publication or continued use. Where consent is required, it must be validly obtained.</p>
+      <h3>Statutory rights for digital products</h3>
+      <p>Your statutory consumer rights relating to failure to supply, defects, required updates and modifications remain unaffected. Where the legal conditions are met, remedies may include bringing the product into conformity, a price reduction, termination and damages. These rights are not categorically excluded by the trial or use under a free-of-charge contract.</p>
 
-      <h3>Use of the App</h3>
-      <p>
-        These Terms of Service apply to the use of FilaLog on all
-        supported platforms.
-      </p>
-
-      <h3>Agreement</h3>
-      <p>
-        By using the app, you agree to these Terms of Service.
-      </p>
-
-      <h2>User Obligations</h2>
-
-      <h3>Responsibility</h3>
-      <p>
-        The user is responsible for the data they enter into the app.
-      </p>
-
-      <h3>Misuse</h3>
-      <p>
-        The app must not be misused or used to carry out unlawful
-        activities.
-      </p>
-
-      <h2>Licenses &amp; Usage Rights</h2>
-
-      <h3>Copyright</h3>
-      <p>
-        All rights to the app, its design, and its content remain
-        with the developer.
-      </p>
-
-      <h3>No Distribution</h3>
-      <p>
-        The app may not be copied, modified, or redistributed without
-        express permission, unless permitted by law.
-      </p>
-
-      <h2>Changes</h2>
-
-      <h3>Updates to the Terms</h3>
-      <p>
-        The Terms of Service may be updated when new features are
-        introduced or when required by changes in applicable law.
-      </p>
-
-      <h2>Final Provisions</h2>
-
-      <h3>Applicable Law</h3>
-      <p>
-        The applicable law at the provider's place of business shall
-        apply, to the extent permitted by law.
-      </p>
+      <h2>Liability, contact and applicable law</h2>
+      <h3>Liability and calculation information</h3>
+      <p>Liability is governed by statutory law. FilaLog provides management and calculation tools but does not control a 3D printer or verify the suitability of materials or parts for a particular purpose. Follow current manufacturer instructions. These notes do not exclude statutory liability or statutory rights in the event of defects.</p>
+      <h3>Support and further information</h3>
+      <p>For questions about the app, your account or Premium activation, contact support@filalog.de. For purchase-related questions, the relevant seller’s contact channels are also available. Do not send passwords or full payment details. Further details are available in the Premium &amp; Subscription, privacy, withdrawal and refund information.</p>
+      <h3>Applicable law</h3>
+      <p>Contracts concluded directly with FilaLog are governed by German law to the extent that this choice of law is permitted. If you are a consumer, this does not deprive you of the protection of mandatory provisions of the law that would apply without that choice, in particular the law of your habitual residence where the statutory conditions are met. Purchase contracts with other sellers are subject to their validly agreed terms and applicable law.</p>
 
       <nav aria-label="Legal information">
         <a href="/">FilaLog</a>
-        <a href="/premium">Premium &amp; Subscription</a>
-        <a href="/privacy">Privacy Policy</a>
-        <a href="/refund">Refund Policy</a>
-        <a href="/withdrawal">Right of Withdrawal</a>
+        <a href="/premium/?lang=en">Premium &amp; Subscription</a>
+        <a href="/cancellation/?lang=en">Cancel subscription</a>
+        <a href="/withdrawal/?lang=en">Right of withdrawal</a>
+        <a href="/refund/?lang=en">Refund policy</a>
+        <a href="/privacy/?lang=en">Privacy policy</a>
+        <a href="mailto:support@filalog.de">support@filalog.de</a>
       </nav>
     </section>
   </main>
-
   <script>
-    function showLanguage(language) {
-      const german = document.getElementById('content-de');
-      const english = document.getElementById('content-en');
-
-      if (language === 'en') {
-        german.style.display = 'none';
-        english.style.display = 'block';
-        document.documentElement.lang = 'en';
-        localStorage.setItem('filalog-language', 'en');
-      } else {
-        german.style.display = 'block';
-        english.style.display = 'none';
-        document.documentElement.lang = 'de';
-        localStorage.setItem('filalog-language', 'de');
+    function showLanguage(language, remember = true) {
+      const current = language === 'en' ? 'en' : 'de';
+      document.getElementById('content-de').hidden = current !== 'de';
+      document.getElementById('content-en').hidden = current !== 'en';
+      document.documentElement.lang = current;
+      document.getElementById('language-de').setAttribute('aria-pressed', String(current === 'de'));
+      document.getElementById('language-en').setAttribute('aria-pressed', String(current === 'en'));
+      if (remember) {
+        try {
+          localStorage.setItem('filalog-language', current);
+        } catch (_) {
+          // The page remains readable even when browser storage is blocked.
+        }
       }
     }
 
-    const savedLanguage = localStorage.getItem('filalog-language');
+    const requestedLanguage = new URLSearchParams(location.search).get('lang');
+    let savedLanguage;
+    try {
+      savedLanguage = localStorage.getItem('filalog-language');
+    } catch (_) {
+      // Use browser language when storage is not available.
+    }
     const browserLanguage =
-      navigator.language &&
-      navigator.language.toLowerCase().startsWith('de')
+      navigator.language && navigator.language.toLowerCase().startsWith('de')
         ? 'de'
         : 'en';
-
-    showLanguage(savedLanguage || browserLanguage);
+    const isLanguage = (value) => value === 'de' || value === 'en';
+    showLanguage(
+      isLanguage(requestedLanguage) ? requestedLanguage
+        : isLanguage(savedLanguage) ? savedLanguage : browserLanguage,
+      false
+    );
   </script>
 </body>
 </html>

@@ -6,10 +6,10 @@
 
   <meta
     name="description"
-    content="Datenschutzerklärung / Privacy Policy von FilaLog – Informationen zur Verarbeitung und Speicherung von Daten."
+    content="Datenschutzerklärung / Privacy policy für FilaLog – Smart Filament Management für den 3D-Druck."
   >
 
-  <title>Datenschutzerklärung / Privacy Policy – FilaLog</title>
+  <title>Datenschutzerklärung / Privacy policy – FilaLog</title>
 
   <style>
     body {
@@ -18,6 +18,7 @@
       color: #202124;
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.6;
+      overflow-wrap: anywhere;
     }
 
     main {
@@ -75,8 +76,8 @@
     }
 
     address {
-      margin-bottom: 16px;
       font-style: normal;
+      margin-bottom: 14px;
     }
 
     nav {
@@ -91,198 +92,254 @@
       margin-bottom: 10px;
     }
 
-    .english {
-      display: none;
+    [hidden] {
+      display: none !important;
+    }
+
+    .language-switcher button[aria-pressed="true"] {
+      border-color: #1666c5;
+      font-weight: bold;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid #1666c5;
+      outline-offset: 3px;
     }
   </style>
 </head>
-
 <body>
   <main>
     <div class="language-switcher">
-      <button type="button" onclick="showLanguage('de')">
-        Deutsch
-      </button>
-
-      <button type="button" onclick="showLanguage('en')">
-        English
-      </button>
+      <button id="language-de" type="button" lang="de" aria-pressed="true" onclick="showLanguage('de')">Deutsch</button>
+      <button id="language-en" type="button" lang="en" aria-pressed="false" onclick="showLanguage('en')">English</button>
     </div>
 
-    <section id="content-de" class="german">
+    <section id="content-de" lang="de">
       <h1>Datenschutzerklärung</h1>
+      <p class="updated">Stand: 18.12.2026</p>
 
-      <p class="updated">
-        Stand: August 2026
-      </p>
-
-      <h2>Verantwortlicher</h2>
-
-      <h3>Verantwortlich</h3>
-      <p>Robin Pniok</p>
-
+      <h2>Verantwortlicher und Geltungsbereich</h2>
+      <h3>Verantwortlich für FilaLog</h3>
+      <p>Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Deutschland.</p>
       <h3>Kontakt</h3>
-      <address>
-        Diebesweg 8b<br>
-        58507 Lüdenscheid<br>
-        E-Mail: support@filalog.de
-      </address>
+      <p>support@filalog.de. Diese Erklärung betrifft FilaLog im Web (filalog.de) und als Android-App einschließlich Gastmodus, Benutzerkonto, Premium und der öffentlichen Informationsseiten.</p>
 
-      <h2>Welche Daten werden gespeichert?</h2>
+      <h2>Technischer Betrieb und Sicherheit</h2>
+      <h3>Hosting und Zugriffe</h3>
+      <p>Beim Aufruf der Website und bei Netzwerkzugriffen der App werden insbesondere IP-Adresse, Zeitpunkt, angeforderte Ressourcen, Browser- bzw. Geräteinformationen und technische Antwort- oder Fehlerdaten durch die beteiligten Dienste verarbeitet. Firebase Hosting, Authentication, Cloud Firestore und Cloud Functions stellen die Website, Anmeldung, Synchronisierung und Backend-Funktionen bereit. Zwecke sind die Bereitstellung, Fehlerbehebung, Stabilität und Abwehr von Missbrauch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit für die angeforderte Leistung erforderlich, im Übrigen lit. f für das berechtigte Interesse an einem sicheren und zuverlässigen Betrieb.</p>
+      <h3>App Check und Sicherheitsprüfungen</h3>
+      <p>Firebase App Check dient dem Schutz der Backend-Dienste vor unberechtigten Zugriffen. Je nach Plattform und aktiver Konfiguration kommen reCAPTCHA im Web und Google Play Integrity unter Android zum Einsatz. Dabei werden technische App- und Geräteinformationen, Integritätsnachweise, IP-Adressen und Prüftoken verarbeitet. Dies dient der Sicherheit und Missbrauchsabwehr (Art. 6 Abs. 1 lit. f DSGVO). Soweit ein Zugriff auf das Endgerät erfolgt, gilt die Ausnahme des § 25 Abs. 2 TDDDG nur, wenn er für den ausdrücklich gewünschten Dienst unbedingt erforderlich ist.</p>
+      <h3>Externe technische Ressourcen</h3>
+      <p>Die Web-App lädt technische Bibliotheken der Google-/Firebase-Dienste sowie das Zahlungs-SDK von Paddle. Das Paddle-SDK kann bereits beim Aufruf der App geladen werden, nicht erst beim Kauf. Verbindungsdaten werden dabei an die jeweiligen Anbieter übertragen; deren Software kann auch auf Browser-Speicher zugreifen. Eine bloße Öffnung der Seite ist keine Einwilligung in optionale Analyse oder andere nicht erforderliche Endgerätezugriffe. Soweit solche Verarbeitungen einer Einwilligung bedürfen, dürfen sie erst nach wirksamer Einwilligung erfolgen (Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG).</p>
 
-      <h3>Lokal gespeicherte Daten</h3>
-      <p>
-        Filamente, Druckaufträge, Einstellungen und Statistiken werden
-        lokal auf deinem Gerät gespeichert.
-      </p>
+      <h2>Lokale Daten, Gastmodus und Einstellungen</h2>
+      <h3>Bestand und Druckaufträge</h3>
+      <p>FilaLog speichert deine eingegebenen Filament- und Spulendaten, z. B. Material, Hersteller, Farbe, Dichte, Gewichte, Preise, Lagerpositionen und Drucktemperaturen, sowie Druckaufträge, Projektnamen, Verbrauchs-, Kalkulations- und Kostendaten lokal in der App bzw. im Browser. Freitext kann personenbezogene Daten enthalten. Gib nur die benötigten Informationen ein. Bei Nutzung eines Benutzerkontos werden Bestandsdaten zusätzlich wie unten beschrieben synchronisiert. Die Verarbeitung dient den gewünschten Verwaltungs- und Berechnungsfunktionen (Art. 6 Abs. 1 lit. b DSGVO).</p>
+      <h3>Gastmodus und Testphase</h3>
+      <p>Der Gastmodus ist ohne Registrierung nutzbar; Gastbestände werden lokal verwaltet. Auch dabei können technische Netzwerkdaten verarbeitet werden. Beginn und bisherige Nutzung der kostenlosen Testphase werden lokal gespeichert, um die Zugangsberechtigung festzustellen. Bei Registrierung kann der bisherige Testbeginn in das Konto übernommen werden. Die Testinformation kann über das Ende der Testphase hinaus gespeichert bleiben, um die bereits genutzte Testphase zu berücksichtigen. Zwecke sind die Bereitstellung der Testphase und Vermeidung von Mehrfachnutzung (Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO).</p>
+      <h3>Endgerätespeicher und Sicherungen</h3>
+      <p>Die App verwendet lokale Speicher für Bestandsdaten, Einstellungen (z. B. Sprache und Design), Sitzungen, Testinformationen und lokale Sicherungen bei der Synchronisierung. Auf den Informationsseiten kann die gewählte Sprache im Browser gespeichert werden. Für die ausdrücklich gewünschten Funktionen unbedingt erforderliche Zugriffe auf Endgerätespeicher erfolgen nach § 25 Abs. 2 TDDDG; eine ggf. erforderliche Einwilligung in andere Zugriffe richtet sich nach § 25 Abs. 1 TDDDG. Die weitere personenbezogene Verarbeitung erfolgt für die gewünschte Leistung nach Art. 6 Abs. 1 lit. b DSGVO bzw. für notwendige Sicherheitszwecke nach lit. f. Exportierte Sicherungsdateien verwaltest du selbst. Lokale Daten bleiben grundsätzlich bis zur vorgesehenen Bereinigung, Änderung oder Löschung über App, Browser oder Gerät gespeichert.</p>
 
-      <h3>Keine Weitergabe</h3>
-      <p>
-        Es erfolgt keine Weitergabe personenbezogener Daten an Dritte,
-        sofern dies nicht für die Nutzung der App erforderlich ist.
-      </p>
+      <h2>Benutzerkonto und Synchronisierung</h2>
+      <h3>Registrierung und Anmeldung</h3>
+      <p>Firebase Authentication verarbeitet die Kontokennung (UID), E-Mail-Adresse, Anmeldemethode, Verifizierungsstatus, Erstellungs- und Anmeldeinformationen sowie Sitzungstoken. Bei E-Mail-Anmeldung wird dein Passwort zur Authentifizierung an Firebase Authentication übermittelt. FilaLog führt keine eigene Passwortdatenbank. Die Daten sind für das Konto, die E-Mail-Verifizierung, sichere Anmeldung, Wiederanmeldung und Zugangsprüfung erforderlich (Art. 6 Abs. 1 lit. b DSGVO; Sicherheitsverarbeitung lit. f).</p>
+      <h3>Optionale Google-Anmeldung</h3>
+      <p>Wenn du Google zur Anmeldung oder Registrierung auswählst, wird die Authentifizierung über Google und Firebase abgewickelt. Je nach gewährten Berechtigungen werden Google-Kontokennung, E-Mail-Adresse, bereitgestellte Basisprofilinformationen und Anmeldetoken verarbeitet. Dein Google-Passwort erhält FilaLog nicht. Die Daten dienen der von dir gewählten Anmeldung und Kontoverknüpfung (Art. 6 Abs. 1 lit. b DSGVO). Die eigene Verarbeitung durch Google richtet sich nach dessen Datenschutzerklärung. Du kannst stattdessen die E-Mail-Anmeldung verwenden.</p>
+      <h3>Cloud-Synchronisierung</h3>
+      <p>Bei einem registrierten Konto werden Filament-, Spulen- und Druckauftragsdaten deiner UID zugeordnet und in Cloud Firestore gespeichert, damit sie auf unterstützten Geräten verfügbar sind. Vorhandene Gastdaten können bei der Kontoerstellung übernommen werden. Lokale kontobezogene Sicherungen und ausstehende Änderungen helfen bei vorübergehenden Verbindungsproblemen und Wiederanmeldung. Die Daten dienen der Vertragsdurchführung (Art. 6 Abs. 1 lit. b DSGVO). Ohne die erforderlichen Konto- und Bestandsinformationen sind Kontofunktionen bzw. Synchronisierung nicht möglich; die lokale Gastnutzung bleibt im Rahmen der verfügbaren Nutzungsberechtigung möglich.</p>
 
-      <h2>Gastmodus &amp; Benutzerkonto</h2>
+      <h2>Premium, Zahlungen und Vertragsverwaltung</h2>
+      <h3>Web-Abonnements über Paddle</h3>
+      <p>Web-Käufe erfolgen über Paddle als Wiederverkäufer (Merchant of Record). Paddle verarbeitet insbesondere Kauf-, Zahlungs-, Rechnungs-, Kontakt- und Transaktionsdaten für den eigenen Kaufvertrag. FilaLog erhält bzw. verarbeitet zur Zuordnung und Prüfung Checkout-Referenzen, UID-bezogene Zuordnungen, Kauf- und Abo-Kennungen, Tarif, Betrag, Währung, Status, Laufzeitdaten und Erstattungsinformationen. Eine Checkout-Referenz ist zeitlich begrenzt gültig; ihr Ablauf ist nicht gleichbedeutend mit ihrer sofortigen Löschung. Maßgeblich für Paddle als Verkäufer sind die Angaben im Checkout und seine Datenschutzinformationen.</p>
+      <h3>Android-Abonnements über Google Play</h3>
+      <p>Bei Android-Käufen verarbeitet Google Play die Kauf- und Zahlungsdaten nach den jeweils geltenden Store-Bedingungen. Für die Zuordnung zum FilaLog-Konto werden insbesondere eine abgeleitete Kontokennung, Kauftoken zur serverseitigen Prüfung, Kauf- und Abo-Informationen, Tarif und Laufzeit verarbeitet. Serverdaten verwenden auch Hashwerte von Kauftoken. Statusmeldungen von Google ermöglichen die Prüfung von Verlängerungen, Kündigungen und Änderungen der Nutzungsberechtigung. Der konkrete Verkäufer ergibt sich aus dem Kaufvorgang. Hashwerte und Kaufkennungen sind nicht automatisch anonym.</p>
+      <h3>Freischaltung und Kaufnachweise</h3>
+      <p>FilaLog verwendet diese Daten zur Freischaltung, Wiederherstellung und Prüfung von Premium, zur Bearbeitung kaufbezogener Anliegen und zur Erkennung von Fehlzuordnungen oder Missbrauch. Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO für die Vertragsleistung, lit. f für sichere und nachvollziehbare Kaufzuordnungen sowie lit. c, soweit gesetzliche Aufbewahrungspflichten bestehen. Kaufstatistiken können auch Beträge, Status, Erstattungen und Anbieterkennungen enthalten. Zahlungsdaten gibst du beim jeweiligen Anbieter ein, nicht in einem eigenen Zahlungsformular von FilaLog. Neue Käufe werden über Paddle bzw. Google Play angeboten; PayPal ist kein aktueller Kaufweg.</p>
 
-      <h3>Gastmodus</h3>
-      <p>
-        Die Nutzung der App ist im Gastmodus ohne Registrierung möglich.
-        Die Daten bleiben ausschließlich auf dem Gerät gespeichert.
-      </p>
+      <h2>Betriebsdaten und Nutzungsstatistik</h2>
+      <h3>Bisherige Betriebs- und Statistikdaten</h3>
+      <p>Für Betrieb, Fehleranalyse und Weiterentwicklung können vorhandene Konto-, Bestands- und Kaufdaten zu zusammengefassten Zahlen ausgewertet werden (Art. 6 Abs. 1 lit. f DSGVO, soweit diese Verarbeitung erforderlich ist und deine Interessen nicht überwiegen). Frühere App-Versionen erfassten auch Gastkennungen, App-Starts und Nutzungszustände. Ältere serverseitige Datensätze können weiterhin vorhanden sein; sie sind nicht allein wegen einer technischen Kennung anonym. Die neue App-Version verwendet die früheren Gast-Tracking-Aufrufe nicht mehr zur Speicherung neuer Statistikdaten. Dies bedeutet keine automatische Löschung historischer Daten.</p>
+      <h3>Vorbereitetes, noch deaktiviertes Monitoring</h3>
+      <p>Das neue Monitoring V2 ist in dieser Version vorbereitet, aber deaktiviert. Bei einer späteren Freigabe soll es Ereignisse wie App-Starts, Seitenaufrufe und Funktionsaktionen mit Ereigniskennung, Plattform und ggf. Seitenname zu Tageszählern zusammenfassen. Es ist nicht für individuelle Nutzungsprofile oder dauerhafte Gastkennungen vorgesehen. Bei angemeldeten Anfragen kann serverseitig die UID für Zugangs- und Löschprüfungen verwendet werden. Die geplanten Tageszähler enthalten keine UID; zur Erkennung doppelter Ereignisse ist ein Hash mit 48 Stunden Ablaufzeit vorgesehen. Das ist keine Garantie einer tatsächlichen Löschung nach genau 48 Stunden. Vor einer Aktivierung werden die tatsächlichen Verarbeitungen und Rechtsgrundlagen konkretisiert und erforderliche Einwilligungen eingeholt. Technische Betriebsprotokolle sind davon unabhängig.</p>
 
-      <h3>Benutzerkonto</h3>
-      <p>
-        Bei Verwendung eines Benutzerkontos können Daten zukünftig mit
-        unterstützten Geräten synchronisiert werden.
-      </p>
+      <h2>Support, Kündigung und Widerruf</h2>
+      <h3>Kontakt per E-Mail oder Brief</h3>
+      <p>Wenn du FilaLog kontaktierst, verarbeiten wir deine E-Mail-Adresse bzw. Kontaktdaten, Nachricht, freiwillig übermittelte Angaben und ggf. Vorgangs- oder Kaufkennungen. Das bestehende Postfach support@filalog.de wird über STRATO betrieben. Zwecke sind die Bearbeitung deiner Anfrage sowie ggf. Vertragsverwaltung, die Wahrung gesetzlicher Rechte und der Nachweis der Kommunikation. Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO für vertragsbezogene Anfragen, lit. c bei rechtlichen Pflichten und lit. f für sonstige berechtigte Support- und Nachweisinteressen. Bitte sende keine Passwörter oder vollständigen Zahlungsdaten. Bei Nutzung der Kündigungs- oder Widerrufswege der Verkäufer gelten deren Datenschutzinformationen.</p>
+      <h3>Vorbereitetes direktes Widerrufsformular</h3>
+      <p>Das zusätzliche elektronische FilaLog-Widerrufsformular ist noch nicht freigegeben. Bei späterer Freigabe sind Name, Vertrag oder Vertragsteil, Bestätigungs-E-Mail, Sprache, Vorgangsnummer, Erklärung und serverseitiger Eingangszeitpunkt für die Bearbeitung und den Nachweis vorgesehen. Die Erklärung und getrennte Versandzustände sollen in Firestore gespeichert und eine Bestätigung sowie eine interne Benachrichtigung über das bestehende STRATO-Postfach versendet werden. Zur Vermeidung von Mehrfachübermittlungen und Missbrauch sind ein Erklärungs-Fingerprint, ein pseudonymer Empfängerschlüssel und Empfänger-/Gesamtzähler vorgesehen, keine Speicherung der Roh-IP in diesen Zählern. Infrastrukturprotokolle können unabhängig davon IP-Adressen enthalten. Vor Aktivierung werden insbesondere die konkreten Rechtsgrundlagen, Empfänger und Aufbewahrung festgelegt; vorgesehen sind gesetzliche Pflichten und Vertragsabwicklung sowie notwendiger Missbrauchs- und Nachweisschutz (Art. 6 Abs. 1 lit. c, b bzw. f DSGVO). Bis dahin verwenden Verbraucher die verfügbaren Anbieterwege oder für direkte FilaLog-Verträge E-Mail bzw. Brief.</p>
 
-      <h2>Deine Rechte</h2>
+      <h2>Empfänger und internationale Datenverarbeitung</h2>
+      <h3>Dienstleister und weitere Empfänger</h3>
+      <p>Firebase-/Google-Cloud-Dienste (Google) werden zur technischen Bereitstellung eingesetzt, STRATO GmbH für das E-Mail-Postfach. Soweit sie Daten in unserem Auftrag verarbeiten, gelten die einschlägigen Auftragsverarbeitungsanforderungen nach Art. 28 DSGVO. Google kann für eigene Dienstedaten und die Google-Anmeldung auch selbst verantwortlich sein. Paddle und Google Play verarbeiten Kauf- und Zahlungsdaten insbesondere für ihre eigenen Abwicklungs- und Vertragspflichten. Die konkrete Anbieter- und Verkäufergesellschaft ergibt sich aus den jeweiligen Vertragsinformationen. Weitere Empfänger kommen insbesondere bei gesetzlichen Auskunftspflichten oder notwendiger Geltendmachung und Abwehr von Rechtsansprüchen in Betracht.</p>
+      <h3>Speicherorte und Übermittlungen</h3>
+      <p>Die FilaLog-Firestore-Datenbank liegt in der europäischen Multi-Region eur3; die Backend-Functions sind für die Region europe-west1 eingerichtet. Das bedeutet nicht, dass alle Daten ausschließlich in der EU verarbeitet werden. Nach Angaben von Firebase wird Authentication in den USA betrieben. Andere Infrastruktur-, Hosting-, Support- und Zahlungsdienste können ebenfalls Daten außerhalb des EWR verarbeiten. Bei Übermittlungen, für die Kapitel V DSGVO gilt, sind die jeweils anwendbaren Angemessenheitsbeschlüsse (etwa das EU-US Data Privacy Framework für entsprechend zertifizierte Empfänger) oder geeignete Garantien wie EU-Standardvertragsklauseln maßgeblich. Informationen zu den konkret einschlägigen Garantien und ggf. eine Kopie kannst du über support@filalog.de anfragen.</p>
+      <h3>Datenschutzinformationen der Anbieter</h3>
+      <p>Weitere Informationen: Firebase – https://firebase.google.com/support/privacy; Google (einschließlich Google-Anmeldung und Google Play) – https://policies.google.com/privacy?hl=de; Paddle – https://www.paddle.com/legal/privacy; STRATO – https://www.strato.de/datenschutz/. Die Anbieter erläutern dort ihre eigenen Datenverarbeitungen, Rechte und ggf. internationale Übermittlungen.</p>
 
-      <h3>Datenschutzrechte</h3>
-      <p>
-        Du hast das Recht auf Auskunft, Berichtigung, Löschung und
-        Einschränkung der Verarbeitung deiner personenbezogenen Daten
-        im Rahmen der geltenden Datenschutzgesetze.
-      </p>
+      <h2>Aufbewahrung und Kontolöschung</h2>
+      <h3>Speicherdauer</h3>
+      <p>Konto- und Bestandsdaten werden grundsätzlich für die Dauer der Kontonutzung benötigt. Andere Daten richten sich nach dem jeweiligen Zweck: solange die Test- oder Kaufberechtigung nachvollzogen, eine Anfrage oder Vertragsangelegenheit bearbeitet, ein Sicherheitsvorfall untersucht oder eine rechtliche Pflicht erfüllt werden muss. Bei erforderlicher Nachweisführung oder Rechtsverteidigung können Daten bis zum Wegfall des Nachweiszwecks bzw. bis zum Ablauf einschlägiger gesetzlicher Aufbewahrungs- oder Verjährungsfristen gespeichert bleiben. Die Löschung von Anbieter-Backups und Infrastrukturprotokollen erfolgt nach den einschlägigen Speicher- und Löschregeln der jeweiligen Dienste. Firebase nennt für Authentication IP-Protokolle von einigen Wochen und für Hosting IP-Daten von einigen Monaten; das sind keine pauschalen Fristen für alle FilaLog-Daten.</p>
+      <h3>Löschung deines FilaLog-Kontos</h3>
+      <p>Du kannst dein Konto über die vorgesehene Löschfunktion nach erneuter Authentifizierung löschen. Das Verfahren ist darauf ausgelegt, das Firebase-Anmeldekonto, zugeordnete Cloud-Bestände, Druckaufträge, Kauf-/Abo-Zuordnungen und eindeutig kontobezogene Monitoring-Daten zu entfernen. Bei Störungen kann die Löschung über einen Wiederaufnahmeprozess fortgesetzt werden. Lokale kontobezogene Cloud-Sicherungen werden nach bestätigt abgeschlossener Löschung bereinigt; selbst exportierte Sicherungen, andere Kontensicherungen oder unabhängige Gastdaten und Einstellungen können erhalten bleiben. Das Abo beim Verkäufer wird durch Kontolöschung nicht automatisch beendet. Du kannst dich unabhängig davon auch direkt an support@filalog.de wenden.</p>
+      <h3>Daten, die nach Kontolöschung verbleiben können</h3>
+      <p>Technische Lösch-Nachweise mit Kontokennung, Status und Zeitangaben schützen vor einer unbeabsichtigten Wiederanlage und ermöglichen die sichere Bestätigung bzw. Wiederaufnahme. Kaufstatistikdaten können ohne direkte UID-Zuordnung erhalten bleiben, enthalten aber ggf. weiterhin zuordenbare Transaktionskennungen. Nicht zuverlässig dem Konto zuordenbare ältere Gaststatistiken sowie zusammengefasste Zähler werden nicht automatisch durch die Kontolöschung entfernt. Erforderliche Kauf-, Support- und Vertragsnachweise, insbesondere für gesetzliche Pflichten oder Rechtsansprüche, bleiben zweckgebunden gespeichert (Art. 6 Abs. 1 lit. c bzw. f DSGVO). Diese Daten sind nicht allein wegen der Entfernung der UID oder eines Hashwerts anonym. Daten beim jeweiligen Verkäufer, dessen Backups und sonstige eigenständige Datenverarbeitungen werden nicht automatisch mitgelöscht. Weitere Löschanfragen kannst du über den Support stellen.</p>
 
-      <h2>Fragen zum Datenschutz</h2>
+      <h2>Deine Rechte und Kontakt zur Aufsicht</h2>
+      <h3>Auskunft, Berichtigung, Löschung und weitere Rechte</h3>
+      <p>Du hast nach Maßgabe der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18) und Datenübertragbarkeit (Art. 20). Soweit eine Verarbeitung auf einer Einwilligung beruht, kannst du diese jederzeit mit Wirkung für die Zukunft widerrufen; die Rechtmäßigkeit der vorherigen Verarbeitung bleibt unberührt. Für die Ausübung deiner Rechte genügt eine Anfrage an support@filalog.de. Zum Schutz deiner Daten kann ein angemessener Identitätsnachweis erforderlich sein.</p>
+      <h3>Widerspruchsrecht (Art. 21 DSGVO)</h3>
+      <p>Du kannst aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit gegen eine Verarbeitung auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO Widerspruch einlegen. Die Verarbeitung wird dann eingestellt, es sei denn, zwingende schutzwürdige Gründe überwiegen oder sie dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen. Gegen eine Verarbeitung für Direktwerbung besteht ein jederzeitiges Widerspruchsrecht ohne Begründung.</p>
+      <h3>Bereitstellung und automatische Zugangsprüfung</h3>
+      <p>Die erforderlichen Konto-, Test- und Kaufdaten werden automatisiert genutzt, um die vereinbarte Nutzungsberechtigung zu prüfen und den Zugang zu gewähren oder zu beschränken. Ohne diese Angaben können die jeweils angeforderten Konto- oder Premium-Funktionen nicht bereitgestellt werden. Diese Prüfung beruht auf Nutzungsstatus und Kaufnachweisen, nicht auf einem individuellen Werbe- oder Verhaltensprofil. Bei einer aus deiner Sicht fehlerhaften Zugangsentscheidung oder wenn du eine Überprüfung durch eine Person wünschst, wende dich an support@filalog.de. Freiwillige Angaben und nicht erforderliche Einwilligungen sind keine Voraussetzung für die Nutzung notwendiger Funktionen.</p>
+      <h3>Beschwerderecht</h3>
+      <p>Du hast nach Art. 77 DSGVO das Recht, dich bei einer Datenschutzaufsichtsbehörde zu beschweren, insbesondere an deinem gewöhnlichen Aufenthaltsort, Arbeitsplatz oder am Ort eines vermuteten Verstoßes. Für den Sitz von FilaLog kommt insbesondere die Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), https://www.ldi.nrw.de/, in Betracht.</p>
 
-      <h3>Kontakt</h3>
-      <p>
-        Bei Fragen zum Datenschutz kannst du uns über die im Impressum
-        angegebenen Kontaktdaten erreichen.
-      </p>
-
-      <nav aria-label="Rechtliche Informationen">
+      <nav aria-label="Rechtliche Informationen und Anbieter">
         <a href="/">FilaLog</a>
-        <a href="/premium">Premium &amp; Abonnement</a>
-        <a href="/terms">Nutzungsbedingungen</a>
-        <a href="/refund">Rückerstattungsrichtlinie</a>
-        <a href="/withdrawal">Widerrufsbelehrung</a>
+        <a href="/terms/?lang=de">Nutzungsbedingungen</a>
+        <a href="/premium/?lang=de">Premium &amp; Abonnement</a>
+        <a href="/cancellation/?lang=de">Abonnement kündigen</a>
+        <a href="/withdrawal/?lang=de">Widerrufsbelehrung</a>
+        <a href="/delete-account/">Konto löschen</a>
+        <a href="mailto:support@filalog.de">support@filalog.de</a>
+        <a href="https://firebase.google.com/support/privacy">Firebase</a>
+        <a href="https://policies.google.com/privacy?hl=de">Google</a>
+        <a href="https://www.paddle.com/legal/privacy">Paddle</a>
+        <a href="https://www.strato.de/datenschutz/">STRATO</a>
+        <a href="https://www.ldi.nrw.de/">LDI NRW</a>
       </nav>
     </section>
 
-    <section id="content-en" class="english">
-      <h1>Privacy Policy</h1>
+    <section id="content-en" lang="en">
+      <h1>Privacy policy</h1>
+      <p class="updated">Last updated: 18.12.2026</p>
 
-      <p class="updated">
-        Last updated: August 2026
-      </p>
-
-      <h2>Data Controller</h2>
-
-      <h3>Responsible</h3>
-      <p>Robin Pniok</p>
-
+      <h2>Controller and scope</h2>
+      <h3>Controller for FilaLog</h3>
+      <p>Robin Pniok, Diebesweg 8b, 58507 Lüdenscheid, Germany.</p>
       <h3>Contact</h3>
-      <address>
-        Diebesweg 8b<br>
-        58507 Lüdenscheid<br>
-        Germany<br>
-        Email: support@filalog.de
-      </address>
+      <p>support@filalog.de. This notice covers FilaLog on the web (filalog.de) and as an Android app, including guest mode, accounts, Premium and public information pages.</p>
 
-      <h2>What data is stored?</h2>
+      <h2>Technical operation and security</h2>
+      <h3>Hosting and access</h3>
+      <p>When you access the website or the app makes network requests, the services involved process information including IP address, time, requested resources, browser or device information and technical response or error data. Firebase Hosting, Authentication, Cloud Firestore and Cloud Functions provide the website, sign-in, synchronisation and backend functions. Purposes are service delivery, troubleshooting, stability and abuse prevention. The legal basis is Article 6(1)(b) GDPR where necessary for the requested service, otherwise Article 6(1)(f) for the legitimate interest in secure and reliable operation.</p>
+      <h3>App Check and security checks</h3>
+      <p>Firebase App Check helps protect backend services from unauthorised access. Depending on the platform and active configuration, reCAPTCHA on the web and Google Play Integrity on Android may be used. This involves technical app and device information, integrity evidence, IP addresses and verification tokens. The purpose is security and abuse prevention (Article 6(1)(f) GDPR). Where terminal equipment is accessed, the exemption under section 25(2) TDDDG applies only if the access is strictly necessary for the service explicitly requested.</p>
+      <h3>External technical resources</h3>
+      <p>The web app loads technical libraries from Google/Firebase services and the Paddle payment SDK. The Paddle SDK may load as soon as the app is opened, not only when a purchase is made. Connection data is transmitted to the respective providers; their software may also access browser storage. Merely opening the page does not constitute consent to optional analytics or other non-essential terminal equipment access. Where such processing requires consent, it may take place only after valid consent (Article 6(1)(a) GDPR and section 25(1) TDDDG).</p>
 
-      <h3>Locally stored data</h3>
-      <p>
-        Filaments, print jobs, settings, and statistics are stored
-        locally on your device.
-      </p>
+      <h2>Local data, guest mode and settings</h2>
+      <h3>Inventory and print jobs</h3>
+      <p>FilaLog stores your entered filament and spool data, such as material, manufacturer, colour, density, weights, prices, storage positions and printing temperatures, as well as print jobs, project names, consumption, calculation and cost data locally in the app or browser. Free-text fields may contain personal data. Enter only the information you need. When using an account, inventory data is also synchronised as described below. Processing serves the requested management and calculation functions (Article 6(1)(b) GDPR).</p>
+      <h3>Guest mode and trial</h3>
+      <p>Guest mode is available without registration; guest inventory is managed locally. Technical network data may still be processed. The start and prior use of the free trial are stored locally to determine access entitlement. Upon registration, the previous trial start may be transferred to the account. Trial information may remain stored beyond the end of the trial to take account of prior use. Purposes are providing the trial and preventing repeated use (Article 6(1)(b) or (f) GDPR).</p>
+      <h3>Device storage and backups</h3>
+      <p>The app uses local storage for inventory, preferences (such as language and theme), sessions, trial information and local synchronisation backups. The selected language may be stored in the browser on information pages. Access to terminal equipment storage that is strictly necessary for explicitly requested functions is based on section 25(2) TDDDG; consent to other access, where required, is governed by section 25(1) TDDDG. Further processing of personal data is based on Article 6(1)(b) GDPR for the requested service or (f) for necessary security purposes. You manage exported backup files yourself. Local data generally remains stored until the intended cleanup, modification or deletion via the app, browser or device.</p>
 
-      <h3>No data sharing</h3>
-      <p>
-        No personal data is shared with third parties unless this is
-        required for the use of the app.
-      </p>
+      <h2>Account and synchronisation</h2>
+      <h3>Registration and sign-in</h3>
+      <p>Firebase Authentication processes the account identifier (UID), email address, sign-in method, verification status, creation and sign-in information and session tokens. For email sign-in, your password is transmitted to Firebase Authentication for authentication. FilaLog does not maintain its own password database. The data is necessary for the account, email verification, secure sign-in, reauthentication and access checks (Article 6(1)(b) GDPR; security processing under (f)).</p>
+      <h3>Optional Google sign-in</h3>
+      <p>If you choose Google to sign in or register, authentication is handled by Google and Firebase. Depending on the permissions granted, the Google account identifier, email address, supplied basic profile information and sign-in tokens are processed. FilaLog does not receive your Google password. The data serves your chosen sign-in method and account association (Article 6(1)(b) GDPR). Google’s own processing is governed by its privacy policy. You can use email sign-in instead.</p>
+      <h3>Cloud synchronisation</h3>
+      <p>With a registered account, filament, spool and print job data is associated with your UID and stored in Cloud Firestore so it is available on supported devices. Existing guest data may be transferred when an account is created. Local account-related backups and pending changes help with temporary connectivity issues and reauthentication. Processing serves contractual performance (Article 6(1)(b) GDPR). Without the necessary account and inventory information, account functions or synchronisation cannot be provided; local guest use remains possible within the available entitlement.</p>
 
-      <h2>Guest Mode &amp; User Account</h2>
+      <h2>Premium, payments and contract management</h2>
+      <h3>Web subscriptions through Paddle</h3>
+      <p>Web purchases are made through Paddle as reseller (Merchant of Record). Paddle processes purchase, payment, billing, contact and transaction data in particular for its own purchase contract. For association and verification, FilaLog receives or processes checkout references, UID-related mappings, purchase and subscription identifiers, plan, amount, currency, status, term information and refund information. A checkout reference is valid for a limited time; expiry is not the same as immediate deletion. Paddle’s checkout details and privacy information apply to Paddle as seller.</p>
+      <h3>Android subscriptions through Google Play</h3>
+      <p>For Android purchases, Google Play processes purchase and payment data under the applicable store terms. To associate purchases with the FilaLog account, processing includes a derived account identifier, purchase tokens for server-side verification, purchase and subscription information, plan and term. Server records also use hashes of purchase tokens. Status notifications from Google enable verification of renewals, cancellations and changes to access entitlement. The specific seller is identified in the purchase process. Hashes and purchase identifiers are not automatically anonymous.</p>
+      <h3>Activation and purchase records</h3>
+      <p>FilaLog uses this data to activate, restore and verify Premium, handle purchase-related enquiries and detect incorrect associations or abuse. Legal bases are Article 6(1)(b) GDPR for contractual performance, (f) for secure and traceable purchase association, and (c) where statutory retention obligations apply. Purchase records used for statistics may also contain amounts, statuses, refunds and provider identifiers. You enter payment details with the respective provider, not in a separate FilaLog payment form. New purchases are offered through Paddle or Google Play; PayPal is not a current purchase route.</p>
 
-      <h3>Guest Mode</h3>
-      <p>
-        The app can be used in guest mode without registration.
-        The data remains stored exclusively on the device.
-      </p>
+      <h2>Operational data and usage statistics</h2>
+      <h3>Existing operational and statistical data</h3>
+      <p>Existing account, inventory and purchase data may be evaluated into aggregate figures for operation, troubleshooting and product development (Article 6(1)(f) GDPR where necessary and where your interests do not override those interests). Earlier app versions also recorded guest identifiers, app starts and usage states. Older server-side records may remain; a technical identifier alone does not make them anonymous. The new app version no longer uses the former guest tracking calls to store new statistical data. This does not automatically delete historical records.</p>
+      <h3>Prepared but not yet enabled monitoring</h3>
+      <p>The new Monitoring V2 is prepared but disabled in this version. If enabled later, it is intended to aggregate events such as app starts, page views and feature actions into daily counts using an event identifier, platform and, where applicable, page name. It is not intended for individual usage profiles or persistent guest identifiers. For signed-in requests, the UID may be used on the server for access and deletion checks. The planned daily counts contain no UID; a hash with a 48-hour expiry is intended to identify duplicate events. This does not guarantee actual deletion after exactly 48 hours. Before activation, actual processing and legal bases will be specified and required consent obtained. Technical operational logs are separate.</p>
 
-      <h3>User Account</h3>
-      <p>
-        When using a user account, data may be synchronized with
-        supported devices in the future.
-      </p>
+      <h2>Support, cancellation and withdrawal</h2>
+      <h3>Contact by email or letter</h3>
+      <p>When you contact FilaLog, we process your email address or contact details, message, voluntarily supplied information and, where applicable, case or purchase identifiers. The existing mailbox support@filalog.de is operated through STRATO. Purposes are handling your request and, where applicable, contract management, safeguarding statutory rights and documenting communication. Legal bases are Article 6(1)(b) GDPR for contractual enquiries, (c) for legal obligations and (f) for other legitimate support and documentation interests. Please do not send passwords or full payment details. When using sellers’ cancellation or withdrawal routes, their privacy information applies.</p>
+      <h3>Prepared direct withdrawal form</h3>
+      <p>The additional electronic FilaLog withdrawal form has not yet been released. If released later, the intended data includes name, contract or part of contract, confirmation email, language, case reference, declaration and server-side receipt time for handling and evidence. The declaration and separate delivery states are intended to be stored in Firestore, with a confirmation and internal notification sent through the existing STRATO mailbox. A declaration fingerprint, pseudonymous recipient key and recipient/global counters are intended to prevent duplicate submissions and abuse, without storing the raw IP in those counters. Infrastructure logs may independently contain IP addresses. Before activation, the specific legal bases, recipients and retention will be determined; intended bases are statutory obligations, contractual handling and necessary abuse prevention and evidence interests (Article 6(1)(c), (b) or (f) GDPR). Until then, consumers use the available seller routes or, for direct FilaLog contracts, email or letter.</p>
 
-      <h2>Your Rights</h2>
+      <h2>Recipients and international data processing</h2>
+      <h3>Service providers and other recipients</h3>
+      <p>Firebase/Google Cloud services (Google) are used for technical provision, and STRATO GmbH for the email mailbox. Where they process data on our behalf, the relevant processor requirements under Article 28 GDPR apply. Google may also be a controller for its own service data and Google sign-in. Paddle and Google Play process purchase and payment data for their own processing and contractual obligations in particular. The specific provider and seller entity is identified in the respective contractual information. Additional recipients may be involved in particular for statutory disclosure obligations or where necessary to establish or defend legal claims.</p>
+      <h3>Storage locations and transfers</h3>
+      <p>The FilaLog Firestore database is located in European multi-region eur3; backend Functions are configured for europe-west1. This does not mean that all data is processed exclusively in the EU. According to Firebase, Authentication is operated in the United States. Other infrastructure, hosting, support and payment services may also process data outside the EEA. Transfers subject to Chapter V GDPR are governed by the applicable adequacy decisions (such as the EU-US Data Privacy Framework for appropriately certified recipients) or suitable safeguards such as EU standard contractual clauses. You may request details of the applicable safeguards and, where appropriate, a copy via support@filalog.de.</p>
+      <h3>Providers’ privacy information</h3>
+      <p>Further information: Firebase – https://firebase.google.com/support/privacy; Google (including Google sign-in and Google Play) – https://policies.google.com/privacy?hl=en; Paddle – https://www.paddle.com/legal/privacy; STRATO – https://www.strato.de/datenschutz/. These providers describe their own processing, rights and, where applicable, international transfers.</p>
 
-      <h3>Data Protection Rights</h3>
-      <p>
-        You have the right to access, correct, delete, and restrict
-        the processing of your personal data within the scope of
-        applicable data protection laws.
-      </p>
+      <h2>Retention and account deletion</h2>
+      <h3>Retention periods</h3>
+      <p>Account and inventory data is generally needed for the duration of account use. Other data depends on its purpose: as long as trial or purchase entitlement needs to be established, an enquiry or contractual matter handled, a security incident investigated or a legal obligation met. Where evidence or legal defence is necessary, data may be retained until the evidential purpose ends or applicable statutory retention or limitation periods expire. Provider backups and infrastructure logs are deleted under the applicable service retention and deletion rules. Firebase describes Authentication IP logs lasting a few weeks and Hosting IP data lasting a few months; these are not general retention periods for all FilaLog data.</p>
+      <h3>Deleting your FilaLog account</h3>
+      <p>You can delete your account using the designated deletion function after reauthentication. The procedure is designed to remove the Firebase sign-in account, associated cloud inventory, print jobs, purchase/subscription mappings and clearly account-related monitoring data. If disrupted, deletion may be resumed through a recovery process. Local account-related cloud backups are cleaned up after confirmed deletion; separately exported backups, other accounts’ backups or independent guest data and preferences may remain. Deleting your account does not automatically terminate the subscription with the seller. You may also contact support@filalog.de independently of this process.</p>
+      <h3>Data that may remain after account deletion</h3>
+      <p>Technical deletion records with account identifier, status and timestamps protect against unintended recreation and enable secure confirmation or recovery. Purchase statistics may remain without a direct UID association but may still contain identifiable transaction references. Older guest statistics that cannot reliably be associated with the account and aggregate counters are not automatically removed by account deletion. Necessary purchase, support and contractual evidence, particularly for legal obligations or legal claims, remains stored for its specific purpose (Article 6(1)(c) or (f) GDPR). Such data does not become anonymous merely by removing the UID or through hashing. Records held by the respective seller, its backups and other independent processing are not automatically deleted. You can submit additional deletion requests through support.</p>
 
-      <h2>Questions About Data Protection</h2>
+      <h2>Your rights and supervisory authority</h2>
+      <h3>Access, rectification, erasure and other rights</h3>
+      <p>Subject to the GDPR, you have rights of access (Article 15), rectification (Article 16), erasure (Article 17), restriction (Article 18) and data portability (Article 20). Where processing relies on consent, you may withdraw it at any time with effect for the future; prior lawful processing remains unaffected. To exercise your rights, contact support@filalog.de. Proportionate identity verification may be required to protect your data.</p>
+      <h3>Right to object (Article 21 GDPR)</h3>
+      <p>You may object at any time to processing based on Article 6(1)(f) GDPR on grounds relating to your particular situation. Such processing will then stop unless compelling legitimate grounds override your interests or the processing serves the establishment, exercise or defence of legal claims. You may object to processing for direct marketing at any time without giving a reason.</p>
+      <h3>Provision of data and automated access checks</h3>
+      <p>Required account, trial and purchase data is used automatically to check the agreed entitlement and grant or restrict access. Without this information, the requested account or Premium functions cannot be provided. The check is based on entitlement status and purchase evidence, not on an individual advertising or behavioural profile. If you believe an access decision is incorrect or would like a person to review it, contact support@filalog.de. Voluntary information and non-essential consent are not prerequisites for using necessary functions.</p>
+      <h3>Right to lodge a complaint</h3>
+      <p>Under Article 77 GDPR you have the right to lodge a complaint with a data protection supervisory authority, in particular in the place of your habitual residence, place of work or alleged infringement. For FilaLog’s location, the State Commissioner for Data Protection and Freedom of Information of North Rhine-Westphalia (LDI NRW), https://www.ldi.nrw.de/, is a relevant authority.</p>
 
-      <h3>Contact</h3>
-      <p>
-        If you have questions about data protection, you can contact
-        us using the contact details provided in the legal notice.
-      </p>
-
-      <nav aria-label="Legal information">
+      <nav aria-label="Legal information and providers">
         <a href="/">FilaLog</a>
-        <a href="/premium">Premium &amp; Subscription</a>
-        <a href="/terms">Terms of Service</a>
-        <a href="/refund">Refund Policy</a>
-        <a href="/withdrawal">Right of Withdrawal</a>
+        <a href="/terms/?lang=en">Terms of service</a>
+        <a href="/premium/?lang=en">Premium &amp; Subscription</a>
+        <a href="/cancellation/?lang=en">Cancel subscription</a>
+        <a href="/withdrawal/?lang=en">Right of withdrawal</a>
+        <a href="/delete-account/">Delete account</a>
+        <a href="mailto:support@filalog.de">support@filalog.de</a>
+        <a href="https://firebase.google.com/support/privacy">Firebase</a>
+        <a href="https://policies.google.com/privacy?hl=en">Google</a>
+        <a href="https://www.paddle.com/legal/privacy">Paddle</a>
+        <a href="https://www.strato.de/datenschutz/">STRATO</a>
+        <a href="https://www.ldi.nrw.de/">LDI NRW</a>
       </nav>
     </section>
   </main>
-
   <script>
-    function showLanguage(language) {
-      const german = document.getElementById('content-de');
-      const english = document.getElementById('content-en');
-
-      if (language === 'en') {
-        german.style.display = 'none';
-        english.style.display = 'block';
-        document.documentElement.lang = 'en';
-        localStorage.setItem('filalog-language', 'en');
-      } else {
-        german.style.display = 'block';
-        english.style.display = 'none';
-        document.documentElement.lang = 'de';
-        localStorage.setItem('filalog-language', 'de');
+    function showLanguage(language, remember = true) {
+      const current = language === 'en' ? 'en' : 'de';
+      document.getElementById('content-de').hidden = current !== 'de';
+      document.getElementById('content-en').hidden = current !== 'en';
+      document.documentElement.lang = current;
+      document.getElementById('language-de').setAttribute('aria-pressed', String(current === 'de'));
+      document.getElementById('language-en').setAttribute('aria-pressed', String(current === 'en'));
+      if (remember) {
+        try {
+          localStorage.setItem('filalog-language', current);
+        } catch (_) {
+          // The page remains readable even when browser storage is blocked.
+        }
       }
     }
 
-    const savedLanguage = localStorage.getItem('filalog-language');
+    const requestedLanguage = new URLSearchParams(location.search).get('lang');
+    let savedLanguage;
+    try {
+      savedLanguage = localStorage.getItem('filalog-language');
+    } catch (_) {
+      // Use browser language when storage is not available.
+    }
     const browserLanguage =
-      navigator.language &&
-      navigator.language.toLowerCase().startsWith('de')
+      navigator.language && navigator.language.toLowerCase().startsWith('de')
         ? 'de'
         : 'en';
-
-    showLanguage(savedLanguage || browserLanguage);
+    const isLanguage = (value) => value === 'de' || value === 'en';
+    showLanguage(
+      isLanguage(requestedLanguage) ? requestedLanguage
+        : isLanguage(savedLanguage) ? savedLanguage : browserLanguage,
+      false
+    );
   </script>
 </body>
 </html>

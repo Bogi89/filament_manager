@@ -60,7 +60,7 @@ test("app initialization, function names, and app-check settings agree", () => {
   const index = read("functions/index.js");
   const initialization = read("lib/services/firebase_initialization_service.dart");
   assert.match(main, /await FirebaseInitializationService\.initialize\(\);/);
-  assert.match(main, /await FirebaseInitializationService\.initialize\(\);\s*await Hive\.initFlutter\(/);
+  assert.match(main, /await FirebaseInitializationService\.initialize\(\);\s*await GuestAnalyticsService\.clearLegacyAnalyticsData\(\);\s*await Hive\.initFlutter\(/);
   assert.doesNotMatch(main, /Firebase\.initializeApp\(/);
   assert.match(initialization,
       /AppEnvironment\.validate\(\);\s*if \(AppEnvironment\.isProduction\)/);
@@ -95,20 +95,20 @@ test("monitoring stays disabled on both sides until rollout", () => {
 
 test("legacy monitoring cannot restart when aggregate V2 is enabled", () => {
   const index = read("functions/index.js");
-  assert.match(index, /const isLegacyMonitoringEnabled = \(\) => false;/);
-  assert.doesNotMatch(index, /if \(!isMonitoringEnabled\(\)\)/);
+  assert.doesNotMatch(index, /isLegacyMonitoringEnabled/);
   const legacyFunctions = [
     "trackGuestStart", "ensureGuestRegistered", "trackGuestActivity",
     "trackGuestFilamentStatus", "trackRegisteredUserActivity",
   ];
   for (const name of legacyFunctions) {
-    const start = index.indexOf(`exports.${name} = onCall(`);
-    assert.ok(start >= 0, `Missing legacy callable ${name}`);
-    const nextExport = index.indexOf("exports.", start + 8);
-    const body = index.slice(start, nextExport < 0 ? undefined : nextExport);
-    assert.match(body, /if \(!isLegacyMonitoringEnabled\(\)\)/,
-        `Legacy callable ${name} must remain disabled`);
+    const expected = `exports.${name} = onCall(\n` +
+        '    {region: "europe-west1"},\n' +
+        '    async () => ({recorded: false, disabled: true}),\n' +
+        ');';
+    assert.ok(index.includes(expected),
+        `Legacy callable ${name} must be an unconditional no-op`);
   }
+  assert.doesNotMatch(index, /\.collection\("guestAnalytics"\)/);
 });
 
 // Static wiring checks; runtime isolation requires separate emulator tests.

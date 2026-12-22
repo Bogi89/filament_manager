@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/common/app_version_label.dart';
 
 class LegalPageTemplate extends StatelessWidget {
   final String title;
@@ -146,9 +147,9 @@ class LegalPageTemplate extends StatelessWidget {
                                   style: theme.textTheme.titleMedium,
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  'Version 1.0.0',
+                                AppVersionLabel(
                                   style: theme.textTheme.bodyMedium,
+                                  textAlign: TextAlign.center,
                                 ),
                                 const SizedBox(height: 4),
                                 Text(

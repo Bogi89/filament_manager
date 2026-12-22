@@ -1,11 +1,20 @@
+import 'common/monitoring_format.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations_de.dart';
+import '../models/monitoring_overview.dart';
+import 'common/monitoring_metric_card.dart';
+import 'common/monitoring_section_card.dart';
+import 'sections/monitoring_users_section.dart';
+import 'sections/monitoring_usage_section.dart';
+import 'sections/monitoring_platforms_section.dart';
+import 'sections/monitoring_functions_section.dart';
+import 'sections/monitoring_inventory_section.dart';
+import 'sections/monitoring_premium_section.dart';
+import 'sections/monitoring_financial_section.dart';
 
-/// Read-only overview of aggregate events and verified operational totals.
-/// Missing values are displayed as unavailable, never silently as zero.
 class AdminMonitoringV2Section extends StatefulWidget {
   const AdminMonitoringV2Section({super.key, this.data, this.error});
-
-  final Map<String, dynamic>? data;
+  final MonitoringOverview? data;
   final String? error;
 
   @override
@@ -14,354 +23,336 @@ class AdminMonitoringV2Section extends StatefulWidget {
 }
 
 class _AdminMonitoringV2SectionState extends State<AdminMonitoringV2Section> {
-  bool _showAllFunctions = false;
+  final Set<String> _expanded = <String>{};
 
   static const Map<String, String> _screens = <String, String>{
-    'dashboard': 'Dashboard',
-    'filaments': 'Filamente',
-    'calculator': 'Druckkostenrechner',
-    'history': 'Druckhistorie',
-    'statistics': 'Statistik',
-    'settings': 'Einstellungen',
+    'dashboard': 'monitoringV2DashboardScreen',
+    'filaments': 'monitoringV2FilamentsScreen',
+    'calculator': 'monitoringV2CalculatorScreen',
+    'history': 'monitoringV2HistoryScreen',
+    'statistics': 'monitoringV2StatisticsScreen',
+    'settings': 'monitoringV2SettingsScreen',
   };
 
   static const Map<String, String> _events = <String, String>{
-    'app_started': 'App gestartet',
-    'app_resumed': 'App fortgesetzt',
-    'guest_started': 'Gastmodus gestartet',
-    'screen_viewed': 'Bereich geöffnet',
-    'registration_opened': 'Registrierung geöffnet',
-    'registration_attempted': 'Registrierung versucht',
-    'registration_completed': 'Registrierung abgeschlossen',
-    'email_verified': 'E-Mail bestätigt',
-    'login_opened': 'Anmeldung geöffnet',
-    'login_completed': 'Anmeldung abgeschlossen',
-    'filament_added': 'Filament hinzugefügt',
-    'filament_updated': 'Filament bearbeitet',
-    'filament_deleted': 'Filament gelöscht',
-    'spool_added': 'Spule hinzugefügt',
-    'spool_deleted': 'Spule gelöscht',
-    'calculation_completed': 'Berechnung durchgeführt',
-    'print_job_save_attempted': 'Druckauftrag speichern versucht',
-    'print_job_saved': 'Druckauftrag gespeichert',
-    'print_job_save_failed': 'Druckauftrag speichern fehlgeschlagen',
-    'print_job_updated': 'Druckauftrag bearbeitet',
-    'print_job_deleted': 'Druckauftrag gelöscht',
-    'trial_started': 'Testphase gestartet',
-    'trial_expired': 'Testphase abgelaufen',
-    'premium_page_opened': 'Premium-Seite geöffnet',
-    'premium_purchase_started': 'Premium-Kauf gestartet',
-    'premium_purchase_completed': 'Premium-Kauf abgeschlossen',
+    'app_started': 'monitoringV2AppStartedEvent',
+    'app_resumed': 'monitoringV2AppResumedEvent',
+    'guest_started': 'monitoringV2GuestStartedEvent',
+    'screen_viewed': 'monitoringV2ScreenViewedEvent',
+    'registration_opened': 'monitoringV2RegistrationOpenedEvent',
+    'registration_attempted': 'monitoringV2RegistrationAttemptedEvent',
+    'registration_completed': 'monitoringV2RegistrationCompletedEvent',
+    'email_verified': 'monitoringV2EmailVerifiedEvent',
+    'login_opened': 'monitoringV2LoginOpenedEvent',
+    'login_completed': 'monitoringV2LoginCompletedEvent',
+    'filament_added': 'monitoringV2FilamentAddedEvent',
+    'filament_updated': 'monitoringV2FilamentUpdatedEvent',
+    'filament_deleted': 'monitoringV2FilamentDeletedEvent',
+    'spool_added': 'monitoringV2SpoolAddedEvent',
+    'spool_deleted': 'monitoringV2SpoolDeletedEvent',
+    'calculation_completed': 'monitoringV2CalculationCompletedEvent',
+    'print_job_save_attempted': 'monitoringV2PrintJobSaveAttemptedEvent',
+    'print_job_saved': 'monitoringV2PrintJobSavedEvent',
+    'print_job_save_failed': 'monitoringV2PrintJobSaveFailedEvent',
+    'print_job_updated': 'monitoringV2PrintJobUpdatedEvent',
+    'print_job_deleted': 'monitoringV2PrintJobDeletedEvent',
+    'trial_started': 'monitoringV2TrialStartedEvent',
+    'trial_expired': 'monitoringV2TrialExpiredEvent',
+    'premium_page_opened': 'monitoringV2PremiumPageOpenedEvent',
+    'premium_purchase_started': 'monitoringV2PremiumPurchaseStartedEvent',
+    'premium_purchase_completed': 'monitoringV2PremiumPurchaseCompletedEvent',
   };
-
-  Map<String, dynamic> _map(dynamic value) {
-    if (value is! Map) return <String, dynamic>{};
-    return value.map<String, dynamic>(
-      (dynamic key, dynamic item) => MapEntry<String, dynamic>(
-        key.toString(), item,
-      ),
-    );
-  }
-
-  String _number(dynamic value) {
-    if (value is num && value.isFinite && value >= 0) {
-      return value.toInt().toString();
-    }
-    return '–';
-  }
-
-  String _euros(dynamic value) {
-    if (value is! num || !value.isFinite || value < 0) return '–';
-    return '${(value / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
-  }
-
-  Widget _heading(BuildContext context, String label) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 10),
-      child: Text(label, style: Theme.of(context).textTheme.titleMedium),
-    );
-  }
-
-  Widget _metrics(BuildContext context, List<(String, String)> values) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final int columns = constraints.maxWidth >= 850
-            ? 4
-            : constraints.maxWidth >= 540
-                ? 3
-                : constraints.maxWidth >= 340
-                    ? 2
-                    : 1;
-        const double spacing = 10;
-        final double width =
-            (constraints.maxWidth - (columns - 1) * spacing) / columns;
-        final scheme = Theme.of(context).colorScheme;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: <Widget>[
-            for (final (label, value) in values)
-              SizedBox(
-                width: width,
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: scheme.outlineVariant),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(label, style: Theme.of(context).textTheme.bodyMedium),
-                      const SizedBox(height: 8),
-                      Text(
-                        value,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _comparison(
-    BuildContext context,
-    Map<String, dynamic> total,
-    Map<String, dynamic> web,
-    Map<String, dynamic> android,
-    Map<String, String> labels, {
-    bool functions = false,
-  }) {
-    // Only known, translated event names are shown. Never expose raw keys.
-    final keys = labels.keys.where((String key) {
-      if (!functions || _showAllFunctions) return true;
-      return total[key] is num && (total[key] as num) > 0;
-    }).toList();
-
-    if (keys.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Text(functions
-            ? 'Noch keine Funktionsnutzung erfasst.'
-            : 'Noch keine Aufrufe erfasst.'),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            if (constraints.maxWidth < 600) {
-              final scheme = Theme.of(context).colorScheme;
-              return Column(
-                children: <Widget>[
-                  for (final key in keys)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: scheme.outlineVariant),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(labels[key]!,
-                                style: Theme.of(context).textTheme.titleSmall),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: <Widget>[
-                                _compactValue(context, 'Gesamt', total[key]),
-                                _compactValue(context, 'Web', web[key]),
-                                _compactValue(context, 'Android', android[key]),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            }
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columnSpacing: 22,
-                columns: const <DataColumn>[
-                  DataColumn(label: Text('Bereich / Funktion')),
-                  DataColumn(label: Text('Gesamt'), numeric: true),
-                  DataColumn(label: Text('Web'), numeric: true),
-                  DataColumn(label: Text('Android'), numeric: true),
-                ],
-                rows: <DataRow>[
-                  for (final key in keys)
-                    DataRow(cells: <DataCell>[
-                      DataCell(Text(labels[key]!)),
-                      DataCell(Text(_number(total[key]))),
-                      DataCell(Text(_number(web[key]))),
-                      DataCell(Text(_number(android[key]))),
-                    ]),
-                ],
-              ),
-            );
-          },
-        ),
-        if (functions)
-          TextButton.icon(
-            onPressed: () => setState(() {
-              _showAllFunctions = !_showAllFunctions;
-            }),
-            icon: Icon(_showAllFunctions ? Icons.expand_less : Icons.expand_more),
-            label: Text(_showAllFunctions
-                ? 'Nur verwendete Funktionen anzeigen'
-                : 'Alle Funktionen anzeigen'),
-          ),
-      ],
-    );
-  }
-
-  Widget _compactValue(BuildContext context, String label, dynamic value) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 3),
-          Text(_number(value), style: Theme.of(context).textTheme.titleMedium),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizationsDe();
     final overview = widget.data;
-    final accounts = _map(overview?['accounts']);
-    final guests = _map(overview?['guests']);
-    final usage = _map(overview?['usage']);
-    final events = _map(usage['events']);
-    final platforms = _map(overview?['platforms']);
-    final webUsage = _map(_map(platforms['web'])['usage']);
-    final androidUsage = _map(_map(platforms['android'])['usage']);
-    final operational = _map(overview?['operational']);
-    final registered = _map(operational['registered']);
-    final premium = _map(operational['premium']);
-    final purchases = _map(operational['purchases']);
-    final paddlePurchases = _map(purchases['paddleLive']);
-    final googlePurchases = _map(purchases['googlePlay']);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text('FilaLog – Nutzungsstatistik',
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            if (widget.error != null)
-              Text(widget.error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error))
-            else if (overview == null)
-              const Text('Keine Statistikdaten verfügbar.')
-            else if (overview['enabled'] != true)
-              const Text('Die Nutzungsstatistik ist noch deaktiviert.')
-            else ...<Widget>[
-              Text(
-                'Konten: Firebase Authentication. Bestände und Premium: '
-                'Firestore. Nutzungsereignisse: seit Freigabe des Monitorings. '
-                'Tagesgrenzen: UTC.',
-                style: Theme.of(context).textTheme.bodySmall,
+    if (widget.error != null) {
+      return Text(
+        widget.error!,
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      );
+    }
+    if (overview == null) {
+      return Text(l10n.monitoringV2Label9);
+    }
+    if (!overview.enabled) {
+      return Text(l10n.monitoringV2Label10);
+    }
+    // Internal monitoring uses German independently of the app language.
+    const unavailable = '–';
+    final translated = <String, String>{
+      'monitoringV2DashboardScreen': l10n.monitoringV2DashboardScreen,
+      'monitoringV2FilamentsScreen': l10n.monitoringV2FilamentsScreen,
+      'monitoringV2CalculatorScreen': l10n.monitoringV2CalculatorScreen,
+      'monitoringV2HistoryScreen': l10n.monitoringV2HistoryScreen,
+      'monitoringV2StatisticsScreen': l10n.monitoringV2StatisticsScreen,
+      'monitoringV2SettingsScreen': l10n.monitoringV2SettingsScreen,
+      'monitoringV2AppStartedEvent': l10n.monitoringV2AppStartedEvent,
+      'monitoringV2AppResumedEvent': l10n.monitoringV2AppResumedEvent,
+      'monitoringV2GuestStartedEvent': l10n.monitoringV2GuestStartedEvent,
+      'monitoringV2ScreenViewedEvent': l10n.monitoringV2ScreenViewedEvent,
+      'monitoringV2RegistrationOpenedEvent':
+          l10n.monitoringV2RegistrationOpenedEvent,
+      'monitoringV2RegistrationAttemptedEvent':
+          l10n.monitoringV2RegistrationAttemptedEvent,
+      'monitoringV2RegistrationCompletedEvent':
+          l10n.monitoringV2RegistrationCompletedEvent,
+      'monitoringV2EmailVerifiedEvent': l10n.monitoringV2EmailVerifiedEvent,
+      'monitoringV2LoginOpenedEvent': l10n.monitoringV2LoginOpenedEvent,
+      'monitoringV2LoginCompletedEvent': l10n.monitoringV2LoginCompletedEvent,
+      'monitoringV2FilamentAddedEvent': l10n.monitoringV2FilamentAddedEvent,
+      'monitoringV2FilamentUpdatedEvent': l10n.monitoringV2FilamentUpdatedEvent,
+      'monitoringV2FilamentDeletedEvent': l10n.monitoringV2FilamentDeletedEvent,
+      'monitoringV2SpoolAddedEvent': l10n.monitoringV2SpoolAddedEvent,
+      'monitoringV2SpoolDeletedEvent': l10n.monitoringV2SpoolDeletedEvent,
+      'monitoringV2CalculationCompletedEvent':
+          l10n.monitoringV2CalculationCompletedEvent,
+      'monitoringV2PrintJobSaveAttemptedEvent':
+          l10n.monitoringV2PrintJobSaveAttemptedEvent,
+      'monitoringV2PrintJobSavedEvent': l10n.monitoringV2PrintJobSavedEvent,
+      'monitoringV2PrintJobSaveFailedEvent':
+          l10n.monitoringV2PrintJobSaveFailedEvent,
+      'monitoringV2PrintJobUpdatedEvent': l10n.monitoringV2PrintJobUpdatedEvent,
+      'monitoringV2PrintJobDeletedEvent': l10n.monitoringV2PrintJobDeletedEvent,
+      'monitoringV2TrialStartedEvent': l10n.monitoringV2TrialStartedEvent,
+      'monitoringV2TrialExpiredEvent': l10n.monitoringV2TrialExpiredEvent,
+      'monitoringV2PremiumPageOpenedEvent':
+          l10n.monitoringV2PremiumPageOpenedEvent,
+      'monitoringV2PremiumPurchaseStartedEvent':
+          l10n.monitoringV2PremiumPurchaseStartedEvent,
+      'monitoringV2PremiumPurchaseCompletedEvent':
+          l10n.monitoringV2PremiumPurchaseCompletedEvent,
+    };
+    final eventLabels = {
+      for (final e in _events.entries) e.key: translated[e.value]!,
+    };
+    final screenLabels = {
+      for (final e in _screens.entries) e.key: translated[e.value]!,
+    };
+    final sections = <Widget>[
+      MonitoringUsersSection(
+        overview: overview,
+        title: l10n.monitoringV2Label17,
+        accountsLabel: l10n.monitoringV2Label18,
+        registrationsLabel: l10n.monitoringV2Label19,
+        guestTodayLabel: l10n.monitoringV2Label14,
+        guestTotalLabel: l10n.monitoringV2Label15,
+        guestDescription: l10n.monitoringV2Note1,
+        additionalMetrics: [
+          MonitoringMetricCard(
+            label: l10n.monitoringV2Label20,
+            value: MonitoringFormat.count(overview.accounts?.newLast7Days),
+            unavailableLabel: unavailable,
+          ),
+          MonitoringMetricCard(
+            label: l10n.monitoringV2Label21,
+            value: MonitoringFormat.count(
+              overview.operational?.registered?.withFilaments,
+            ),
+            unavailableLabel: unavailable,
+          ),
+        ],
+        unavailableLabel: unavailable,
+      ),
+      MonitoringUsageSection(
+        overview: overview,
+        title: 'Nutzungsentwicklung',
+        additionalMetrics: [
+          MonitoringMetricCard(
+            label: l10n.monitoringV2Label13,
+            value: MonitoringFormat.count(
+              overview.usage?.events?['app_started'],
+            ),
+            unavailableLabel: unavailable,
+          ),
+          MonitoringMetricCard(
+            label: l10n.monitoringV2ResumesTotal,
+            value: MonitoringFormat.count(
+              overview.usage?.events?['app_resumed'],
+            ),
+            unavailableLabel: unavailable,
+          ),
+          MonitoringMetricCard(
+            label: l10n.monitoringV2Label16,
+            value: MonitoringFormat.count(overview.usage?.totalEvents),
+            unavailableLabel: unavailable,
+          ),
+        ],
+        periodLabels: const ['Heute', 'Gestern', '7 Tage', '30 Tage'],
+        startsLabel: 'App-Starts',
+        resumesLabel: 'App-Wiederaufnahmen',
+        observedDaysLabel: 'Erfasste Tage',
+        unavailableLabel: unavailable,
+        description: l10n.monitoringV2Note1,
+      ),
+      MonitoringPlatformsSection(
+        overview: overview,
+        title: l10n.monitoringV2Label33,
+        description: l10n.monitoringV2Note4,
+        platformLabels: const {
+          'web': 'Web',
+          'android': 'Android',
+          'ios': 'iOS',
+          'windows': 'Windows',
+          'macos': 'macOS',
+          'linux': 'Linux',
+          'fuchsia': 'Fuchsia',
+        },
+        unclassifiedLabel: 'Nicht zugeordnet',
+        unavailableLabel: unavailable,
+      ),
+      MonitoringFunctionsSection(
+        overview: overview,
+        title: l10n.monitoringV2Label37,
+        description: l10n.monitoringV2Note4,
+        groupLabels: const {
+          'screens': 'Seitenaufrufe',
+          'lifecycle': 'App-Nutzung',
+          'accounts': 'Kontofunktionen',
+          'filaments': 'Filamentverwaltung',
+          'spools': 'Spulenaktionen',
+          'calculator': 'Druckkostenrechner',
+          'jobs': 'Druckjobs',
+          'premium': 'Premium und Testphasen',
+        },
+        eventLabels: {
+          ...eventLabels,
+          'spool_added': 'Spulen-Hinzufügeaktionen',
+          'spool_deleted': 'Spulen-Entfernungsaktionen',
+        },
+        screenLabels: screenLabels,
+        unavailableLabel: unavailable,
+        platformBreakdown: true,
+      ),
+      MonitoringInventorySection(
+        overview: overview,
+        title: 'Bestandsstatistik',
+        filamentsLabel: 'Filamente',
+        spoolsLabel: 'Spulen',
+        jobsLabel: 'Druckjobs',
+        scopeDescription:
+            'Cloud-Bestände einschließlich leerer Spulen; ohne lokale Gastbestände.',
+        unavailableLabel: unavailable,
+        incompleteLabel: 'Bestandskennzahlen fehlen.',
+      ),
+      MonitoringPremiumSection(
+        overview: overview,
+        title: 'Premium und Abonnements',
+        labels: const {
+          'activeTotal': 'Aktive Premium-Konten',
+          'paddleLiveActive': 'Aktive Paddle-Live-Abos',
+          'paddleYearlyActive': 'Paddle Jahrestarif',
+          'googlePlayActive': 'Aktive Google-Play-Berechtigungen',
+          'googlePlayNonTestActive': 'Regulär klassifiziert',
+          'googlePlayTestActive': 'Testberechtigungen',
+          'googlePlayUnclassifiedActive': 'Nicht klassifiziert',
+          'googlePlayMonthlyActive': 'Monatstarif',
+          'googlePlayYearlyActive': 'Jahrestarif',
+          'manualActive': 'Manuell vergeben',
+          'legacyPayPalActive': 'PayPal-Altbestand',
+          'legacyUnverifiedActive': 'Nicht verifizierter Altbestand',
+          'recordedTrialActive': 'Aktive Testphasen',
+          'recordedTrialExpired': 'Abgelaufene Testphasen',
+          'trialUnclassified': 'Nicht klassifizierte Testphasen',
+        },
+        groupLabels: const {
+          'total': 'Gesamt',
+          'paddle': 'Paddle',
+          'google': 'Google Play',
+          'other': 'Weitere Berechtigungen',
+          'trial': 'Testphasen',
+        },
+        scopeDescription:
+            'Berechtigungen sind kein Nachweis von Zahlungseingängen. Kategorien können sich überschneiden.',
+        unavailableLabel: unavailable,
+      ),
+      MonitoringFinancialSection(
+        overview: overview,
+        title: 'Einnahmen und Erstattungen',
+        labels: const {
+          'total': 'Gesamt',
+          'today': 'Heute',
+          'yesterday': 'Gestern',
+          'last7Days': '7 Tage',
+          'last30Days': '30 Tage',
+          'currentMonth': 'Dieser Monat',
+          'undated': 'Ohne Datum',
+          'combinedGrossAmountCents': 'Klassifizierte Kaufbeträge',
+          'paddleLive': 'Paddle Live',
+          'googlePlayNonTest': 'Google Play regulär klassifiziert',
+          'googlePlayUnclassified': 'Google Play nicht klassifiziert',
+          'count': 'Käufe',
+          'grossAmountCents': 'Erfasster Betrag',
+          'monthly': 'Monatstarif',
+          'yearly': 'Jahrestarif',
+          'unclassifiedPlan': 'Tarif unbekannt',
+          'recordedRefundAmountCents': 'Erfasste Erstattungen',
+          'refundedPurchaseCount': 'Erstattete Käufe',
+          'recordedRefundAdjustmentCount': 'Erstattungsanpassungen',
+          'refundAdjustmentCountUnknownPurchases':
+              'Käufe mit unbekannter Anpassungsanzahl',
+          'amountAfterRecordedRefundsCents': 'Nach erfassten Erstattungen',
+          'purchaseDateBasis':
+              'Zeiträume beziehen sich auf das Kaufdatum (UTC).',
+          'googlePlayTariffValues':
+              'Google Play: Tarifwerte, keine bestätigten Zahlungseingänge.',
+          'refundDatesUnavailable': 'Erstattungsdatum nicht verfügbar.',
+          'googlePlayRefundsUnavailable':
+              'Google-Play-Erstattungsbeträge nicht verfügbar.',
+          'notPayouts': 'Keine tatsächlichen Auszahlungen.',
+        },
+        scopeDescription:
+            'Testkäufe ausgeschlossen; nicht klassifizierte Käufe separat.',
+        unavailableLabel: unavailable,
+      ),
+    ];
+    final titles = <String>{
+      l10n.monitoringV2Label17,
+      'Nutzungsentwicklung',
+      l10n.monitoringV2Label33,
+      l10n.monitoringV2Label37,
+      'Bestandsstatistik',
+      'Premium und Abonnements',
+      'Einnahmen und Erstattungen',
+    };
+    return MonitoringExpansionScope(
+      expanded: Set<String>.unmodifiable(_expanded),
+      onToggle: (title) => setState(() {
+        if (!_expanded.remove(title)) {
+          _expanded.add(title);
+        }
+      }),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.monitoringV2Label8,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          Text(l10n.monitoringV2Note0),
+          if (overview.calculatedAt != null)
+            Text(MonitoringFormat.timestamp(overview.calculatedAt!)),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton(
+                onPressed: () => setState(() => _expanded.addAll(titles)),
+                child: const Text('Alle öffnen'),
               ),
-              _heading(context, 'App-Nutzung und Gäste'),
-              _metrics(context, <(String, String)>[
-                ('App-Starts heute', _number(usage['appStartsToday'])),
-                ('App-Starts gesamt', _number(events['app_started'])),
-                ('Gaststarts heute', _number(guests['startsToday'])),
-                ('Gaststarts gesamt', _number(guests['startsTotal'])),
-                ('Erfasste Ereignisse gesamt', _number(usage['totalEvents'])),
-              ]),
-              const SizedBox(height: 6),
-              Text(
-                'Gaststarts und App-Starts sind Vorgänge, keine Anzahl '
-                'unterschiedlicher Personen.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              _heading(context, 'Registrierte Konten'),
-              _metrics(context, <(String, String)>[
-                ('Aktuell registrierte Konten', _number(accounts['total'])),
-                ('Heute registrierte Konten', _number(accounts['newToday'])),
-                ('Registriert in 7 Tagen', _number(accounts['newLast7Days'])),
-                ('Konten mit Filamenten', _number(registered['withFilaments'])),
-              ]),
-              Text(
-                'Gelöschte Konten sind nicht enthalten. Die Zahl der Konten '
-                'mit Filamenten bezieht sich auf vorhandene App-Datensätze.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              _heading(context, 'Premium'),
-              _metrics(context, <(String, String)>[
-                ('Aktive zahlende Kunden', _number(premium['activePaid'])),
-                ('Aktive Monatsabos (Android)',
-                    _number(premium['googlePlayMonthlyActive'])),
-                ('Aktive Jahresabos (Android)',
-                    _number(premium['googlePlayYearlyActive'])),
-                ('Aktive Paddle-Abos', _number(premium['paddleLiveActive'])),
-                ('Premium ohne bestätigten Zahlungsstatus',
-                    _number(premium['activeManualOrUnverified'])),
-              ]),
-              _heading(context, 'Erfasste Käufe'),
-              _metrics(context, <(String, String)>[
-                ('Web-Käufe', _number(paddlePurchases['count'])),
-                ('Android-Käufe', _number(googlePurchases['count'])),
-                ('Web-Kaufbetrag', _euros(paddlePurchases['amountCents'])),
-                ('Android-Kaufbetrag', _euros(googlePurchases['amountCents'])),
-              ]),
-              Text(
-                'Kaufbeträge sind die in der Kaufstatistik erfassten '
-                'Ersttransaktionen in Euro. Sie sind kein vollständiger '
-                'Gesamtumsatz einschließlich Verlängerungen.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              _heading(context, 'Plattformnutzung'),
-              _metrics(context, <(String, String)>[
-                ('Ereignisse Web', _number(webUsage['totalEvents'])),
-                ('Ereignisse Android', _number(androidUsage['totalEvents'])),
-              ]),
-              Text(
-                'Gezählt werden Ereignisse, nicht unterschiedliche Nutzer. '
-                'Weitere Plattformen können in der Gesamtzahl enthalten sein.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              _heading(context, 'Aufrufe der App-Bereiche'),
-              _comparison(
-                context,
-                _map(usage['screenViews']),
-                _map(webUsage['screenViews']),
-                _map(androidUsage['screenViews']),
-                _screens,
-              ),
-              _heading(context, 'Funktionsnutzung'),
-              _comparison(
-                context,
-                events,
-                _map(webUsage['events']),
-                _map(androidUsage['events']),
-                _events,
-                functions: true,
+              OutlinedButton(
+                onPressed: () => setState(_expanded.clear),
+                child: const Text('Alle schließen'),
               ),
             ],
+          ),
+          for (final section in sections) ...[
+            const SizedBox(height: 16),
+            section,
           ],
-        ),
+        ],
       ),
     );
   }

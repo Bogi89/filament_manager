@@ -449,7 +449,9 @@ class ExtendedCostsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SwitchListTile(
+          Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
               isGerman
@@ -465,6 +467,7 @@ class ExtendedCostsSection extends StatelessWidget {
             value: settings.enabled,
             onChanged: _toggleEnabled,
           ),
+                ),
           if (settings.enabled) ...[
             const SizedBox(height: 20),
             Text(
